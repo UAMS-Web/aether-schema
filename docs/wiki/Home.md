@@ -5,6 +5,7 @@ This wiki holds the documentation: a walkthrough, task guides, the reference, an
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-schema#installation): add the package to a Statamic install.
+- [Host setup](Host-setup.md): everything a site does to run the add-on, in order.
 - [Walkthrough](Walkthrough.md): print a schema.org country object from a template.
 
 ## Guides

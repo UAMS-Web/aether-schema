@@ -19,6 +19,6 @@ The value is missing from the graph, and the log holds a warning that starts wit
 Runtime Access Violation:
 ```
 
-**Cause:** Statamic parses that Antlers as user content, where only tags on the content allow list run. The add-on lists `get_schema_slot`, `schema_country` and `schema_template_node`.
+**Cause:** Statamic parses that Antlers as user content, where only tags on the content allow list run. The add-on lists `get_schema_slot`, `schema_country`, `schema_template_node`, `schema_thing_from_relationship` and `schema_thing_refs`.
 
 **Fix:** add any other tag the template needs to `statamic.antlers.allowedContentTags`, with `@default` kept in the list, and check that `statamic.antlers.guardedContentTags` does not block it.
