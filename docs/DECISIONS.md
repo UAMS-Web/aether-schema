@@ -182,3 +182,13 @@ The six `SchemaThingFromRelationshipResolver*Test.php` files under `tests/Featur
 The Control Panel files that #20 moves were identified by their references and not read; #20 lists what they read before code moves. The site switches over in one change, `UAMS-Web/uams-statamic#2018`.
 
 **Companion.** `UAMS-Web/aether-schema#3`; tickets #15 to #20 and `UAMS-Web/uams-statamic#2018`.
+
+## 2026-12-12: The entry picker's scope and rule move into `aether-enums` (UAMS-Web/aether-schema#35)
+
+**Decision.** The `entries_by_schema_type_<type>` query scope, the `entry_schema_type_in` validation rule, and the cache and command behind the scope move into `aether-enums`.
+
+**Why.** Blueprints in the site, `aether-campus`, `aether-geography`, `aether-people` and `aether-clinical` name them, and `aether-enums` is the one package all of them can require without a dependency loop. It already holds the `SchemaType` list both are built on.
+
+**Rejected.** `aether-schema`: `aether-shared` requires `aether-geography` and `aether-schema` requires `aether-shared`, so `aether-geography` could not require it. Staying a host contract: every other host would have to write both.
+
+**Build.** UAMS-Web/aether-enums#164, UAMS-Web/uams-statamic#2041 and UAMS-Web/aether-schema#42.
