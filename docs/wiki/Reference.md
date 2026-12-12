@@ -35,6 +35,19 @@ php artisan vendor:publish --tag=aether-schema-templates-config
 
 Site defaults are read from `resources/addons/schema-templates.yaml`. Section and blueprint defaults are read from the `inject.schema_templates` block of the collection or taxonomy.
 
+## Control Panel screens
+
+Schema Templates, under Tools, edits the defaults cascade and works the JSON-LD cache. The navigation entry shows for a user who holds any of these permissions, in the Schema Templates group, and each screen needs its own.
+
+| Screen | Permission | What it does |
+| --- | --- | --- |
+| Site Defaults | `edit schema site defaults` | Turns schema output on or off and picks the subject, website, webpage and main content templates for the selected site. |
+| Section Defaults | `edit schema section defaults` | Does the same for a collection or taxonomy, for webpage and main content. |
+| Blueprint Defaults | `edit schema blueprint defaults` | Does the same for one blueprint of a collection or taxonomy. |
+| JSON-LD cache | `manage schema json ld cache` | Shows the cache state, and clears or warms it. |
+
+The pickers list the entries of the collection named by `schema_object.entries_collection`, or else `aether-schema.schema_objects_collection`.
+
 ## JSON-LD cache
 
 Saving an entry, a global set, a global set's values or a term marks the output cache stale, so each page is built again, when its collection, global set or taxonomy is listed under `json_ld_cache.invalidate_entry_collections`, `.invalidate_global_set_handles` or `.invalidate_taxonomies`.
