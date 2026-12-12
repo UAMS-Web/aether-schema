@@ -33,6 +33,10 @@ class ServiceProvider extends AddonServiceProvider
         'schema_country:*',
         'schema_template_node',
         'schema_template_node:*',
+        'schema_thing_from_relationship',
+        'schema_thing_from_relationship:*',
+        'schema_thing_refs',
+        'schema_thing_refs:*',
     ];
 
     /**

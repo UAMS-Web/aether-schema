@@ -9,6 +9,9 @@ Publish the file with `php artisan vendor:publish --tag=aether-schema-config`, t
 | `audio_series_taxonomy` | A taxonomy handle | `audio_series` | The taxonomy that holds audio and podcast series. An entry's `series` field is read as a series only when it targets this taxonomy. An empty or non-string value falls back to the default. |
 | `multisite_settings_global_set` | A global set handle | `uams_multisite_settings` | The global set whose `schema_subject` and `schema_website` fields override the site defaults. An empty or non-string value falls back to the default. |
 | `schema_objects_collection` | A collection handle | `schema_objects` | The collection whose entries are the schema templates. An empty or non-string value falls back to the default. |
+| `subject_matter_collection` | A collection handle | `subject_matter` | The collection of subject matter entries. They have no route, so their `@id` is built from the path `/subject-matter/{slug}`. An empty or non-string value falls back to the default. |
+| `clinical_specializations_collection` | A collection handle | `clinical_specializations` | The collection of clinical specialization entries, whose `@id` is built from `/clinical-specializations/{slug}`. An empty or non-string value falls back to the default. |
+| `geographic_locations_taxonomy` | A taxonomy handle | `geographic_locations` | The taxonomy `schema_thing_refs` reads terms from when the call names none. An empty or non-string value falls back to the default. |
 
 ## Schema template settings
 
@@ -42,6 +45,11 @@ Site defaults are read from `resources/addons/schema-templates.yaml`. Section an
 | `schema_template_node` | `id`: one or more template entry ids, such as `a\|b`. Optional: `instance_index`, `enabled`, `type_override` | The JSON-LD node or nodes built from those templates, or a `{"@id": ...}` reference to a node already in the graph. |
 | `get_schema_slot` | `slot`: `subject`, `website`, `webpage` or `main_content`, also written `get_schema_slot:subject`. Optional: `full_id` | `#` followed by the entry id of the slot, or the full `@id` with `full_id="true"`. |
 | `schema_country` | `code`: one ISO 3166-1 code or an array of codes. Optional: `code_type`, `alpha2` by default | A schema.org `Country` object, or an array of them. Unknown codes are skipped. |
+| `schema_thing_from_relationship` | `mode`: `direct` (default), `secondary`, `tertiary` or `global`; `current_field`, `secondary_field`, `tertiary_field` and the other traversal, scope and limit parameters listed below; `schema_object`: the template entry id | A JSON array of nodes, one for each entry, term, asset or global set the field path reaches, each built from the template. |
+| `schema_thing_refs` | `field`; `mode`: `terms` (default), `entries`, `linked_entries` or `global`; `taxonomy`, `term_entries_field`, `term_limit`, `linked_entries_field`, `linked_limit`, `entry_limit`, `global`, `site` | A JSON array of `{"@id": ...}` references to schema template entries. |
+| `schema_subject_matter_keywords` | The field, scope and limit parameters of `schema_thing_from_relationship`. `mode` is `direct`, `secondary` or `tertiary`, and any other value reads as `direct`. `schema_object`, `merge_source_context` and `direct_term_data_equals_*` are not applied | A JSON array of keyword strings: the titles, alternate names and `same_as` URLs of what the same path reaches. |
+
+`schema_thing_from_relationship` also takes `secondary_context` (`globals`, `entries`, `assets` or `terms`), `secondary_scope`, `direct_scope`, `nested_scope`, `intermediate_scope`, `global_handle`, `global_field`, `merge_source_context`, `current_field_replicator`, `secondary_field_replicator` and `tertiary_field_replicator` with their `_relationship_field` forms, `current_limit`, `secondary_limit`, `direct_term_data_equals_field` and `direct_term_data_equals_value`. The tag's docblock in `src/Tags/SchemaThingFromRelationship.php` describes each one.
 
 ```antlers
 {{ schema_ld_json }}
@@ -49,7 +57,7 @@ Site defaults are read from `resources/addons/schema-templates.yaml`. Section an
 {{ schema_country code="US" }}
 ```
 
-Schema template entries call tags from content, where Statamic runs only the tags on its content allow list. The add-on adds `get_schema_slot`, `schema_country` and `schema_template_node` to `statamic.antlers.allowedContentTags`, keeping what the host lists there. Other content fields parsed as Antlers can then use them too. A host blocks one by listing its name followed by `:*`, such as `schema_template_node:*`, in `statamic.antlers.guardedContentTags`; the bare name does not match. `schema_template_node` builds a node from any entry that holds a `schema` value, published or not, so grant Antlers on a content field only to editors trusted with that.
+Schema template entries call tags from content, where Statamic runs only the tags on its content allow list. The add-on adds `get_schema_slot`, `schema_country`, `schema_template_node`, `schema_thing_from_relationship` and `schema_thing_refs` to `statamic.antlers.allowedContentTags`, keeping what the host lists there. Other content fields parsed as Antlers can then use them too. A host blocks one by listing its name followed by `:*`, such as `schema_template_node:*`, in `statamic.antlers.guardedContentTags`; the bare name does not match. `schema_template_node` builds a node from any entry that holds a `schema` value, published or not, so grant Antlers on a content field only to editors trusted with that. The relationship tags read what their field values, ids and handles point to. `schema_thing_from_relationship` can put the fields of any entry, asset, term or global set into the page, published or not, so treat Antlers on a content field as access to all of that content. `schema_subject_matter_keywords` is not added.
 
 ## Identifier mergers
 
@@ -66,6 +74,7 @@ The class implements `UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInte
 
 | Contract | Method | Without a binding |
 | --- | --- | --- |
+| `UAMSWeb\Aether\Schema\Contracts\AssetPathIndex` | `containerForPath(string $path): ?string`, returning the handle of the asset container that holds a path | A relationship field that stores a bare path is matched to an asset only by the other lookups. |
 | `UAMSWeb\Aether\Schema\Contracts\OccupationOverview` | `overview(string $socCode): ?array`, returning `title` and optionally `description` | The O*NET-SOC fragment carries the code and no name or description. |
 
 ## Example
