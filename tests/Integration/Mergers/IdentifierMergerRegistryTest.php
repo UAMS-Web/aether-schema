@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Config\Repository;
 use Illuminate\Foundation\Application;
 use UAMSWeb\Aether\Schema\Contracts\OccupationOverview;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
@@ -114,6 +115,7 @@ it('counts a class once however its name is spelled', function (): void {
 
 it('binds the registry in register(), before any provider boots', function (): void {
     $application = new Application;
+    $application->instance('config', new Repository);
 
     new ServiceProvider($application)->register();
 

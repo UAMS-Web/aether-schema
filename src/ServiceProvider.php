@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Schema;
 
+use Illuminate\Contracts\Foundation\CachesConfiguration;
+use Statamic\Fields\FieldRepository;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
+use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 
 /**
  * Service provider for the add-on.
@@ -39,12 +42,20 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Bind the merger registry before any provider boots, so another package can
-     * register its mergers from its own `boot()`.
+     * Merge the `schema_templates` defaults, wrap Statamic's field repository,
+     * and bind the merger registry before any provider boots, so another package
+     * can register its mergers from its own `boot()`.
      */
     public function register(): void
     {
         parent::register();
+
+        $this->mergeSchemaTemplatesConfig();
+
+        $this->app->extend(
+            FieldRepository::class,
+            static fn (FieldRepository $repository): SchemaFieldRepository => new SchemaFieldRepository($repository)
+        );
 
         $this->app->singleton(IdentifierMergerRegistry::class);
     }
@@ -54,6 +65,39 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        $this->publishes(
+            [__DIR__.'/../config/schema_templates.php' => config_path('schema_templates.php')],
+            'aether-schema-templates-config'
+        );
+    }
+
+    /**
+     * Merge the add-on's `schema_templates` defaults under the host's values.
+     *
+     * `json_ld_cache` is merged one level down, so a host that sets one of its
+     * keys keeps the other defaults. A list, such as
+     * `invalidate_entry_collections`, is replaced whole.
+     */
+    private function mergeSchemaTemplatesConfig(): void
+    {
+        // A cached configuration already holds the merged values
+        if ($this->app instanceof CachesConfiguration && $this->app->configurationIsCached()) {
+            return;
+        }
+
+        /** @var array{json_ld_cache: array<string, mixed>} $defaults */
+        $defaults = require __DIR__.'/../config/schema_templates.php';
+
+        $config = $this->app->make('config');
+        $host = $config->get('schema_templates', []);
+        $host = \is_array($host) ? $host : [];
+
+        $merged = array_replace($defaults, $host);
+
+        if (\is_array($host['json_ld_cache'] ?? null)) {
+            $merged['json_ld_cache'] = array_replace($defaults['json_ld_cache'], $host['json_ld_cache']);
+        }
+
+        $config->set('schema_templates', $merged);
     }
 }
