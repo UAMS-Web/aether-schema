@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-schema",
     "description": "The shared schema-template engine and its resolvers for UAMS Statamic sites.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon"
