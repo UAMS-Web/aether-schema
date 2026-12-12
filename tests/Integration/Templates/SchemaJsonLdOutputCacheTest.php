@@ -144,7 +144,7 @@ it('yields no key for any id-less entity, so two cannot collide', function (): v
     $cache = new SchemaJsonLdOutputCache;
 
     // Two distinct entities, both without a persisted id. Whatever object
-    // hashes they happen to get — recycled or not — neither can be keyed, so
+    // hashes they happen to get (recycled or not), neither can be keyed, so
     // there is nothing for one to collide with in the other's slot.
     /** @var EntryModel&MockInterface $first */
     $first = Mockery::mock(EntryModel::class);

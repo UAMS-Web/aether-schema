@@ -18,7 +18,7 @@ uses(MockeryPHPUnitIntegration::class);
  * level carries a `main_content_entry_by_subtype` map and the entity's
  * MedicalOrganization subtype has a resolvable entry in it, that per-subtype node
  * is routed instead of the flat `main_content_entry`. A level with no map, no
- * subtype, or an unmapped/empty subtype falls back to `main_content_entry` — so
+ * subtype, or an unmapped/empty subtype falls back to `main_content_entry`, so
  * the routing is generic and opt-in and never regresses non-location collections.
  *
  * `resolveMainContentEntry` / `resolveSubtype` are protected/private and pure, so
@@ -139,7 +139,7 @@ it('is unaffected for a level with no subtype map (non-location collections)', f
 });
 
 it('routes at the winning cascade level, not a shallower one', function (): void {
-    // Blueprint carries the subtype map; entry inherits — the blueprint wins.
+    // Blueprint carries the subtype map; entry inherits, so the blueprint wins.
     $entryInherits = [];
 
     expect(resolveMainContent([], [], locationBlueprintLevel(), $entryInherits, 'Pharmacy'))->toBe('pharmacy-node');
@@ -155,7 +155,7 @@ it('lets an explicit entry-level override beat subtype routing', function (): vo
 
 /*
 |--------------------------------------------------------------------------
-| resolveSubtype — extracting the editor-selected subtype from the entity
+| resolveSubtype: extracting the editor-selected subtype from the entity
 |--------------------------------------------------------------------------
 */
 

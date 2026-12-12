@@ -329,7 +329,7 @@ class SchemaTemplatesCascadeService
      *
      * When the winning level carries a `main_content_entry_by_subtype` map and
      * the entity has a matching subtype, the mapped node is routed instead of
-     * the flat `main_content_entry` — so a location entry emits from its own per-subtype schema node.
+     * the flat `main_content_entry`, so a location entry emits from its own per-subtype schema node.
      *
      * @param  array<string, mixed>  $site
      * @param  array<string, mixed>  $section

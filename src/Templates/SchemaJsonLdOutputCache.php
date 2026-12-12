@@ -424,7 +424,7 @@ final class SchemaJsonLdOutputCache
      *
      * **Why an id-less entity must not be cached rather than key-able.** A fallback such as `spl_object_hash($contextEntity)` is a recycled memory address, not an
      * identity: PHP hands a freed object's hash straight to the next object
-     * allocated, verified directly —
+     * allocated, verified directly:
      *
      *     $a = new A; $h1 = spl_object_hash($a); unset($a);
      *     $b = new A; $h2 = spl_object_hash($b);   // $h1 === $h2
@@ -455,7 +455,7 @@ final class SchemaJsonLdOutputCache
     ): ?string {
         // Resolve a stable identifier for the context entity. Without one there
         // is no key that can safely distinguish this entity from another, so
-        // refuse to build one at all — see the note above.
+        // refuse to build one at all; see the note above.
         $contextId = $this->resolveContextEntityId($contextEntity);
 
         if ($contextId === null) {
@@ -594,8 +594,8 @@ final class SchemaJsonLdOutputCache
     /**
      * Resolve a stable identifier for the context entity for cache key segregation.
      *
-     * Returns null when the entity carries no persisted id, which makes the
-     * whole entry must not be cached — see {@see cacheKey()} for why that is the only
+     * Returns null when the entity carries no persisted id, which means the
+     * whole entry must not be cached; see {@see cacheKey()} for why that is the only
      * safe answer.
      *
      * @param  EntryContract|Term  $contextEntity  Route-bound entry or term

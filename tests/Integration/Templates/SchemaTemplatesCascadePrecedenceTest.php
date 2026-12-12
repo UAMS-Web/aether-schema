@@ -11,7 +11,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
  * Regression for the schema-templates cascade precedence (webpage_entry /
  * main_content_entry): the MOST-SPECIFIC non-inheriting level must win
  * (entry > blueprint > section > the site default). A Rector early-return
- * refactor once inverted this so the SHALLOWEST non-inheriting level won — a
+ * refactor once inverted this so the SHALLOWEST non-inheriting level won, a
  * defect invisible to every other test because none set an `inherit_*` flag,
  * and one that fed a wrong `@id` into rendered JSON-LD output.
  *
