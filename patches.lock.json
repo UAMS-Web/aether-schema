@@ -1,5 +1,5 @@
 {
-    "_hash": "1c7cb97e7f5a42439e44163029b4e59788f04014c2737ed16984799d5290c34c",
+    "_hash": "eb162edc9666fde50ee6392c8b3e2389ecdf4cd5e8b76e949dc0125139ada13c",
     "patches": {
         "pestphp/pest-plugin-mutate": [
             {
@@ -167,6 +167,18 @@
                 "description": "Let a mutation run load the coverage report named by PEST_MUTATE_COVERAGE_REPORT instead of running the whole suite to produce one, and leave that report in place so another run can load it; a report that does not exist or cannot be loaded fails the run naming its path, and PEST_MUTATE_SUITE_SECONDS gives the mutant time limit the suite duration the skipped run did not measure (temporary; see UAMS-Web/patches-pest-plugin-mutate#138)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-coverage-report.patch",
                 "sha256": "b75d33b8715e3f5028a23be70992670b5248466c579f236d5793b8c33295f3e1",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            }
+        ],
+        "statamic/cms": [
+            {
+                "package": "statamic/cms",
+                "description": "Resolve a collection blueprint served from an add-on directory by normalizing the namespace in makeBlueprintFromFile() (temporary; see UAMS-Web/patches-statamic-cms#6)",
+                "url": "vendor/uams-web/patches-statamic-cms/patches/statamic-blueprint-namespace-slash.patch",
+                "sha256": "0b15638367a8a3fc3a6bd95ac840edea2c07887234d36e06cdca1ef91379ae11",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"

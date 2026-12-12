@@ -1,1 +1,2 @@
-/* Control Panel styles for the add-on. Empty until the first component needs one. */
+@import "@statamic/cms/tailwind.css";
+@source "../js";

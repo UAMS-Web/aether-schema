@@ -99,10 +99,9 @@ class SchemaBlueprintDefaultsController extends CpController
         $sectionTitleValue = $section && method_exists($section, 'title') ? $section->title() : $sectionHandle;
         $sectionTitle = is_scalar($sectionTitleValue) ? $sectionTitleValue : $sectionHandle;
 
-        $blueprint = $sectionType === 'collection'
-            ? Blueprint::find(sprintf('collections.%s.%s', $sectionHandle, $blueprintHandle))
-            : Blueprint::find(sprintf('taxonomies.%s.%s', $sectionHandle, $blueprintHandle));
-        $blueprintTitleValue = $blueprint?->title() ?? $blueprintHandle;
+        // Listed by directory, which also reaches a blueprint an add-on serves as the section's own
+        $blueprint = Blueprint::in(($sectionType === 'collection' ? 'collections/' : 'taxonomies/').$sectionHandle)->get($blueprintHandle);
+        $blueprintTitleValue = ($blueprint instanceof FieldsBlueprint ? $blueprint->title() : null) ?? $blueprintHandle;
         $blueprintTitle = is_scalar($blueprintTitleValue) ? $blueprintTitleValue : $blueprintHandle;
 
         $updateRoute = cp_route('schema-templates.blueprint-defaults.update', [

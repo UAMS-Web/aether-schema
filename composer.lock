@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d7f1810df762609babcc006a6acf2abc",
+    "content-hash": "c6c94e976edb5af391ac46b6b6cc6068",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -9721,16 +9721,16 @@
         },
         {
             "name": "uams-web/aether-shared",
-            "version": "v0.12.0",
+            "version": "v0.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "495a49c20a84ab7c1c58fe3eeeb4e1a15490982b"
+                "reference": "2d5684cd0f1a22bbd66a4967646e08b319c66c4e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/495a49c20a84ab7c1c58fe3eeeb4e1a15490982b",
-                "reference": "495a49c20a84ab7c1c58fe3eeeb4e1a15490982b",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/2d5684cd0f1a22bbd66a4967646e08b319c66c4e",
+                "reference": "2d5684cd0f1a22bbd66a4967646e08b319c66c4e",
                 "shasum": ""
             },
             "require": {
@@ -9794,7 +9794,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-12T09:04:20+00:00"
+            "time": "2026-12-12T17:49:15+00:00",
+            "published-time": "2026-12-12T17:51:49+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
@@ -14899,6 +14900,49 @@
                 "source": "https://github.com/UAMS-Web/patches-pest-plugin-mutate"
             },
             "time": "2026-12-04T15:16:09+00:00"
+        },
+        {
+            "name": "uams-web/patches-statamic-cms",
+            "version": "v1.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/patches-statamic-cms.git",
+                "reference": "b94736fd4467d20baa2bb91b60eac98ed4768ef0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-statamic-cms/zipball/b94736fd4467d20baa2bb91b60eac98ed4768ef0",
+                "reference": "b94736fd4467d20baa2bb91b60eac98ed4768ef0",
+                "shasum": ""
+            },
+            "require": {
+                "statamic/cms": "6.43.2"
+            },
+            "type": "library",
+            "extra": {
+                "patches": {
+                    "statamic/cms": {
+                        "Add blueprint-aware collection create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-collection-create-label-blueprint.patch",
+                        "Add blueprint-aware taxonomy create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-taxonomy-create-label-blueprint.patch",
+                        "Resolve a collection blueprint served from an add-on directory by normalizing the namespace in makeBlueprintFromFile() (temporary; see UAMS-Web/uams-statamic#281; upstream: statamic/cms#15880, statamic/cms#15881)": "vendor/uams-web/patches-statamic-cms/patches/statamic-blueprint-namespace-slash.patch",
+                        "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see UAMS-Web/aether-wordpress-importer#618; upstream: statamic/cms#16022, statamic/cms#16024)": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch"
+                    }
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Patches UAMS-Web repositories apply to statamic/cms",
+            "keywords": [
+                "composer",
+                "patches",
+                "statamic"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/patches-statamic-cms/issues",
+                "source": "https://github.com/UAMS-Web/patches-statamic-cms"
+            },
+            "time": "2026-12-10T20:16:19+00:00"
         }
     ],
     "aliases": [],

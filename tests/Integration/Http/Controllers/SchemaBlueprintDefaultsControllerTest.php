@@ -183,6 +183,14 @@ it('lists the collections and taxonomies that have blueprints, with each bluepri
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->component('aether-schema::SchemaTemplatesBlueprintDefaultsIndex', false)
             ->where('collections', [
+                // The `schema_objects` blueprint the add-on serves
+                [
+                    'title' => 'Schema_objects',
+                    'handle' => 'schema_objects',
+                    'icon' => 'collections',
+                    'type' => 'collection',
+                    'blueprints' => [['handle' => 'schema_object', 'title' => 'Schema Object']],
+                ],
                 [
                     'title' => 'Probe posts',
                     'handle' => 'probe_posts',

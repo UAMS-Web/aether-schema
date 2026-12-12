@@ -14,7 +14,15 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        // Schema.org property names, listed as data
+        { "filename": "config/schema_object.php", "words": ["EIDR", "funder"] },
+        // `rdfs` is the RDF Schema vocabulary; "drilldown" is part of the fieldtype's method names
+        {
+            "filename": "{src/Fieldtypes/SchemaType.php,src/Rules/ChainedSchemaTypeComplete.php,resources/js/components/fieldtypes/SchemaTypeFieldtype.vue,tests/Integration/Fieldtypes/SchemaTypeFieldtypeTest.php}",
+            "words": ["drilldown", "rdfs"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at

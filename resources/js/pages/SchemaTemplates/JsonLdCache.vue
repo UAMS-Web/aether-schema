@@ -80,7 +80,7 @@ function warmCache() {
     <div class="max-w-page mx-auto">
         <Header :title="__('JSON-LD cache')" icon="cache" />
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Panel class="h-full flex flex-col">
                 <PanelHeader class="flex items-center justify-between min-h-10">
                     <Heading>{{ __('Schema JSON-LD output') }}</Heading>
