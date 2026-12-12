@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Fluent;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
-use PHPUnit\Framework\Assert;
 use Statamic\Contracts\Query\Builder as StatamicQueryBuilderContract;
 use Statamic\Contracts\Taxonomies\Term as TermContract;
 use Statamic\Entries\Entry as EntryModel;
+use Statamic\Facades\Blueprint as BlueprintFacade;
 use Statamic\Facades\Data;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Term as TermFacade;
@@ -21,6 +22,7 @@ use Statamic\Fieldtypes\Link\ArrayableLink;
 use Statamic\Sites\Site;
 use Statamic\Structures\Page;
 use Statamic\Taxonomies\LocalizedTerm;
+use Statamic\Taxonomies\Taxonomy as StoredTaxonomy;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
@@ -2319,36 +2321,45 @@ it('sets the reserved context key when injecting the primary related taxonomy te
         ->toBe($localized);
 });
 
-it('hydrates terms-like fields on a real certification fixture', function (): void {
-    $term = TermFacade::find('certifications::american-board-of-orthopaedic-surgery-orthopaedic-surgery');
+it('hydrates terms-like fields on a stored term', function (): void {
+    $stache = isolateStache();
+    BlueprintFacade::setDirectory($stache.'/blueprints');
 
-    if ($term === null) {
-        Assert::markTestSkipped('Fixture certification term missing from content.');
+    foreach (['certifications' => ['audience' => ['type' => 'terms', 'taxonomies' => ['audiences']]], 'audiences' => []] as $handle => $fields) {
+        $taxonomy = new StoredTaxonomy;
+        $taxonomy->handle($handle);
+        $taxonomy->save();
+
+        $blueprint = BlueprintFacade::makeFromFields($fields);
+
+        $blueprint->setHandle($handle);
+        $blueprint->setNamespace('taxonomies.'.$handle);
+        $blueprint->save();
     }
 
+    foreach (['audiences' => ['surgeons', []], 'certifications' => ['board', ['audience' => ['surgeons']]]] as $handle => [$slug, $data]) {
+        $stored = new TaxonomyTerm;
+        $stored->taxonomy($handle);
+        $stored->slug($slug);
+        $stored->dataForLocale('default', ['title' => $slug, ...$data]);
+        $stored->save();
+    }
+
+    $term = TermFacade::find('certifications::board');
     $service = app(SchemaOutputService::class);
     $method = new ReflectionClass($service)->getMethod(
         'injectSchemaPrimaryRelatedTaxonomyTermFromAntlersOverlay'
     );
 
-    $context = [
-        'activity' => collect([$term]),
-    ];
-    $antlersContext = ['activity' => true];
+    $out = $method->invoke($service, ['activity' => collect([$term])], ['activity' => true]);
 
-    $out = $method->invoke($service, $context, $antlersContext);
+    File::deleteDirectory($stache);
 
     $injected = data_get($out, SchemaOutputService::ANTLERS_SCHEMA_PRIMARY_RELATED_TAXONOMY_TERM);
+    $audience = mustBe(Fluent::class, $injected, 'the primary related term')->get('audience');
+    $first = mustBe(Collection::class, $audience, 'the audience terms')->first();
 
-    expect($injected)->toBeInstanceOf(Fluent::class);
-
-    $audience = $injected instanceof Fluent ? $injected->get('audience') : null;
-    expect($audience)->toBeInstanceOf(Collection::class);
-    expect($audience instanceof Collection ? $audience->isNotEmpty() : false)->toBeTrue();
-
-    $firstAudienceTerm = $audience instanceof Collection ? $audience->first() : null;
-    expect($firstAudienceTerm)->toBeInstanceOf(LocalizedTerm::class);
-    expect($firstAudienceTerm instanceof LocalizedTerm ? $firstAudienceTerm->slug() : null)->toBe('orthopaedic-surgeons');
+    expect(mustBe(LocalizedTerm::class, $first, 'the first audience term')->slug())->toBe('surgeons');
 });
 
 it('keeps only grouped handles referenced in the template', function (): void {
