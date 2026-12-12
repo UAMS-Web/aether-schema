@@ -33,9 +33,20 @@ php artisan vendor:publish --tag=aether-schema-templates-config
 | `json_ld_cache.invalidate_entry_collections`, `.invalidate_global_set_handles`, `.invalidate_taxonomies` | `[]` | The handles whose saves invalidate the cache. |
 | `json_ld_cache.warm.*` | empty lists, `pages`, `/` | What cache warming requests. |
 
-The add-on does not yet read the invalidation lists or the warm settings; the listener and the warm command move later.
-
 Site defaults are read from `resources/addons/schema-templates.yaml`. Section and blueprint defaults are read from the `inject.schema_templates` block of the collection or taxonomy.
+
+## JSON-LD cache
+
+Saving an entry, a global set, a global set's values or a term marks the output cache stale, so each page is built again, when its collection, global set or taxonomy is listed under `json_ld_cache.invalidate_entry_collections`, `.invalidate_global_set_handles` or `.invalidate_taxonomies`.
+
+A page that was served without current JSON-LD is kept out of Statamic's static cache. The add-on adds the middleware that does this to the `statamic.web` group.
+
+| Command | What it does |
+| --- | --- |
+| `schema-templates:clear-json-ld-cache` | Clears the output cache, previous copies included. |
+| `schema-templates:warm-json-ld-cache` | Requests each site's homepage and the pages the `json_ld_cache.warm` settings lead to, so their JSON-LD is built. `--site=` limits it to one site. An entry that redirects is not requested. |
+
+Warming treats an entry of the host's `people.collection` collection, `people` when that is not set, as a person.
 
 ## Tags
 
