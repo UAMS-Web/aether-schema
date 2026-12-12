@@ -45,3 +45,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** A condition on the repository name: a rename of the template's name through a generated repository's files could carry the skip into it. Filling in the skeletons so that they pass: the placeholder text is what an add-on replaces. Removing the step from the template's copy: the add-ons would not inherit it.
 
 **Companion.** `UAMS-Web/statamic-addon-template#134`.
+
+## 2026-12-12: The schema-template work is its own add-on, `aether-schema` (UAMS-Web/aether-schema#1)
+
+**Decision.** This repository is the home of the schema-template engine and its resolvers, which move here from the site. It started from `UAMS-Web/statamic-addon-template` at `27967b8`, with no `LICENSE` yet. What moves, and how the add-on reaches what stays in the host, is listed by `UAMS-Web/aether-schema#3`.
+
+**Why.** More than one add-on needs the engine, so it needs a shared home that they can require.
+
+**Rejected.** Moving it into `UAMS-Web/aether-clinical` or `UAMS-Web/aether-shared`.
+
+**Companion.** `UAMS-Web/aether-clinical#156`.
