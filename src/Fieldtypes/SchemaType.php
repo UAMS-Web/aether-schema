@@ -262,10 +262,13 @@ final class SchemaType extends Fieldtype
         // Initialize children by type
         $childrenByType = [];
 
+        // A relevant type can have excluded children, which are not offered either
+        $excluded = $this->resolvedExcludedNames();
+
         // Loop through relevant type names
         foreach ($relevant as $typeName) {
             // Add children of the type to the children by type map
-            $childrenByType[$typeName] = SchemaTypeEnum::childrenOf($typeName);
+            $childrenByType[$typeName] = array_values(array_diff(SchemaTypeEnum::childrenOf($typeName), $excluded));
         }
 
         // Sort subtree names for stable combobox ordering
