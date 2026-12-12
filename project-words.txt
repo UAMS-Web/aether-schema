@@ -166,6 +166,8 @@ Externship
 Fa'afafine
 facetwp
 fatals
+fein
+fice
 fieldset
 fieldtype
 fieldtype's
@@ -186,6 +188,8 @@ freehtml
 freemius
 frmpro
 frontmatter
+fscm
+ftin
 futtta
 fwrite
 gcid
@@ -205,8 +209,11 @@ gitlink
 gitlinks
 gitsubmodule
 givenname
+glei
+gleif
 globallocationnumber
 glpat
+gmcid
 Goossens
 gouams
 governmentbuilding
@@ -258,6 +265,7 @@ httpa
 httpv
 idhi
 IDML
+idnumber
 IDOR
 ilivehealthy
 imagedata
@@ -278,10 +286,12 @@ institutionalcomplex
 Interventional
 intests
 invokable
+ipeds
 iphash
 IPTC
 isced
 isco
+isic
 isset
 joshdaugherty
 José
@@ -304,8 +314,10 @@ libphonenumber
 likert
 livewhale
 Livewire
+locationid
 lockfiles
 ltrim
+ludocid
 lwcw
 lwcwx
 lyte
@@ -351,6 +363,7 @@ mysqladmin
 mysqli
 naics
 narrowings
+ncage
 nephrology
 nicename
 nightwatch
@@ -372,6 +385,7 @@ notfrom
 NOWARNING
 nparatest
 nppes
+nscm
 nucc
 nullsafe
 numberposts
@@ -383,6 +397,7 @@ officedocument
 oneil
 oneline
 opcache
+opeid
 openxmlformats
 ORCID
 orderedlist
@@ -676,6 +691,7 @@ waveable
 wayfinding
 wcag
 webauthn
+webofscience
 webonyx
 webp
 wistia

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Schema;
 
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 
 /**
  * Service provider for the add-on.
@@ -36,6 +37,17 @@ class ServiceProvider extends AddonServiceProvider
         ],
         'publicDirectory' => 'resources/dist',
     ];
+
+    /**
+     * Bind the merger registry before any provider boots, so another package can
+     * register its mergers from its own `boot()`.
+     */
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(IdentifierMergerRegistry::class);
+    }
 
     /**
      * Boot the add-on once Statamic has booted.
