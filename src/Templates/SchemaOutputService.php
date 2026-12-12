@@ -1898,7 +1898,7 @@ class SchemaOutputService
             // declared type. Drives the location's own business node to its
             // selected subtype and the DiagnosticLab multi-type.
             //
-            // Scope strictly to the context entity's OWN business node — its
+            // Scope strictly to the context entity's OWN business node, its
             // resolved main_content slot, passed in explicitly. This is NOT any
             // id in $graphEntryIds: a location page also carries the shared
             // site-default subject_entry (the site's MedicalOrganization) as a
