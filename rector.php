@@ -10,6 +10,8 @@ use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamFromDimFetchKeyUseRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
 use Rector\ValueObject\PhpVersion;
+use RectorLaravel\Rector\Class_\DescriptionPropertyToDescriptionAttributeRector;
+use RectorLaravel\Rector\Class_\SignaturePropertyToSignatureAttributeRector;
 
 // WordPress repositories: uncomment the import below together with the matching
 // `ArrayToFirstClassCallableRector::class` entry in `$sweepOnlyRules`. A `use`
@@ -124,6 +126,10 @@ return RectorConfig::configure()
         // setup (the tests skill): its vendor/ sits inside tests/, and Rector
         // would otherwise rewrite PHPUnit 9 and its dependencies. Uncomment.
         // __DIR__.'/tests/Integration/vendor',
+        // `statamic/cms` allows Laravel 12, which has no console attributes,
+        // so these commands keep their properties.
+        SignaturePropertyToSignatureAttributeRector::class => [__DIR__.'/src/Commands'],
+        DescriptionPropertyToDescriptionAttributeRector::class => [__DIR__.'/src/Commands'],
         ...$neverRules,
         ...($isSweepProfile ? [] : $sweepOnlyRules),
     ])

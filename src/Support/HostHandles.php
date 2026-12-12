@@ -34,6 +34,17 @@ final class HostHandles
     }
 
     /**
+     * The collection of people, as the host's `people.collection` setting names
+     * it, which `aether-people` provides.
+     */
+    public static function peopleCollection(): string
+    {
+        $handle = config('people.collection');
+
+        return \is_string($handle) && $handle !== '' ? $handle : 'people';
+    }
+
+    /**
      * An `aether-schema` config value, or the default when that is not a
      * non-empty string.
      */

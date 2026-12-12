@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+// cspell:ignore Uncacheable (Statamic's `X-Statamic-Uncacheable` header)
+
 namespace UAMSWeb\Aether\Schema;
 
 use Illuminate\Contracts\Foundation\CachesConfiguration;
+use Illuminate\Routing\Router;
 use Statamic\Fields\FieldRepository;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Schema\Commands\SchemaTemplatesClearJsonLdCache;
+use UAMSWeb\Aether\Schema\Commands\SchemaTemplatesWarmJsonLdCache;
+use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 
@@ -90,6 +96,20 @@ class ServiceProvider extends AddonServiceProvider
         );
 
         $this->allowContentTags();
+
+        // Statamic registers add-on commands in the console only, and a host's
+        // Control Panel calls these two from a web request.
+        $this->commands([
+            SchemaTemplatesClearJsonLdCache::class,
+            SchemaTemplatesWarmJsonLdCache::class,
+        ]);
+
+        // Statamic has added its static cache middleware by now. The guard must run
+        // inside it, to set its header before the cache decides to store the page.
+        $this->app->make(Router::class)->pushMiddlewareToGroup(
+            'statamic.web',
+            MarkIncompleteSchemaUncacheable::class
+        );
     }
 
     /**
