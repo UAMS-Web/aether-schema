@@ -56,6 +56,8 @@ The pickers list the entries of the collection named by `schema_object.entries_c
 | `schema_type` | One or more Schema.org types or enumeration members, picked by drilling down from starting types (`mode: chained`) or from a searchable list (`mode: single`). |
 | `schema_template_entries` | Entry ids, as `entries` does. With no `collections` of its own it picks from the schema template collection. The blueprint editor does not offer it. |
 
+The Control Panel assets are built and published with the add-on. A site that compiles the add-on's sources itself defines the Vite alias `@aether-fieldtypes` as `vendor/uams-web/aether-fieldtypes/resources/js`.
+
 The `schema_object` editor loads its property fields from the Control Panel route `POST schema-object/replicator-data`.
 
 The add-on serves the `schema_object` blueprint as the `schema_objects` collection's own, or that of the collection named by `aether-schema.schema_objects_collection`. It replaces the host's `resources/blueprints/collections/schema_objects/` directory: move any change made there, and any other blueprint of the collection, to `resources/blueprints/vendor/collections/schema_objects/`, then delete the directory. Saving the blueprint in the Control Panel writes an override to the same place, which wins. An override whose `inherit_from` field has `type: entries` and names `schema_objects` keeps that collection; on a site with another handle, give the field `type: schema_template_entries` and no `collections`.
