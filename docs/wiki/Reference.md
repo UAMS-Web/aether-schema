@@ -1,4 +1,4 @@
-The settings the add-on reads.
+The settings the add-on reads and the Antlers tags it provides.
 
 ## Configuration
 
@@ -8,6 +8,7 @@ Publish the file with `php artisan vendor:publish --tag=aether-schema-config`, t
 | --- | --- | --- | --- |
 | `audio_series_taxonomy` | A taxonomy handle | `audio_series` | The taxonomy that holds audio and podcast series. An entry's `series` field is read as a series only when it targets this taxonomy. An empty or non-string value falls back to the default. |
 | `multisite_settings_global_set` | A global set handle | `uams_multisite_settings` | The global set whose `schema_subject` and `schema_website` fields override the site defaults. An empty or non-string value falls back to the default. |
+| `schema_objects_collection` | A collection handle | `schema_objects` | The collection whose entries are the schema templates. An empty or non-string value falls back to the default. |
 
 ## Schema template settings
 
@@ -32,6 +33,23 @@ php artisan vendor:publish --tag=aether-schema-templates-config
 The add-on does not yet read the invalidation lists or the warm settings; the listener and the warm command move later.
 
 Site defaults are read from `resources/addons/schema-templates.yaml`. Section and blueprint defaults are read from the `inject.schema_templates` block of the collection or taxonomy.
+
+## Tags
+
+| Tag | Parameters | Output |
+| --- | --- | --- |
+| `schema_ld_json` | `subject`, `website`, `webpage`, `main_content`: each a schema template entry id that overrides the cascade for that slot | The `<script type="application/ld+json">` block for the current entry or term, or nothing when schema output is off for it. |
+| `schema_template_node` | `id`: one or more template entry ids, such as `a\|b`. Optional: `instance_index`, `enabled`, `type_override` | The JSON-LD node or nodes built from those templates, or a `{"@id": ...}` reference to a node already in the graph. |
+| `get_schema_slot` | `slot`: `subject`, `website`, `webpage` or `main_content`, also written `get_schema_slot:subject`. Optional: `full_id` | `#` followed by the entry id of the slot, or the full `@id` with `full_id="true"`. |
+| `schema_country` | `code`: one ISO 3166-1 code or an array of codes. Optional: `code_type`, `alpha2` by default | A schema.org `Country` object, or an array of them. Unknown codes are skipped. |
+
+```antlers
+{{ schema_ld_json }}
+{{ schema_template_node id="address-template-id" }}
+{{ schema_country code="US" }}
+```
+
+Schema template entries call tags from content, where Statamic runs only the tags on its content allow list. The add-on adds `get_schema_slot`, `schema_country` and `schema_template_node` to `statamic.antlers.allowedContentTags`, keeping what the host lists there. Other content fields parsed as Antlers can then use them too. A host blocks one by listing its name followed by `:*`, such as `schema_template_node:*`, in `statamic.antlers.guardedContentTags`; the bare name does not match. `schema_template_node` builds a node from any entry that holds a `schema` value, published or not, so grant Antlers on a content field only to editors trusted with that.
 
 ## Identifier mergers
 

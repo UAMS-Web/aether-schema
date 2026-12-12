@@ -55,3 +55,68 @@ function double(string $class): MockInterface
 
     return $double;
 }
+
+/**
+ * Narrow a value to the expected class, failing by name when it is something else.
+ *
+ * @template TExpected of object
+ *
+ * @param  class-string<TExpected>  $expected  The class or interface required.
+ * @param  mixed  $value  The value to narrow.
+ * @param  string  $subject  What the value is, for the failure message.
+ * @return TExpected
+ */
+function mustBe(string $expected, mixed $value, string $subject): object
+{
+    if (! $value instanceof $expected) {
+        throw new RuntimeException(sprintf('Expected %s to be a %s, got %s.', $subject, $expected, get_debug_type($value)));
+    }
+
+    return $value;
+}
+
+/**
+ * Narrow a value to a string, failing by name when it is not one.
+ */
+function mustBeString(mixed $value, string $subject): string
+{
+    if (! is_string($value)) {
+        throw new RuntimeException(sprintf('Expected %s to be a string, got %s.', $subject, get_debug_type($value)));
+    }
+
+    return $value;
+}
+
+/**
+ * Narrow a value to an array, failing by name when it is not one.
+ *
+ * @return array<array-key, mixed>
+ */
+function mustBeArray(mixed $value, string $subject): array
+{
+    if (! is_array($value)) {
+        throw new RuntimeException(sprintf('Expected %s to be an array, got %s.', $subject, get_debug_type($value)));
+    }
+
+    return $value;
+}
+
+/**
+ * Narrow a value to an array keyed only by strings, failing by name when it is not one.
+ *
+ * @return array<string, mixed>
+ */
+function mustBeStringKeyed(mixed $value, string $subject): array
+{
+    $narrowed = [];
+
+    foreach (mustBeArray($value, $subject) as $key => $item) {
+        if (! is_string($key)) {
+            throw new RuntimeException(sprintf('Expected every key of %s to be a string, got %s.', $subject, get_debug_type($key)));
+        }
+
+        $narrowed[$key] = $item;
+    }
+
+    return $narrowed;
+}
