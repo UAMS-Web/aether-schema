@@ -15,6 +15,23 @@ The composition profiler also reads two keys under `schema_templates`, which the
 | `schema_templates.json_ld_compose_profile.enabled` | Boolean | `false` | Logs a profile of each JSON-LD composition. |
 | `schema_templates.json_ld_compose_profile.top_n` | Positive integer | `10` | How many of the slowest samples the profile reports. |
 
+## Identifier mergers
+
+The add-on holds 28 classification and identifier mergers, one for each source field such as `ein` or `npi`. Another package adds its own, from its service provider's `boot()`:
+
+```php
+$this->app->make(\UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry::class)
+    ->register(MyMerger::class);
+```
+
+The class implements `UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInterface`. Mergers run in order of class short name, whatever order they are registered in.
+
+## Contracts a host binds
+
+| Contract | Method | Without a binding |
+| --- | --- | --- |
+| `UAMSWeb\Aether\Schema\Contracts\OccupationOverview` | `overview(string $socCode): ?array`, returning `title` and optionally `description` | The O*NET-SOC fragment carries the code and no name or description. |
+
 ## Example
 
 ```php

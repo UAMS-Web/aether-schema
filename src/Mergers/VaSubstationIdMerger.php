@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+namespace UAMSWeb\Aether\Schema\Mergers;
+
+use UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInterface;
+
+/**
+ * Merges VA STA6A / substation ID (identifiers tab) into schema node.
+ *
+ * Adds identifier (PropertyValue) only.
+ */
+class VaSubstationIdMerger implements SchemaIdentifierMergerInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    public function sourceKey(): string
+    {
+        return 'va_substation_id';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function buildFragment(string $value): array
+    {
+        return [
+            'identifier' => [
+                '@type' => 'PropertyValue',
+                'name' => 'STA6A',
+                'alternateName' => [
+                    'Department of Veterans Affairs STA6A',
+                    'Department of Veterans Affairs facility #',
+                    'Department of Veterans Affairs facility ID',
+                    'Department of Veterans Affairs facility identifier',
+                    'Department of Veterans Affairs facility number',
+                    'Department of Veterans Affairs facilityId',
+                    'Department of Veterans Affairs institutionCode',
+                    'Department of Veterans Affairs location ID',
+                    'Department of Veterans Affairs location identifier',
+                    'Department of Veterans Affairs location number',
+                    'Department of Veterans Affairs locationid',
+                    'Department of Veterans Affairs parent station with suffix',
+                    'Department of Veterans Affairs sta6aid code',
+                    'Department of Veterans Affairs sta6aid',
+                    'Department of Veterans Affairs station ID',
+                    'Department of Veterans Affairs station code',
+                    'Department of Veterans Affairs station identifier',
+                    'Department of Veterans Affairs station number',
+                    'Department of Veterans Affairs stationID',
+                    'Department of Veterans Affairs substation ID',
+                    'Department of Veterans Affairs substation code',
+                    'Department of Veterans Affairs substation identifier',
+                    'Department of Veterans Affairs substation number',
+                    'STA6A',
+                    'U.S. Department of Veterans Affairs STA6A',
+                    'U.S. Department of Veterans Affairs facility #',
+                    'U.S. Department of Veterans Affairs facility ID',
+                    'U.S. Department of Veterans Affairs facility identifier',
+                    'U.S. Department of Veterans Affairs facility number',
+                    'U.S. Department of Veterans Affairs facilityId',
+                    'U.S. Department of Veterans Affairs institutionCode',
+                    'U.S. Department of Veterans Affairs location ID',
+                    'U.S. Department of Veterans Affairs location identifier',
+                    'U.S. Department of Veterans Affairs location number',
+                    'U.S. Department of Veterans Affairs locationid',
+                    'U.S. Department of Veterans Affairs parent station with suffix',
+                    'U.S. Department of Veterans Affairs sta6aid code',
+                    'U.S. Department of Veterans Affairs sta6aid',
+                    'U.S. Department of Veterans Affairs station ID',
+                    'U.S. Department of Veterans Affairs station code',
+                    'U.S. Department of Veterans Affairs station identifier',
+                    'U.S. Department of Veterans Affairs station number',
+                    'U.S. Department of Veterans Affairs stationID',
+                    'U.S. Department of Veterans Affairs substation ID',
+                    'U.S. Department of Veterans Affairs substation code',
+                    'U.S. Department of Veterans Affairs substation identifier',
+                    'U.S. Department of Veterans Affairs substation number',
+                    'United States Department of Veterans Affairs STA6A',
+                    'United States Department of Veterans Affairs facility #',
+                    'United States Department of Veterans Affairs facility ID',
+                    'United States Department of Veterans Affairs facility identifier',
+                    'United States Department of Veterans Affairs facility number',
+                    'United States Department of Veterans Affairs facilityId',
+                    'United States Department of Veterans Affairs institutionCode',
+                    'United States Department of Veterans Affairs location ID',
+                    'United States Department of Veterans Affairs location identifier',
+                    'United States Department of Veterans Affairs location number',
+                    'United States Department of Veterans Affairs locationid',
+                    'United States Department of Veterans Affairs parent station with suffix',
+                    'United States Department of Veterans Affairs sta6aid code',
+                    'United States Department of Veterans Affairs sta6aid',
+                    'United States Department of Veterans Affairs station ID',
+                    'United States Department of Veterans Affairs station code',
+                    'United States Department of Veterans Affairs station identifier',
+                    'United States Department of Veterans Affairs station number',
+                    'United States Department of Veterans Affairs stationID',
+                    'United States Department of Veterans Affairs substation ID',
+                    'United States Department of Veterans Affairs substation code',
+                    'United States Department of Veterans Affairs substation identifier',
+                    'United States Department of Veterans Affairs substation number',
+                    'VA STA6A',
+                    'VA facility #',
+                    'VA facility ID',
+                    'VA facility identifier',
+                    'VA facility number',
+                    'VA facilityId',
+                    'VA institutionCode',
+                    'VA location ID',
+                    'VA location identifier',
+                    'VA location number',
+                    'VA locationid',
+                    'VA parent station with suffix',
+                    'VA sta6aid code',
+                    'VA sta6aid',
+                    'VA station ID',
+                    'VA station code',
+                    'VA station identifier',
+                    'VA station number',
+                    'VA stationID',
+                    'VA substation ID',
+                    'VA substation code',
+                    'VA substation identifier',
+                    'VA substation number',
+                    'Veterans Affairs STA6A',
+                    'Veterans Affairs facility #',
+                    'Veterans Affairs facility ID',
+                    'Veterans Affairs facility identifier',
+                    'Veterans Affairs facility number',
+                    'Veterans Affairs facilityId',
+                    'Veterans Affairs institutionCode',
+                    'Veterans Affairs location ID',
+                    'Veterans Affairs location identifier',
+                    'Veterans Affairs location number',
+                    'Veterans Affairs locationid',
+                    'Veterans Affairs parent station with suffix',
+                    'Veterans Affairs sta6aid code',
+                    'Veterans Affairs sta6aid',
+                    'Veterans Affairs station ID',
+                    'Veterans Affairs station code',
+                    'Veterans Affairs station identifier',
+                    'Veterans Affairs station number',
+                    'Veterans Affairs stationID',
+                    'Veterans Affairs substation ID',
+                    'Veterans Affairs substation code',
+                    'Veterans Affairs substation identifier',
+                    'Veterans Affairs substation number',
+                    'facility #',
+                    'facility ID',
+                    'facility identifier',
+                    'facility number',
+                    'facilityId',
+                    'institutionCode',
+                    'location ID',
+                    'location identifier',
+                    'location number',
+                    'locationid',
+                    'parent station with suffix',
+                    'sta6aid code',
+                    'sta6aid',
+                    'station ID',
+                    'station code',
+                    'station identifier',
+                    'station number',
+                    'stationID',
+                    'substation ID',
+                    'substation code',
+                    'substation identifier',
+                    'substation number',
+                ],
+                'value' => $value,
+            ],
+        ];
+    }
+}
