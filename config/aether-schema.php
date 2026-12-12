@@ -29,4 +29,9 @@ return [
     // taxonomy handle; an empty value falls back to `audio_series`.
     'audio_series_taxonomy' => 'audio_series',
 
+    // The handle of the global set whose `schema_subject` and `schema_website`
+    // fields override the site defaults. A string global set handle; an empty
+    // value falls back to `uams_multisite_settings`.
+    'multisite_settings_global_set' => 'uams_multisite_settings',
+
 ];
