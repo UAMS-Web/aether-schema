@@ -112,6 +112,7 @@ CURLOPT
 Customizer
 cutline
 cutover
+cweagans
 dashicon
 dashicons
 dataless
@@ -165,6 +166,7 @@ fatals
 fieldset
 fieldtype
 fieldtype's
+fieldtypes
 filesort
 FIPS
 Fira
@@ -172,6 +174,7 @@ firstname
 flexbox
 Floatval
 flyingpress
+flysystem
 formset
 fpage
 FQCN
@@ -329,6 +332,7 @@ minervakb
 mispredicts
 misroute
 Mitel
+mitydigital
 mktemp
 mqdefault
 mrpunyapal
@@ -379,6 +383,7 @@ ORCID
 orderedlist
 Organizationsite
 Packagist
+paratest
 PARSEHUGE
 passfail
 Passmore
@@ -395,6 +400,7 @@ pcre
 pecl
 perfile
 personname
+pestphp
 peststan
 pgrep
 phar
@@ -481,6 +487,7 @@ repointing
 repoints
 reprocessings
 requirable
+reroots
 researcherid
 resizer
 resolv
@@ -504,6 +511,7 @@ settingsscreen
 sfwd
 shapetype
 Shivam
+shivammathur
 shopt
 shortpixel
 showinfo
@@ -513,6 +521,7 @@ sigalrm
 simplexml
 singleproduct
 siteid
+sitemapamic
 sitemeta
 sitewide
 SKIPCI
@@ -524,6 +533,7 @@ spreadsheetml
 sprintf
 sslverify
 SSTI
+Stache
 startswith
 Statamic
 stati
@@ -589,6 +599,7 @@ uamshealth
 uamshealthmu
 uamsnow
 uamspeople
+uamswp
 uamswppusher
 uasys
 ueberdosis
@@ -604,6 +615,7 @@ unfollowable
 ungated
 unibyte
 unioned
+uniqid
 Unkeyable
 unloadable
 unorderedlist
