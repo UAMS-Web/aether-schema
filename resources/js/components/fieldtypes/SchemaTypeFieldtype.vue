@@ -106,7 +106,7 @@ import { ErrorMessage, Label, publishContextKey } from '@statamic/cms/ui';
 import SchemaOrgDocsAlert from './partials/SchemaOrgDocsAlert.vue';
 import SchemaOrgTypeCombobox from './partials/SchemaOrgTypeCombobox.vue';
 import { reconcileNoneExclusivity } from './partials/schemaNoneExclusivity.js';
-import GroupFieldtypeShell from '../../../../vendor/uams-web/aether-fieldtypes/resources/js/components/fieldtypes/partials/GroupFieldtypeShell.vue';
+import GroupFieldtypeShell from '@aether-fieldtypes/components/fieldtypes/partials/GroupFieldtypeShell.vue';
 
 /** Sentinel combobox value meaning “stop drilling; keep parent type”. */
 const STOP_SENTINEL = '__schema_type_stop__';
