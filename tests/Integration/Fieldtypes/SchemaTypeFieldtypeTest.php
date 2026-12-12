@@ -458,6 +458,7 @@ it('leaves excluded types and their descendants out of the drill-down subtree', 
 
     expect(SchemaTypeEnum::descendantsOf('Physician'))->not->toBeEmpty()
         ->and($subtree)->toContain('MedicalOrganization', 'Hospital')
+        ->and($children['MedicalOrganization'])->toBeList()
         ->and(array_keys($children))->toContain('MedicalOrganization', 'Hospital')
         ->and(array_intersect($excluded, $subtree))->toBe([])
         ->and(array_intersect($excluded, array_keys($children)))->toBe([])
