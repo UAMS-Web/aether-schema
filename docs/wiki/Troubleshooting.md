@@ -1,20 +1,24 @@
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
-- [A symptom as the reader meets it](#a-symptom-as-the-reader-meets-it)
-- [Fixed](#fixed)
+- [schema_ld_json prints nothing](#schema_ld_json-prints-nothing)
+- [A tag in a schema template property renders nothing](#a-tag-in-a-schema-template-property-renders-nothing)
 
-## A symptom as the reader meets it
+## schema_ld_json prints nothing
 
-The page does <what the reader sees>, and the log holds:
+The page's source holds no JSON-LD script element.
+
+**Cause:** schema output is off for the page, or no slot names a schema template entry. Output is off unless the site defaults, the section, the blueprint or the entry turns it on.
+
+**Fix:** set `enabled: true` under `schema_templates` on the entry or in a level above it, and name a template entry in the defaults or in a tag parameter such as `main_content`.
+
+## A tag in a schema template property renders nothing
+
+The value is missing from the graph, and the log holds a warning that starts with:
 
 ```text
-local.ERROR: <the exact message>
+Runtime Access Violation:
 ```
 
-**Cause:** <why it happens.>
+**Cause:** Statamic parses that Antlers as user content, where only tags on the content allow list run. The add-on lists `get_schema_slot`, `schema_country` and `schema_template_node`.
 
-**Fix:** <what to change.>
-
-## Fixed
-
-Problems fixed in a release stay here, with the release that fixed them, instead of being deleted.
+**Fix:** add any other tag the template needs to `statamic.antlers.allowedContentTags`, with `@default` kept in the list, and check that `statamic.antlers.guardedContentTags` does not block it.
