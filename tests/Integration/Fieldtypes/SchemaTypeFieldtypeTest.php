@@ -436,7 +436,7 @@ it('leaves excluded types and their descendants out of the drill-down subtree', 
         'type' => 'schema_type',
         'mode' => 'chained',
         'starting_types' => ['MedicalOrganization'],
-        'excluded_types' => ['Physician', 'VeterinaryCare'],
+        'excluded_types' => ['Dentist', 'Physician', 'VeterinaryCare'],
     ]);
     $fieldtype = new SchemaType;
     $fieldtype->setField($field);
@@ -449,7 +449,10 @@ it('leaves excluded types and their descendants out of the drill-down subtree', 
     /** @var array<string, list<string>> $children */
     $children = data_get($preload, 'children_by_type', []);
 
+    // Dentist sits in the middle of its parent's children, so dropping it leaves a gap in the keys
     $excluded = [
+        'Dentist',
+        ...SchemaTypeEnum::descendantsOf('Dentist'),
         'Physician',
         ...SchemaTypeEnum::descendantsOf('Physician'),
         'VeterinaryCare',
