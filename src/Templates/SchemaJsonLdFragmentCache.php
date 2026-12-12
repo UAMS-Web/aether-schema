@@ -18,7 +18,7 @@ use Statamic\Taxonomies\Term as TaxonomyTerm;
  * Relationship-driven standalone builds whose targets come from a global set
  * with `merge_source_context="false"` (e.g. `founder`, `accountable_person`,
  * `media_contact`) are pure functions of the schema template, the target
- * entity, and the site content generation — yet they dominate cold compose
+ * entity, and the site content generation, yet they dominate cold compose
  * time and are rebuilt identically on every page. This cache stores the built
  * base node per (bust generation, site, template id, target) so only the first
  * compose after a content change pays the build cost.

@@ -43,7 +43,7 @@ return [
 
         /**
          * Whether cached JSON-LD script payloads may be read from the store when the tag
-         * renders — the per-page output cache keyed by
+         * renders: the per-page output cache keyed by
          * {@see SchemaJsonLdOutputCache::cacheKey()}.
          *
          * Separate from `enabled`, so the output cache can be switched off without

@@ -18,9 +18,9 @@ use Statamic\Taxonomies\LocalizedTerm;
  *
  * A podcast is a *subtype* of audio series: an audio entry models a podcast
  * episode when the audio series term selected in its `series` field declares `podcast`. This helper resolves
- * that signal from the entry's raw stored `series` slug + a `Term::find` lookup —
+ * that signal from the entry's raw stored `series` slug + a `Term::find` lookup,
  * the same independent term resolution the schema `schema_thing_from_relationship`
- * tag uses — so it stays correct on a live request AND hermetic under the schema
+ * tag uses, so it stays correct on a live request AND hermetic under the schema
  * subsystem's synthetic in-memory fixtures (where terms-field augmentation does
  * not hydrate, but a seeded term is still resolvable by id). `subtype` is
  * non-localizable, so the default-locale term value is definitive on every site.
