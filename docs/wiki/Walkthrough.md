@@ -1,17 +1,21 @@
-By the end of this page you will have <what the reader will have>. Replace this sentence with it, then the steps below.
+By the end of this page a template on your site will print a schema.org `Country` object.
 
-It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-schema#installation)) in <the setup the reader needs>.
+It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-schema#installation)) in a Statamic site with an Antlers template you can edit.
 
-## 1. <An action>
+## 1. Call the tag
 
-<What to do, and what the reader sees afterward.>
+Add this to a template:
 
-## 2. <The next action>
+```antlers
+<script type="application/ld+json">{{ schema_country code="US" }}</script>
+```
 
-<What to do, and what the reader sees afterward.>
+## 2. Read the page source
 
-**Note:** mark a caution as a bold *Note* or *Warning* paragraph.
+The script element holds a JSON object whose `@type` is `Country` and whose `name` is `United States of America`, with its ISO 3166-1 codes as identifiers.
+
+**Note:** an unknown code prints nothing.
 
 ## Go further
 
-- [Task guide](Task-guide.md): <what it adds>.
+- [Task guide](Task-guide.md): output a whole page's graph from a schema template.
