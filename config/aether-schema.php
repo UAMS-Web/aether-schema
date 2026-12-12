@@ -38,4 +38,17 @@ return [
     // string collection handle; an empty value falls back to `schema_objects`.
     'schema_objects_collection' => 'schema_objects',
 
+    // The handle of the collection of subject matter entries. A string
+    // collection handle; an empty value falls back to `subject_matter`.
+    'subject_matter_collection' => 'subject_matter',
+
+    // The handle of the collection of clinical specialization entries. A string
+    // collection handle; an empty value falls back to `clinical_specializations`.
+    'clinical_specializations_collection' => 'clinical_specializations',
+
+    // The handle of the taxonomy `schema_thing_refs` reads when a call names
+    // none. A string taxonomy handle; an empty value falls back to
+    // `geographic_locations`.
+    'geographic_locations_taxonomy' => 'geographic_locations',
+
 ];
