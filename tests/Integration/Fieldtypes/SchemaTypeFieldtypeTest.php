@@ -431,6 +431,39 @@ it('removes excluded types and their descendants from the single-mode picker', f
     expect($values)->not->toContain('VeterinaryCare');
 });
 
+it('leaves excluded types and their descendants out of the drill-down subtree', function (): void {
+    $field = new Field('path', [
+        'type' => 'schema_type',
+        'mode' => 'chained',
+        'starting_types' => ['MedicalOrganization'],
+        'excluded_types' => ['Physician', 'VeterinaryCare'],
+    ]);
+    $fieldtype = new SchemaType;
+    $fieldtype->setField($field);
+
+    $preload = $fieldtype->preload();
+
+    /** @var array<string, string> $subtree */
+    $subtree = data_get($preload, 'subtree_type_names', []);
+
+    /** @var array<string, list<string>> $children */
+    $children = data_get($preload, 'children_by_type', []);
+
+    $excluded = [
+        'Physician',
+        ...SchemaTypeEnum::descendantsOf('Physician'),
+        'VeterinaryCare',
+        ...SchemaTypeEnum::descendantsOf('VeterinaryCare'),
+    ];
+
+    expect(SchemaTypeEnum::descendantsOf('Physician'))->not->toBeEmpty()
+        ->and($subtree)->toContain('MedicalOrganization', 'Hospital')
+        ->and(array_keys($children))->toContain('MedicalOrganization', 'Hospital')
+        ->and(array_intersect($excluded, $subtree))->toBe([])
+        ->and(array_intersect($excluded, array_keys($children)))->toBe([])
+        ->and(array_intersect($excluded, array_merge(...array_values($children))))->toBe([]);
+});
+
 it('normalizes excluded values out of single-mode storage', function (): void {
     $field = new Field('path', [
         'type' => 'schema_type',
