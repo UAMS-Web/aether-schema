@@ -17,6 +17,7 @@ use Statamic\Entries\Entry as EntryModel;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
+use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -512,15 +513,20 @@ it('shows the collecting spinner and a progress bar on a terminal, and erases th
 
     $written = warmJsonLdRunOnTerminal();
 
-    // The 0/2 frame is drawn only by start(), and the taskbar progress reset only by finish()
+    // The 0/2 frame is drawn only by start()
     expect($written)->toContain('Collecting JSON-LD warm URLs...')
         ->toContain(' 0/2 [')
         ->toContain(' 1/2 [')
         ->toContain(' 2/2 [')
         ->toContain('100% Requesting warm URLs')
-        ->toContain("\x1b]9;4;0;0\x1b\\")
         ->toContain("\x1b[2K\r")
         ->not->toContain("\r".str_repeat(' ', 120)."\r");
+
+    // finish() alone resets the taskbar progress, which Symfony Console 7 does not report
+    $progressBar = (string) new ReflectionClass(ProgressBar::class)->getFileName();
+    if (str_contains((string) file_get_contents($progressBar), ']9;4;')) {
+        expect($written)->toContain("\x1b]9;4;0;0\x1b\\");
+    }
 
     $sent = Http::recorded()->map(fn (array $pair): string => $pair[0]->url())->all();
     expect($sent)->toBe(['https://alpha.test/', 'https://beta.test/']);
