@@ -13,7 +13,7 @@ final class HealthCareProviderTaxonomyCodeMerger implements SchemaIdentifierMerg
 {
     public function sourceKey(): string
     {
-        return 'taxonomy_code';
+        return 'health_care_provider_taxonomy_code';
     }
 
     public function buildFragment(string $value): array

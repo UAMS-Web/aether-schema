@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\Schema\Mergers;
 
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
+use ReflectionClass;
 use UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInterface;
 use UnexpectedValueException;
 
@@ -91,7 +92,8 @@ final class IdentifierMergerRegistry
             );
         }
 
-        $this->classes[$class] = true;
+        // Store the declared name, so a leading backslash or other casing is not a second merger
+        $this->classes[new ReflectionClass($class)->getName()] = true;
     }
 
     /**

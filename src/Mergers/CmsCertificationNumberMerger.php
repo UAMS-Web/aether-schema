@@ -10,8 +10,8 @@ use UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInterface;
  * Merges the CMS Certification Number (CCN) into a schema node.
  *
  * Adds identifier (PropertyValue) only. No `propertyID` is emitted: there is no
- * authoritative Wikidata/registry property URI for the CCN, so — as with the
- * AHAID and VA STA6A identifiers — the value carries `name`/`alternateName`
+ * authoritative Wikidata/registry property URI for the CCN, so (as with the
+ * AHAID and VA STA6A identifiers) the value carries `name`/`alternateName`
  * only rather than asserting a possibly-wrong `propertyID`.
  */
 class CmsCertificationNumberMerger implements SchemaIdentifierMergerInterface

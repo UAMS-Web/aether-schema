@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Foundation\Application;
 use UAMSWeb\Aether\Schema\Contracts\OccupationOverview;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\Mergers\OnetSocOccupationCodeMerger;
+use UAMSWeb\Aether\Schema\ServiceProvider;
 use UAMSWeb\Aether\Schema\Tests\Fixtures\CmsSpecialtyCodeMerger;
 use UAMSWeb\Aether\Schema\Tests\Fixtures\HealthCareProviderTaxonomyCodeMerger;
 use UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInterface;
@@ -100,3 +102,20 @@ it('fails loudly when the container gives something else for a merger', function
 
     app(IdentifierMergerRegistry::class)->all();
 })->throws(UnexpectedValueException::class);
+
+it('counts a class once however its name is spelled', function (): void {
+    $registry = app(IdentifierMergerRegistry::class);
+    $registry->register(CmsSpecialtyCodeMerger::class);
+    $registry->register('\\'.CmsSpecialtyCodeMerger::class);
+    $registry->register(strtoupper(CmsSpecialtyCodeMerger::class));
+
+    expect($registry->all())->toHaveCount(29);
+});
+
+it('binds the registry in register(), before any provider boots', function (): void {
+    $application = new Application;
+
+    new ServiceProvider($application)->register();
+
+    expect($application->isShared(IdentifierMergerRegistry::class))->toBeTrue();
+});
