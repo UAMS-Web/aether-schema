@@ -2,12 +2,13 @@
 
 A Statamic add-on for the shared schema-template engine and its resolvers, so any add-on that emits structured data can reach them without the UAMS site.
 
-The add-on holds no features yet. What moves here from the site, and in what order, is listed by [`UAMS-Web/aether-schema#3`](https://github.com/UAMS-Web/aether-schema/issues/3).
+The engine is moving here from the site in slices; so far the add-on holds its support and per-request state classes, its identifier mergers, the defaults cascade and JSON-LD caches, the output service, and the tags `schema_ld_json`, `schema_template_node`, `get_schema_slot` and `schema_country`. What moves, and in what order, is listed by [`UAMS-Web/aether-schema#3`](https://github.com/UAMS-Web/aether-schema/issues/3).
 
 ## Requirements
 
 - PHP 8.4 or later
 - Statamic 6.35 or later
+- `uams-web/aether-enums` 0.2.3 or later, `uams-web/aether-shared` 0.11 or later and `spatie/schema-org` 5, which Composer installs with the add-on
 
 ## Installation
 
@@ -20,6 +21,10 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 ```bash
 php artisan vendor:publish --tag=aether-schema-config
 ```
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
 
 ## Development
 

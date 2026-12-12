@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-schema",
     "description": "The shared schema-template engine and its resolvers for UAMS Statamic sites.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon"
@@ -54,7 +55,10 @@
     ],
     "require": {
         "php": "^8.4",
-        "statamic/cms": "^6.35"
+        "spatie/schema-org": "^5.0",
+        "statamic/cms": "^6.35",
+        "uams-web/aether-enums": ">=0.2.3 <1.0",
+        "uams-web/aether-shared": ">=0.11 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Schema;
 
+use Illuminate\Contracts\Foundation\CachesConfiguration;
+use Statamic\Fields\FieldRepository;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
+use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 
 /**
  * Service provider for the add-on.
@@ -16,6 +20,21 @@ use Statamic\Providers\AddonServiceProvider;
  */
 class ServiceProvider extends AddonServiceProvider
 {
+    /**
+     * The add-on's tags that schema templates call from content. Statamic parses
+     * that Antlers as user content, where only listed tags run.
+     *
+     * @var list<string>
+     */
+    private const array CONTENT_TAGS = [
+        'get_schema_slot',
+        'get_schema_slot:*',
+        'schema_country',
+        'schema_country:*',
+        'schema_template_node',
+        'schema_template_node:*',
+    ];
+
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
@@ -38,10 +57,80 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
+     * Merge the `schema_templates` defaults, wrap Statamic's field repository,
+     * and bind the merger registry before any provider boots, so another package
+     * can register its mergers from its own `boot()`.
+     */
+    public function register(): void
+    {
+        parent::register();
+
+        $this->mergeSchemaTemplatesConfig();
+
+        $this->app->extend(
+            FieldRepository::class,
+            static fn (FieldRepository $repository): SchemaFieldRepository => new SchemaFieldRepository($repository)
+        );
+
+        $this->app->singleton(IdentifierMergerRegistry::class);
+    }
+
+    /**
      * Boot the add-on once Statamic has booted.
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        $this->publishes(
+            [__DIR__.'/../config/schema_templates.php' => config_path('schema_templates.php')],
+            'aether-schema-templates-config'
+        );
+
+        $this->allowContentTags();
+    }
+
+    /**
+     * Add the tags schema templates call to Statamic's content allow list,
+     * keeping what the host lists. A host blocks one by listing its name followed
+     * by `:*` in `statamic.antlers.guardedContentTags`.
+     */
+    private function allowContentTags(): void
+    {
+        // An unset list means Statamic's defaults, which `@default` keeps
+        // Statamic casts a single string to a list, so it is read the same way here
+        $listed = (array) (config('statamic.antlers.allowedContentTags') ?? '@default');
+
+        $missing = array_filter(self::CONTENT_TAGS, static fn (string $tag): bool => ! \in_array($tag, $listed, true));
+
+        config()->set('statamic.antlers.allowedContentTags', [...array_values($listed), ...array_values($missing)]);
+    }
+
+    /**
+     * Merge the add-on's `schema_templates` defaults under the host's values.
+     *
+     * `json_ld_cache` is merged one level down, so a host that sets one of its
+     * keys keeps the other defaults. A list, such as
+     * `invalidate_entry_collections`, is replaced whole.
+     */
+    private function mergeSchemaTemplatesConfig(): void
+    {
+        // A cached configuration already holds the merged values
+        if ($this->app instanceof CachesConfiguration && $this->app->configurationIsCached()) {
+            return;
+        }
+
+        /** @var array{json_ld_cache: array<string, mixed>} $defaults */
+        $defaults = require __DIR__.'/../config/schema_templates.php';
+
+        $config = $this->app->make('config');
+        $host = $config->get('schema_templates', []);
+        $host = \is_array($host) ? $host : [];
+
+        $merged = array_replace($defaults, $host);
+
+        if (\is_array($host['json_ld_cache'] ?? null)) {
+            $merged['json_ld_cache'] = array_replace($defaults['json_ld_cache'], $host['json_ld_cache']);
+        }
+
+        $config->set('schema_templates', $merged);
     }
 }

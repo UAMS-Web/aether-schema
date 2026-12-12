@@ -9,7 +9,7 @@ declare(strict_types=1);
 |
 | Statamic merges this file into the application's config under the add-on's
 | handle (the package name without its vendor: `aether-schema`), so
-| `config('aether-schema.some_key')` reads it. The host publishes it
+| `config('aether-schema.audio_series_taxonomy')` reads it. The host publishes it
 | to its own `config/` directory with:
 |
 |     php artisan vendor:publish --tag=aether-schema-config
@@ -25,6 +25,17 @@ declare(strict_types=1);
 
 return [
 
-    // 'some_key' => 'default',
+    // The handle of the taxonomy that holds audio and podcast series. A string
+    // taxonomy handle; an empty value falls back to `audio_series`.
+    'audio_series_taxonomy' => 'audio_series',
+
+    // The handle of the global set whose `schema_subject` and `schema_website`
+    // fields override the site defaults. A string global set handle; an empty
+    // value falls back to `uams_multisite_settings`.
+    'multisite_settings_global_set' => 'uams_multisite_settings',
+
+    // The handle of the collection whose entries are the schema templates. A
+    // string collection handle; an empty value falls back to `schema_objects`.
+    'schema_objects_collection' => 'schema_objects',
 
 ];
