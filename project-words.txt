@@ -12,6 +12,7 @@
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
 absint
 ABSPATH
+accreditors
 acfcdt
 acgme
 acmr
@@ -78,6 +79,7 @@ captionize
 captionizer
 captionizing
 cavhs
+ceterms
 checkdate
 civicstructure
 classmap
@@ -108,6 +110,7 @@ creatordate
 crna
 crontrol
 ctaxonomy
+ctdl
 CURLOPT
 Customizer
 cutline
@@ -320,6 +323,7 @@ maxresdefault
 MBASW
 mbstring
 medicalfacility
+medicalorganization
 metacharacter
 metacharacters
 metas
@@ -345,6 +349,7 @@ mychart
 myrideforresearch
 mysqladmin
 mysqli
+naics
 narrowings
 nephrology
 nicename
@@ -495,6 +500,7 @@ retailbuilding
 rrggbb
 rssfeed
 rtrim
+rxcui
 SAVEQUERIES
 schemaorg
 schoolbuilding
