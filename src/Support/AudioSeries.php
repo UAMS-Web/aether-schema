@@ -12,13 +12,12 @@ use Statamic\Fields\Value;
 use Statamic\Taxonomies\LocalizedTerm;
 
 /**
- * Shared knowledge of the `audio_series` taxonomy and its multi-select `subtype`
- * discriminator (podcast, radio, …) introduced when `podcast_series` was folded
- * into `audio_series`.
+ * Shared knowledge of the audio series taxonomy (`audio_series` unless the host
+ * configures another handle) and its multi-select `subtype` discriminator
+ * (podcast, radio, …).
  *
- * A podcast is a *subtype* of audio series: an audio entry (`posts/audio` or
- * `clinical_resources/audio`) models a podcast episode when the `audio_series`
- * term selected in its `series` field declares `podcast`. This helper resolves
+ * A podcast is a *subtype* of audio series: an audio entry models a podcast
+ * episode when the audio series term selected in its `series` field declares `podcast`. This helper resolves
  * that signal from the entry's raw stored `series` slug + a `Term::find` lookup —
  * the same independent term resolution the schema `schema_thing_from_relationship`
  * tag uses — so it stays correct on a live request AND hermetic under the schema
@@ -78,11 +77,9 @@ final class AudioSeries
         Entry $entry,
         string $subtype
     ): bool {
-        // The `series` field is shared with the video collections (→ `video_series`)
-        // and `recognition_lists` (→ `recognition_lists_series`); only treat it as
-        // an audio series when THIS entry's `series` field actually targets the
-        // `audio_series` taxonomy, so a colliding non-audio slug is never resolved
-        // to a podcast audio_series term.
+        // Other collections may use a `series` field for another taxonomy; only treat
+        // it as an audio series when THIS entry's `series` field targets the audio
+        // series taxonomy, so a colliding slug is never resolved to an audio term
         if (! self::entrySeriesTargetsAudioSeries($entry)) {
             return false;
         }
@@ -105,9 +102,8 @@ final class AudioSeries
     }
 
     /**
-     * Whether the entry's `series` field targets the `audio_series` taxonomy on
-     * this entry's own blueprint (as opposed to `video_series` on the shared-name
-     * video `series` field, or `recognition_lists_series`).
+     * Whether the entry's `series` field targets the audio series taxonomy on
+     * this entry's own blueprint.
      *
      * @param  Entry  $entry  The entry whose `series` field is inspected
      */
@@ -136,7 +132,7 @@ final class AudioSeries
      * in-memory entry that carries only the raw slug still resolves a seeded
      * term). `Term::find` yields a {@see LocalizedTerm}.
      *
-     * @param  string  $termId  A canonical `audio_series::<slug>` term id
+     * @param  string  $termId  A canonical `<taxonomy>::<slug>` term id
      * @return list<string> The declared subtype option keys
      */
     public static function subtypesForTermId(string $termId): array
@@ -175,7 +171,7 @@ final class AudioSeries
     }
 
     /**
-     * Canonical `audio_series::<slug>` term ids selected in the entry's `series`
+     * Canonical `<taxonomy>::<slug>` term ids selected in the entry's `series`
      * field (a `max_items: 1` terms field stores a bare slug, but tolerate a
      * list or an already-namespaced id).
      *

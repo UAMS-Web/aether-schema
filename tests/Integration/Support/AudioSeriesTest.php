@@ -7,19 +7,20 @@ use Statamic\Entries\Entry;
 use Statamic\Facades\Term;
 use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Value;
 use Statamic\Taxonomies\LocalizedTerm;
 use UAMSWeb\Aether\Schema\Support\AudioSeries;
 
 uses(MockeryPHPUnitIntegration::class);
 
 /**
- * The guards in {@see AudioSeries} that `AudioSeriesSubtypeTest`'s real content
- * terms never reach: an entry with no blueprint or no `series` field, a `series`
+ * The guards in {@see AudioSeries} that ordinary stored content does not
+ * reach: an entry with no blueprint or no `series` field, a `series`
  * field whose taxonomies or a term whose subtypes would match only loosely, a
  * stored subtype that is not a list, and the raw `series` values the term-id
  * reader skips.
  *
- * Mockery doubles and a faked `Term` facade, so no content/ submodule.
+ * Anonymous-class doubles and a faked `Term` facade, so no stored content.
  *
  * @command  vendor/bin/pest tests/Integration/Support/AudioSeriesTest.php
  */
@@ -163,4 +164,17 @@ it('ignores the default taxonomy once the host configures another', function ():
     $entry = audioSeriesEntry(audioSeriesBlueprint(['audio_series']), 'show');
 
     expect(AudioSeries::entrySeriesHasSubtype($entry, 'podcast'))->toBeFalse();
+});
+
+it('reads a series slug held in an augmentation value', function (): void {
+    audioSeriesTerms(['audio_series::show' => ['podcast']]);
+    $entry = audioSeriesEntry(audioSeriesBlueprint(['audio_series']), new Value('show'));
+
+    expect(AudioSeries::entrySeriesHasSubtype($entry, 'podcast'))->toBeTrue();
+});
+
+it('drops empty and non-string subtype options', function (): void {
+    audioSeriesTerms(['audio_series::show' => ['', 'podcast', 5, null, 'radio']]);
+
+    expect(AudioSeries::subtypesForTermId('audio_series::show'))->toBe(['podcast', 'radio']);
 });

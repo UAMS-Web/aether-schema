@@ -98,8 +98,7 @@ class SchemaPropertyValidator
                     // Get the method's parameters to check for single-argument setters
                     $params = $method->getParameters();
 
-                    // Skip methods that are not single-argument setters. Equivalent as
-                    // break: for every class under spatie/schema-org's src, in any letter
+                    // Skip methods that are not single-argument setters
                     if (\count($params) !== 1) {
                         continue;
                     }
@@ -122,13 +121,13 @@ class SchemaPropertyValidator
 
                     $info = $case->info();
                     if ($info === null) {
-                        // Unreachable with the generated vocabulary: every SchemaProperty case
+                        // Keep a property the vocabulary holds no information about
                         return true;
                     }
 
                     $supersededBy = $info->superseded_by;
 
-                    // Equivalent for the '' check: no SchemaProperty case has an empty
+                    // Keep a property that nothing supersedes
                     return $supersededBy === null || $supersededBy === '';
                 }
             )

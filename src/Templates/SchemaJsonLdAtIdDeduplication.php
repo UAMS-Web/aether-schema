@@ -441,8 +441,7 @@ class SchemaJsonLdAtIdDeduplication
             && \is_string($item['@id'])
             && $item['@id'] !== ''
         ) {
-            // The prefix only has to mark the key as an @id key, and as a
-            // suffix it would still do that, so ConcatSwitchSides changes no
+            // The prefix marks the key as an @id key
             return 'id:'.$item['@id'];
         }
 

@@ -10,7 +10,7 @@ use Statamic\Fields\Value;
 /**
  * Encode and decode UTF-8 strings using URL-safe Base64 without padding.
  *
- * Used by Antlers modifiers `base64_encode` and `base64_decode` and callable
+ * Callable
  * from any PHP context.
  */
 final class UrlSafeBase64StringCodec

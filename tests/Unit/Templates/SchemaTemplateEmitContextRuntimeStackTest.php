@@ -13,10 +13,9 @@ covers(SchemaTemplateEmitContextRuntimeStack::class);
  *
  * The stack is process-wide static state, so each example empties it first and
  * leaves it empty: `SchemaCountry` prefers this stack to its own Antlers scope, so
- *a context left here decides what a later test in the same worker sees.
- * Every call runs with warnings and notices raised as exceptions, because
- * `phpunit.xml` does not fail a test on a warning: without that, a `peek()`
- * that read past an empty stack would return null and pass.
+ * a context left here decides what a later test in the same worker sees.
+ * Every call runs with warnings and notices raised as exceptions, so a `peek()`
+ * that read past an empty stack fails at the call.
  *
  * @command  vendor/bin/pest tests/Unit/Templates/SchemaTemplateEmitContextRuntimeStackTest.php
  */

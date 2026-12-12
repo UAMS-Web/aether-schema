@@ -11,7 +11,7 @@ use UAMSWeb\Aether\Schema\Support\UrlSafeBase64StringCodec;
  * Behavior of UrlSafeBase64StringCodec (src/Support/UrlSafeBase64StringCodec.php):
  * URL-safe Base64 without padding (`-`/`_` for `+`/`/`), a strict decode that throws on
  * invalid input, and plainStringFromAntlersValue (unwrap a Value, stringify scalars,
- * empty for unsupported types). Used by the base64_encode / base64_decode modifiers.
+ * empty for unsupported types).
  *
  * @command  vendor/bin/pest tests/Unit/Support/UrlSafeBase64StringCodecTest.php
  */
