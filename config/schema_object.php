@@ -35,8 +35,16 @@ return [
         'main_content' => null,
     ],
 
-    // Collection for Thing/entries replicator set (schema object references).
-    'entries_collection' => 'schema_objects',
+    /*
+    |--------------------------------------------------------------------------
+    | Entries Collection
+    |--------------------------------------------------------------------------
+    |
+    | The collection whose entries a property can reference. Set
+    | `entries_collection` to override it; unset, it is the collection named by
+    | `aether-schema.schema_objects_collection`.
+    |
+    */
 
     // ---
     // Property blacklist: hide specific Schema.org properties in the CP
@@ -129,7 +137,7 @@ return [
             ],
 
             'Organization' => [
-                'companyRegistration', // A state-owned academic entity is not a registered company in the traditional sense.
+                'companyRegistration', // Not every organization is a registered company.
             ],
 
             'WebPage' => [

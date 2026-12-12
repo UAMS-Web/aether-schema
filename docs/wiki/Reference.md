@@ -57,9 +57,13 @@ The pickers list the entries of the collection named by `schema_object.entries_c
 
 The `schema_object` editor loads its property fields from the Control Panel route `POST schema-object/replicator-data`.
 
-The add-on serves the `schema_object` blueprint as the `schema_objects` collection's own, under the handle `collections.schema_objects.schema_object`. A host deletes its `resources/blueprints/collections/schema_objects/` directory, which Statamic no longer reads. Saving the blueprint in the Control Panel writes an override to `resources/blueprints/vendor/collections/schema_objects/`, which wins.
+The add-on serves the `schema_object` blueprint as the `schema_objects` collection's own, or that of the collection named by `aether-schema.schema_objects_collection`. It replaces the host's `resources/blueprints/collections/schema_objects/` directory: move any change made there, and any other blueprint of the collection, to `resources/blueprints/vendor/collections/schema_objects/`, then delete the directory. Saving the blueprint in the Control Panel writes an override to the same place, which wins.
 
-Listing a blueprint served this way needs the `statamic-blueprint-namespace-slash.patch` of [`UAMS-Web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms) applied to the host's `statamic/cms`. Without it, listing the collection's blueprints fails with "Undefined array key 0".
+A dotted handle looks only in the host's blueprint directory, so code uses `Blueprint::in('collections/schema_objects')` or `Blueprint::find('collections.schema_objects::schema_object')`. Because the blueprint comes from an added directory, the Control Panel also lists it in a separate group of additional blueprints and does not delete it.
+
+Resolving a blueprint served this way needs the `statamic-blueprint-namespace-slash.patch` of [`UAMS-Web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms) applied to the host's `statamic/cms`. Without it, listing the collection's blueprints or loading one of its entries' blueprints fails with "Undefined array key 0".
+
+The property picker for a referenced entry also names a query scope, `entries_by_schema_type_*`, and a validation rule, `entry_schema_type_in`, that the add-on does not ship. A host registers both. Without the scope the picker lists every entry of the collection, and without the rule saving a value picked there fails.
 
 The add-on merges its `schema_object` settings under the host's `config/schema_object.php`, one key at a time: a key the host sets replaces the add-on's value whole. To publish the file:
 
@@ -70,7 +74,7 @@ php artisan vendor:publish --tag=aether-schema-object-config
 | Key | Default | What it sets |
 | --- | --- | --- |
 | `slot_type_roots` | `Person` and `Organization`, `WebSite`, `WebPage`, any | The root types offered for the subject, website, webpage and main content slots. |
-| `entries_collection` | `schema_objects` | The collection whose entries a property can reference. |
+| `entries_collection` | unset | The collection whose entries a property can reference. Unset, it is the collection named by `aether-schema.schema_objects_collection`. |
 | `property_blacklist.general` | A list of property names | Properties hidden in the editor for every type. |
 | `property_blacklist.specific` | Lists keyed by type | Properties hidden in the editor for one type. |
 

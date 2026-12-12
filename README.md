@@ -9,7 +9,8 @@ The engine is moving here from the site in slices; so far the add-on holds its s
 - PHP 8.4 or later
 - Statamic 6.35 or later
 - `uams-web/aether-enums` 0.2.3 or later, `uams-web/aether-fieldtypes` 0.5.1 or later, `uams-web/aether-shared` 0.13 or later and `spatie/schema-org` 5, which Composer installs with the add-on
-- The `statamic-blueprint-namespace-slash.patch` of [`UAMS-Web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms), applied to `statamic/cms`: without it, listing the blueprint the add-on serves to the `schema_objects` collection fails
+- The `statamic-blueprint-namespace-slash.patch` of [`UAMS-Web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms), applied to `statamic/cms`: without it, resolving the blueprint the add-on serves to the `schema_objects` collection fails
+- A host that edits templates also registers the `entries_by_schema_type_*` query scope and the `entry_schema_type_in` validation rule, described on the wiki `Reference` page
 
 ## Installation
 

@@ -29,6 +29,7 @@ use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSiteDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaTemplatesIndexController;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
+use UAMSWeb\Aether\Schema\Support\SchemaObjectsCollection;
 use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 
 /**
@@ -195,13 +196,13 @@ class ServiceProvider extends AddonServiceProvider
      * The blueprint of the `schema_objects` collection and the route its
      * `schema_object` fieldtype loads property fields from.
      *
-     * The blueprint is served as the collection's own, so a host keeps the handle
-     * `collections.schema_objects.schema_object`. Listing it needs the
-     * `statamic/cms` patch UAMS-Web/patches-statamic-cms#6 adds.
+     * The blueprint keeps its handle, `schema_object`, in the collection's
+     * `collections.<collection>` namespace. Resolving the collection's blueprints
+     * needs the `statamic/cms` patch UAMS-Web/patches-statamic-cms#6 adds.
      */
     private function bootSchemaObject(): void
     {
-        Blueprint::addNamespace('collections.schema_objects', __DIR__.'/../resources/collection-blueprints/schema_objects');
+        Blueprint::addNamespace('collections.'.SchemaObjectsCollection::handle(), __DIR__.'/../resources/collection-blueprints/schema_objects');
 
         $this->registerCpRoutes(function (): void {
             Route::post('schema-object/replicator-data', SchemaObjectReplicatorDataController::class)

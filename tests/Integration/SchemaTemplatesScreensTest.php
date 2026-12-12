@@ -245,10 +245,19 @@ it("serves the schema_object blueprint as the collection's own", function (): vo
     expect($blueprint->handle())->toBe('schema_object')
         ->and($blueprint->namespace())->toBe('collections.schema_objects')
         ->and(mustBe(Field::class, $blueprint->field('schema'), 'the schema field')->type())->toBe('schema_object')
-        ->and(mustBe(Field::class, $blueprint->field('naics'), 'the naics field')->type())->toBe('replicator');
+        ->and(mustBe(Field::class, $blueprint->field('naics'), 'the naics field')->type())->toBe('replicator')
+        // A dotted handle looks only in the host's blueprint directory, so code must use this form
+        ->and(Blueprint::find('collections.schema_objects::schema_object')?->handle())->toBe('schema_object')
+        ->and(Blueprint::find('collections.schema_objects.schema_object'))->toBeNull();
 });
 
 it("merges the schema_object configuration under the host's values", function (): void {
-    expect(config('schema_object.entries_collection'))->toBe('schema_objects')
+    expect(config('schema_object.entries_collection'))->toBeNull()
         ->and(config('schema_object.slot_type_roots.website'))->toBe(['WebSite']);
+});
+
+it('loads the fieldtype and validation strings from its own translations', function (): void {
+    expect(__('aether-schema::fieldtypes.schema_type.field.select_a_type'))->toBe('Select a Type')
+        ->and(__('aether-schema::fieldtypes.schema_type.field.stop_here_use_type', ['type' => 'Person']))->toBe('Stop here and use Person')
+        ->and(__('aether-schema::validation.schema_type.chained_incomplete'))->toStartWith('Continue the type chain');
 });

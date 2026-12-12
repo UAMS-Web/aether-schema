@@ -11,6 +11,7 @@ use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\Enums\SchemaDataType;
 use UAMSWeb\Aether\Enums\SchemaType;
 use UAMSWeb\Aether\Schema\Support\RequestAttributeMemo;
+use UAMSWeb\Aether\Schema\Support\SchemaObjectsCollection;
 use UAMSWeb\Aether\Shared\Support\ReplicatorSetMeta;
 use UAMSWeb\Aether\Shared\Support\ReplicatorVueSet;
 
@@ -27,11 +28,6 @@ class SchemaPropertyReplicatorSets
      * Request attribute bag for memoized replicator set definitions per type name.
      */
     private const string SINGLE_TYPE_MEMO_BAG = 'schema_property_replicator_sets_single_type';
-
-    /**
-     * Default collection for Thing/entries set when not in config.
-     */
-    private const string DEFAULT_ENTRIES_COLLECTION = 'schema_objects';
 
     /**
      * Replicator sets config (main group) for the given range type names.
@@ -300,12 +296,12 @@ class SchemaPropertyReplicatorSets
     {
         $entriesCollectionConfig = config(
             'schema_object.entries_collection',
-            self::DEFAULT_ENTRIES_COLLECTION
+            SchemaObjectsCollection::handle()
         );
 
         return \is_scalar($entriesCollectionConfig)
             ? (string) $entriesCollectionConfig
-            : self::DEFAULT_ENTRIES_COLLECTION;
+            : SchemaObjectsCollection::handle();
     }
 
     /**

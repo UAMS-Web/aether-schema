@@ -17,7 +17,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaTypeOptions;
  * Schema.org type selector: chained immediate-subtype drilldown from configured
  * starting type(s), or a single combobox of starting type(s) plus all descendants.
  *
- * CP copy: `lang/vendor/statamic/en/fieldtypes.php` keys `statamic::fieldtypes.schema_type.*`.
+ * CP copy: `lang/en/fieldtypes.php` keys `aether-schema::fieldtypes.schema_type.*`.
  *
  * Chained storage: `{ value: string, selections: list<string> }` plus optional
  * `chain_complete: true` when the editor chose the sentinel while further steps
@@ -37,7 +37,7 @@ final class SchemaType extends Fieldtype
      *
      * @var string Label shown for this fieldtype
      */
-    protected static $title = 'statamic::fieldtypes.schema_type.title';
+    protected static $title = 'aether-schema::fieldtypes.schema_type.title';
 
     /**
      * Search keywords for discovering this fieldtype in the CP.
@@ -140,17 +140,17 @@ final class SchemaType extends Fieldtype
         // Return the config field items
         return [
             [
-                'display' => __('statamic::fieldtypes.schema_type.config.section_heading'),
+                'display' => __('aether-schema::fieldtypes.schema_type.config.section_heading'),
                 'fields' => [
                     'mode' => [
-                        'display' => __('statamic::fieldtypes.schema_type.config.mode_display'),
+                        'display' => __('aether-schema::fieldtypes.schema_type.config.mode_display'),
                         'instructions' => __(
-                            'statamic::fieldtypes.schema_type.config.mode_instructions'
+                            'aether-schema::fieldtypes.schema_type.config.mode_instructions'
                         ),
                         'type' => 'radio',
                         'options' => [
-                            'chained' => __('statamic::fieldtypes.schema_type.config.mode_chained'),
-                            'single' => __('statamic::fieldtypes.schema_type.config.mode_single'),
+                            'chained' => __('aether-schema::fieldtypes.schema_type.config.mode_chained'),
+                            'single' => __('aether-schema::fieldtypes.schema_type.config.mode_single'),
                         ],
                         'default' => 'chained',
                         'validate' => [
@@ -158,9 +158,9 @@ final class SchemaType extends Fieldtype
                         ],
                     ],
                     'starting_types' => [
-                        'display' => __('statamic::fieldtypes.schema_type.config.starting_types_display'),
+                        'display' => __('aether-schema::fieldtypes.schema_type.config.starting_types_display'),
                         'instructions' => __(
-                            'statamic::fieldtypes.schema_type.config.starting_types_instructions'
+                            'aether-schema::fieldtypes.schema_type.config.starting_types_instructions'
                         ),
                         'type' => 'select',
                         'options' => $typeOptions,
@@ -183,25 +183,25 @@ final class SchemaType extends Fieldtype
                         'default' => [],
                     ],
                     'clearable' => [
-                        'display' => __('statamic::fieldtypes.schema_type.config.clearable_display'),
+                        'display' => __('aether-schema::fieldtypes.schema_type.config.clearable_display'),
                         'instructions' => __(
-                            'statamic::fieldtypes.schema_type.config.clearable_instructions'
+                            'aether-schema::fieldtypes.schema_type.config.clearable_instructions'
                         ),
                         'type' => 'toggle',
                         'default' => true,
                     ],
                     'searchable' => [
-                        'display' => __('statamic::fieldtypes.schema_type.config.searchable_display'),
+                        'display' => __('aether-schema::fieldtypes.schema_type.config.searchable_display'),
                         'instructions' => __(
-                            'statamic::fieldtypes.schema_type.config.searchable_instructions'
+                            'aether-schema::fieldtypes.schema_type.config.searchable_instructions'
                         ),
                         'type' => 'toggle',
                         'default' => true,
                     ],
                     'multiple' => [
-                        'display' => __('statamic::fieldtypes.schema_type.config.multiple_display'),
+                        'display' => __('aether-schema::fieldtypes.schema_type.config.multiple_display'),
                         'instructions' => __(
-                            'statamic::fieldtypes.schema_type.config.multiple_instructions'
+                            'aether-schema::fieldtypes.schema_type.config.multiple_instructions'
                         ),
                         'type' => 'toggle',
                         'default' => true,
@@ -210,9 +210,9 @@ final class SchemaType extends Fieldtype
                         ],
                     ],
                     'default' => [
-                        'display' => __('statamic::fieldtypes.schema_type.config.default_display'),
+                        'display' => __('aether-schema::fieldtypes.schema_type.config.default_display'),
                         'instructions' => __(
-                            'statamic::fieldtypes.schema_type.config.default_instructions'
+                            'aether-schema::fieldtypes.schema_type.config.default_instructions'
                         ),
                         'type' => 'text',
                         'default' => null,
@@ -753,7 +753,7 @@ final class SchemaType extends Fieldtype
         // "None applies" is a single-mode-only concept. Treat it as off in
         // chained mode even if a hand-edited blueprint sets the flag (the CP
         // toggle is already `if: mode=single`; this mirrors that for YAML and
-        // keeps every consumer: extraRules, preload, augment: consistent).
+        // keeps every consumer (extraRules, preload, augment) consistent).
         // `&&` already yields a bool; the cast states the config's truthiness for the reader
         // @pest-mutate-ignore: RemoveBooleanCast
         return $this->isSingleMode() && (bool) $this->config('none_option');

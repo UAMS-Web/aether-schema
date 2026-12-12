@@ -30,6 +30,6 @@ final readonly class ChainedSchemaTypeComplete implements ValidationRule
             return;
         }
 
-        $fail(__('statamic::validation.schema_type.chained_incomplete'));
+        $fail(__('aether-schema::validation.schema_type.chained_incomplete'));
     }
 }

@@ -677,22 +677,22 @@ it('builds its blueprint config with every option and default', function (): voi
 
     expect($items)->toBe([
         [
-            'display' => __('statamic::fieldtypes.schema_type.config.section_heading'),
+            'display' => __('aether-schema::fieldtypes.schema_type.config.section_heading'),
             'fields' => [
                 'mode' => [
-                    'display' => __('statamic::fieldtypes.schema_type.config.mode_display'),
-                    'instructions' => __('statamic::fieldtypes.schema_type.config.mode_instructions'),
+                    'display' => __('aether-schema::fieldtypes.schema_type.config.mode_display'),
+                    'instructions' => __('aether-schema::fieldtypes.schema_type.config.mode_instructions'),
                     'type' => 'radio',
                     'options' => [
-                        'chained' => __('statamic::fieldtypes.schema_type.config.mode_chained'),
-                        'single' => __('statamic::fieldtypes.schema_type.config.mode_single'),
+                        'chained' => __('aether-schema::fieldtypes.schema_type.config.mode_chained'),
+                        'single' => __('aether-schema::fieldtypes.schema_type.config.mode_single'),
                     ],
                     'default' => 'chained',
                     'validate' => ['required'],
                 ],
                 'starting_types' => [
-                    'display' => __('statamic::fieldtypes.schema_type.config.starting_types_display'),
-                    'instructions' => __('statamic::fieldtypes.schema_type.config.starting_types_instructions'),
+                    'display' => __('aether-schema::fieldtypes.schema_type.config.starting_types_display'),
+                    'instructions' => __('aether-schema::fieldtypes.schema_type.config.starting_types_instructions'),
                     'type' => 'select',
                     'options' => $typeOptions,
                     'multiple' => true,
@@ -710,27 +710,27 @@ it('builds its blueprint config with every option and default', function (): voi
                     'default' => [],
                 ],
                 'clearable' => [
-                    'display' => __('statamic::fieldtypes.schema_type.config.clearable_display'),
-                    'instructions' => __('statamic::fieldtypes.schema_type.config.clearable_instructions'),
+                    'display' => __('aether-schema::fieldtypes.schema_type.config.clearable_display'),
+                    'instructions' => __('aether-schema::fieldtypes.schema_type.config.clearable_instructions'),
                     'type' => 'toggle',
                     'default' => true,
                 ],
                 'searchable' => [
-                    'display' => __('statamic::fieldtypes.schema_type.config.searchable_display'),
-                    'instructions' => __('statamic::fieldtypes.schema_type.config.searchable_instructions'),
+                    'display' => __('aether-schema::fieldtypes.schema_type.config.searchable_display'),
+                    'instructions' => __('aether-schema::fieldtypes.schema_type.config.searchable_instructions'),
                     'type' => 'toggle',
                     'default' => true,
                 ],
                 'multiple' => [
-                    'display' => __('statamic::fieldtypes.schema_type.config.multiple_display'),
-                    'instructions' => __('statamic::fieldtypes.schema_type.config.multiple_instructions'),
+                    'display' => __('aether-schema::fieldtypes.schema_type.config.multiple_display'),
+                    'instructions' => __('aether-schema::fieldtypes.schema_type.config.multiple_instructions'),
                     'type' => 'toggle',
                     'default' => true,
                     'if' => ['mode' => 'single'],
                 ],
                 'default' => [
-                    'display' => __('statamic::fieldtypes.schema_type.config.default_display'),
-                    'instructions' => __('statamic::fieldtypes.schema_type.config.default_instructions'),
+                    'display' => __('aether-schema::fieldtypes.schema_type.config.default_display'),
+                    'instructions' => __('aether-schema::fieldtypes.schema_type.config.default_instructions'),
                     'type' => 'text',
                     'default' => null,
                     'if' => ['mode' => 'single'],

@@ -58,7 +58,7 @@ it('passes a resolved chain without failing', function (array $startingTypes, mi
 
 it('fails an unresolved chain with the chained-incomplete message', function (array $startingTypes, mixed $value): void {
     expect(chainedSchemaTypeMessages($startingTypes, $value))
-        ->toBe([__('statamic::validation.schema_type.chained_incomplete')]);
+        ->toBe([__('aether-schema::validation.schema_type.chained_incomplete')]);
 })->with([
     'non-leaf without the stop sentinel' => [['Thing'], ['selections' => ['Thing'], 'value' => 'Thing']],
     'non-leaf with the stop sentinel off' => [['Thing'], ['selections' => ['Thing'], 'value' => 'Thing', 'chain_complete' => false]],
@@ -78,5 +78,5 @@ it('fails through the validator with the same message', function (): void {
     );
 
     expect($validator->fails())->toBeTrue()
-        ->and($validator->errors()->first('type'))->toBe(__('statamic::validation.schema_type.chained_incomplete'));
+        ->and($validator->errors()->first('type'))->toBe(__('aether-schema::validation.schema_type.chained_incomplete'));
 });

@@ -39,7 +39,7 @@
 					variant="types"
 					:items="singleSelectedTypes"
 					:descriptions-by-name="typeDescriptions"
-					:multi-entity-title="__('statamic::fieldtypes.schema_type.field.multi_typed_entity')"
+					:multi-entity-title="__('aether-schema::fieldtypes.schema_type.field.multi_typed_entity')"
 					:use-multi-entity-when-multiple="singleMultiple"
 				/>
 			</div>
@@ -67,7 +67,7 @@
 							:id="tierInputId(row.tierDepth)"
 							:model-value="comboboxModelForTier(row)"
 							:options="row.comboboxOptions"
-							:placeholder="__('statamic::fieldtypes.schema_type.field.select_placeholder')"
+							:placeholder="__('aether-schema::fieldtypes.schema_type.field.select_placeholder')"
 							:clearable="chainedClearable"
 							:disabled="isReadOnly"
 							:read-only="row.readOnly || isReadOnly"
@@ -106,6 +106,7 @@ import { ErrorMessage, Label, publishContextKey } from '@statamic/cms/ui';
 import SchemaOrgDocsAlert from './partials/SchemaOrgDocsAlert.vue';
 import SchemaOrgTypeCombobox from './partials/SchemaOrgTypeCombobox.vue';
 import { reconcileNoneExclusivity } from './partials/schemaNoneExclusivity.js';
+import GroupFieldtypeShell from '../../../../vendor/uams-web/aether-fieldtypes/resources/js/components/fieldtypes/partials/GroupFieldtypeShell.vue';
 
 /** Sentinel combobox value meaning “stop drilling; keep parent type”. */
 const STOP_SENTINEL = '__schema_type_stop__';
@@ -116,6 +117,7 @@ const STOP_SENTINEL = '__schema_type_stop__';
 export default {
 	components: {
 		ErrorMessage,
+		GroupFieldtypeShell,
 		Label,
 		SchemaOrgDocsAlert,
 		SchemaOrgTypeCombobox,
@@ -243,8 +245,8 @@ export default {
 
 		singlePlaceholder() {
 			return this.singleMultiple
-				? this.__('statamic::fieldtypes.schema_type.field.select_types')
-				: this.__('statamic::fieldtypes.schema_type.field.select_a_type');
+				? this.__('aether-schema::fieldtypes.schema_type.field.select_types')
+				: this.__('aether-schema::fieldtypes.schema_type.field.select_a_type');
 		},
 
 		singleComboboxOptions() {
@@ -332,7 +334,7 @@ export default {
 					tierDepth: 0,
 					withSentinel: false,
 					readOnly: false,
-					label: this.__('statamic::fieldtypes.schema_type.field.starting_type'),
+					label: this.__('aether-schema::fieldtypes.schema_type.field.starting_type'),
 					comboboxOptions: starts.map((t) => ({ value: t, label: t })),
 				});
 			} else {
@@ -341,7 +343,7 @@ export default {
 					tierDepth: 0,
 					withSentinel: false,
 					readOnly: false,
-					label: this.__('statamic::fieldtypes.schema_type.field.starting_type'),
+					label: this.__('aether-schema::fieldtypes.schema_type.field.starting_type'),
 					comboboxOptions: starts.map((t) => ({ value: t, label: t })),
 				});
 			}
@@ -371,7 +373,7 @@ export default {
 					tierDepth,
 					withSentinel: true,
 					readOnly: false,
-					label: this.__('statamic::fieldtypes.schema_type.field.subtype_of', { type: parent }),
+					label: this.__('aether-schema::fieldtypes.schema_type.field.subtype_of', { type: parent }),
 					comboboxOptions: opts,
 				});
 
@@ -488,7 +490,7 @@ export default {
 			return [
 				{
 					value: STOP_SENTINEL,
-					label: this.__('statamic::fieldtypes.schema_type.field.stop_here_use_type', {
+					label: this.__('aether-schema::fieldtypes.schema_type.field.stop_here_use_type', {
 						type: parentType,
 					}),
 				},
