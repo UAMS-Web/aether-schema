@@ -6,12 +6,25 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Schema;
 
+use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Foundation\CachesConfiguration;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Statamic\CP\Navigation\Nav as Navigation;
+use Statamic\CP\Navigation\NavItem;
+use Statamic\Facades\CP\Nav;
+use Statamic\Facades\Permission;
+use Statamic\Facades\User;
 use Statamic\Fields\FieldRepository;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Schema\Commands\SchemaTemplatesClearJsonLdCache;
 use UAMSWeb\Aether\Schema\Commands\SchemaTemplatesWarmJsonLdCache;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaBlueprintDefaultsController;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaJsonLdCacheController;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSectionDefaultsController;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSiteDefaultsController;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaTemplatesIndexController;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
@@ -43,6 +56,17 @@ class ServiceProvider extends AddonServiceProvider
         'schema_thing_from_relationship:*',
         'schema_thing_refs',
         'schema_thing_refs:*',
+    ];
+
+    /**
+     * The permissions of the Schema Templates screens, with their labels, keyed by
+     * the Inertia prop that tells a page the user holds each.
+     */
+    private const array ABILITIES = [
+        'canEditSchemaSiteDefaults' => ['edit schema site defaults', 'Edit Schema Site Defaults'],
+        'canEditSchemaSectionDefaults' => ['edit schema section defaults', 'Edit Schema Section Defaults'],
+        'canEditSchemaBlueprintDefaults' => ['edit schema blueprint defaults', 'Edit Schema Blueprint Defaults'],
+        'canManageSchemaJsonLdCache' => ['manage schema json ld cache', 'Manage Schema JSON-LD cache'],
     ];
 
     /**
@@ -96,9 +120,10 @@ class ServiceProvider extends AddonServiceProvider
         );
 
         $this->allowContentTags();
+        $this->bootScreens();
 
-        // Statamic registers add-on commands in the console only, and a host's
-        // Control Panel calls these two from a web request.
+        // Statamic registers add-on commands in the console only, and the Control
+        // Panel warm action calls the warm command from a web request.
         $this->commands([
             SchemaTemplatesClearJsonLdCache::class,
             SchemaTemplatesWarmJsonLdCache::class,
@@ -156,5 +181,91 @@ class ServiceProvider extends AddonServiceProvider
         }
 
         $config->set('schema_templates', $merged);
+    }
+
+    /**
+     * The Schema Templates screens under Tools: their permissions, Control Panel
+     * routes, shared Inertia props and navigation entry.
+     */
+    private function bootScreens(): void
+    {
+        Permission::extend(function (): void {
+            Permission::group('schema_templates', 'Schema Templates', function (): void {
+                foreach (self::ABILITIES as [$ability, $label]) {
+                    Permission::register($ability)->label(__($label));
+                }
+            });
+        });
+
+        foreach (self::ABILITIES as $prop => [$ability]) {
+            Inertia::share($prop, fn (): bool => $this->currentUserCan($ability));
+        }
+
+        $this->registerCpRoutes(function (): void {
+            Route::prefix('schema-templates')->name('schema-templates.')->group(function (): void {
+                Route::get('/', [SchemaTemplatesIndexController::class, 'index'])->name('index');
+                Route::get('site-defaults/edit', [SchemaSiteDefaultsController::class, 'edit'])->name('site-defaults.edit');
+                Route::patch('site-defaults', [SchemaSiteDefaultsController::class, 'update'])->name('site-defaults.update');
+                Route::get('section-defaults', [SchemaSectionDefaultsController::class, 'index'])->name('section-defaults.index');
+                Route::get('section-defaults/{sectionType}/{sectionHandle}/edit', [SchemaSectionDefaultsController::class, 'edit'])->name('section-defaults.edit');
+                Route::patch('section-defaults/{sectionType}/{sectionHandle}', [SchemaSectionDefaultsController::class, 'update'])->name('section-defaults.update');
+                Route::get('blueprint-defaults', [SchemaBlueprintDefaultsController::class, 'index'])->name('blueprint-defaults.index');
+                Route::get('blueprint-defaults/{sectionType}/{sectionHandle}/{blueprintHandle}/edit', [SchemaBlueprintDefaultsController::class, 'edit'])->name('blueprint-defaults.edit');
+                Route::patch('blueprint-defaults/{sectionType}/{sectionHandle}/{blueprintHandle}', [SchemaBlueprintDefaultsController::class, 'update'])->name('blueprint-defaults.update');
+                Route::get('json-ld-cache', [SchemaJsonLdCacheController::class, 'index'])->name('json-ld-cache.index');
+                Route::post('json-ld-cache/clear', [SchemaJsonLdCacheController::class, 'clear'])->name('json-ld-cache.clear');
+                Route::post('json-ld-cache/warm', [SchemaJsonLdCacheController::class, 'warm'])->name('json-ld-cache.warm');
+            });
+        });
+
+        Nav::extend($this->extendNav(...));
+    }
+
+    /**
+     * Add Schema Templates to Tools for a user who holds one of its permissions,
+     * with a child item for each screen.
+     *
+     * @param  Navigation  $nav  The Control Panel navigation being built.
+     */
+    private function extendNav(Navigation $nav): void
+    {
+        $abilities = array_column(self::ABILITIES, 0);
+        if (array_filter($abilities, $this->currentUserCan(...)) === []) {
+            return;
+        }
+
+        /** @var NavItem $tools */
+        $tools = $nav->tools(__('Schema Templates')); // @phpstan-ignore method.notFound
+
+        $children = [];
+        foreach ([
+            ['Site Defaults', 'schema-templates.site-defaults.edit', 'edit schema site defaults'],
+            ['Section Defaults', 'schema-templates.section-defaults.index', 'edit schema section defaults'],
+            ['Blueprint Defaults', 'schema-templates.blueprint-defaults.index', 'edit schema blueprint defaults'],
+            ['JSON-LD cache', 'schema-templates.json-ld-cache.index', 'manage schema json ld cache'],
+        ] as [$label, $route, $ability]) {
+            /** @var NavItem $item */
+            $item = $nav->item(__($label))->route($route);
+            $children[] = $item->can($ability);
+        }
+
+        $url = cp_route('schema-templates.index');
+        $tools->url(\is_string($url) ? $url : null);
+        $tools->icon('programming-script-code');
+        $tools->children($children);
+    }
+
+    /**
+     * Whether the current Control Panel user holds the permission.
+     *
+     * @param  string  $ability  The permission name.
+     * @return bool True for a signed-in user who holds it.
+     */
+    private function currentUserCan(string $ability): bool
+    {
+        /** @var Authorizable|null $user */
+        $user = User::current();
+
+        return $user?->can($ability) ?? false;
     }
 }

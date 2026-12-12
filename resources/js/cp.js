@@ -1,3 +1,13 @@
 // Control Panel entry point. Components, fieldtypes and Inertia pages register inside the
-// booting callback so they run once Statamic has initialized; none exist yet.
-Statamic.booting(() => {})
+// booting callback so they run once Statamic has initialized.
+import SchemaTemplatesIndex from './pages/SchemaTemplates/Index.vue'
+import SchemaTemplatesSectionDefaultsIndex from './pages/SchemaTemplates/SectionDefaults/Index.vue'
+import SchemaTemplatesBlueprintDefaultsIndex from './pages/SchemaTemplates/BlueprintDefaults/Index.vue'
+import SchemaTemplatesJsonLdCache from './pages/SchemaTemplates/JsonLdCache.vue'
+
+Statamic.booting(() => {
+    Statamic.$inertia.register('aether-schema::SchemaTemplatesIndex', SchemaTemplatesIndex)
+    Statamic.$inertia.register('aether-schema::SchemaTemplatesSectionDefaultsIndex', SchemaTemplatesSectionDefaultsIndex)
+    Statamic.$inertia.register('aether-schema::SchemaTemplatesBlueprintDefaultsIndex', SchemaTemplatesBlueprintDefaultsIndex)
+    Statamic.$inertia.register('aether-schema::SchemaTemplatesJsonLdCache', SchemaTemplatesJsonLdCache)
+})

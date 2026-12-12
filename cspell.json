@@ -31,6 +31,8 @@
         "public/vendor/**",
         "build/**",
         "dist/**",
+        // The built Control Panel assets, which carry names from Statamic's own code
+        "resources/dist/**",
         "storage/**",
         "bootstrap/cache/**",
         "**/*.lock",

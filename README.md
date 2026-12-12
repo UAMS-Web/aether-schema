@@ -2,7 +2,7 @@
 
 A Statamic add-on for the shared schema-template engine and its resolvers, so any add-on that emits structured data can reach them without the UAMS site.
 
-The engine is moving here from the site in slices; so far the add-on holds its support and per-request state classes, its identifier mergers, the defaults cascade and JSON-LD caches, the output service, the relationship resolvers, seven template tags, and the JSON-LD cache invalidation and commands, listed on the wiki `Reference` page. What moves, and in what order, is listed by [`UAMS-Web/aether-schema#3`](https://github.com/UAMS-Web/aether-schema/issues/3).
+The engine is moving here from the site in slices; so far the add-on holds its support and per-request state classes, its identifier mergers, the defaults cascade and JSON-LD caches, the output service, the relationship resolvers, seven template tags, the JSON-LD cache invalidation and commands, and the Schema Templates Control Panel screens, listed on the wiki `Reference` page. What moves, and in what order, is listed by [`UAMS-Web/aether-schema#3`](https://github.com/UAMS-Web/aether-schema/issues/3).
 
 ## Requirements
 

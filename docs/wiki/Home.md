@@ -1,4 +1,4 @@
-Aether Schema is a Statamic add-on that builds a page's schema.org JSON-LD from schema template entries, for developers of a site that publishes structured data. It is being moved out of a site in slices: it composes graphs, keeps the JSON-LD cache, provides the tags and commands in the [Reference](Reference.md), and it does not yet ship the Control Panel screens or blueprints for editing templates.
+Aether Schema is a Statamic add-on that builds a page's schema.org JSON-LD from schema template entries, for developers of a site that publishes structured data. It is being moved out of a site in slices: it composes graphs, keeps the JSON-LD cache, provides the Control Panel screens, tags and commands in the [Reference](Reference.md), and it does not yet ship the fieldtypes or blueprint for editing templates.
 
 This wiki holds the documentation: a walkthrough, task guides, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-schema#readme) keeps an overview, the requirements and installation.
 

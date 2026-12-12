@@ -15,8 +15,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdOutputCache;
  * because the handles belong to the host.
  *
  * The add-on's listener reads the invalidation lists and its warm command reads
- * `json_ld_cache.warm`. The Control Panel actions named below move here in a
- * later release; until then the host provides them.
+ * `json_ld_cache.warm`.
  */
 return [
 
