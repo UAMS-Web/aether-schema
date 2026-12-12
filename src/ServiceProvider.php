@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Statamic\CP\Navigation\Nav as Navigation;
 use Statamic\CP\Navigation\NavItem;
+use Statamic\Facades\Blueprint;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
 use Statamic\Facades\User;
@@ -22,11 +23,13 @@ use UAMSWeb\Aether\Schema\Commands\SchemaTemplatesClearJsonLdCache;
 use UAMSWeb\Aether\Schema\Commands\SchemaTemplatesWarmJsonLdCache;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaBlueprintDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaJsonLdCacheController;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaObjectReplicatorDataController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSectionDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSiteDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaTemplatesIndexController;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
+use UAMSWeb\Aether\Schema\Support\SchemaObjectsCollection;
 use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 
 /**
@@ -100,6 +103,7 @@ class ServiceProvider extends AddonServiceProvider
         parent::register();
 
         $this->mergeSchemaTemplatesConfig();
+        $this->mergeConfigFrom(__DIR__.'/../config/schema_object.php', 'schema_object');
 
         $this->app->extend(
             FieldRepository::class,
@@ -118,9 +122,14 @@ class ServiceProvider extends AddonServiceProvider
             [__DIR__.'/../config/schema_templates.php' => config_path('schema_templates.php')],
             'aether-schema-templates-config'
         );
+        $this->publishes(
+            [__DIR__.'/../config/schema_object.php' => config_path('schema_object.php')],
+            'aether-schema-object-config'
+        );
 
         $this->allowContentTags();
         $this->bootScreens();
+        $this->bootSchemaObject();
 
         // Statamic registers add-on commands in the console only, and the Control
         // Panel warm action calls the warm command from a web request.
@@ -181,6 +190,24 @@ class ServiceProvider extends AddonServiceProvider
         }
 
         $config->set('schema_templates', $merged);
+    }
+
+    /**
+     * The blueprint of the `schema_objects` collection and the route its
+     * `schema_object` fieldtype loads property fields from.
+     *
+     * The blueprint keeps its handle, `schema_object`, in the collection's
+     * `collections.<collection>` namespace. Resolving the collection's blueprints
+     * needs the `statamic/cms` patch UAMS-Web/patches-statamic-cms#6 adds.
+     */
+    private function bootSchemaObject(): void
+    {
+        Blueprint::addNamespace('collections.'.SchemaObjectsCollection::handle(), __DIR__.'/../resources/collection-blueprints/schema_objects');
+
+        $this->registerCpRoutes(function (): void {
+            Route::post('schema-object/replicator-data', SchemaObjectReplicatorDataController::class)
+                ->name('schema-object.replicator-data');
+        });
     }
 
     /**

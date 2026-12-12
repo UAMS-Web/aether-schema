@@ -93,6 +93,13 @@ it('falls back to the schema_objects collection when none is configured', functi
         ->toBe(array_fill(0, 4, ['schema_objects']));
 });
 
+it('offers the schema template collection setting when entries_collection is unset', function (): void {
+    config(['aether-schema.schema_objects_collection' => 'templates']);
+
+    expect(schemaTemplatesEntriesCollections(SchemaTemplatesFields::siteDefaults()))
+        ->toBe(array_fill(0, 4, ['templates']));
+});
+
 it('wraps contents in a blueprint that keeps them', function (): void {
     $contents = SchemaTemplatesFields::siteDefaults();
     $blueprint = SchemaTemplatesFields::toBlueprint($contents);

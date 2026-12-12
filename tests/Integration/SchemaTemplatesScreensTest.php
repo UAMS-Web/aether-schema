@@ -8,11 +8,18 @@ use Inertia\Inertia;
 use Statamic\Auth\File\User as FileUser;
 use Statamic\CP\Navigation\Nav as Navigation;
 use Statamic\CP\Navigation\NavItem;
+use Statamic\Facades\Blueprint;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
 use Statamic\Facades\User;
+use Statamic\Fields\Blueprint as FieldsBlueprint;
+use Statamic\Fields\Field;
+use Statamic\Fields\FieldtypeRepository;
+use UAMSWeb\Aether\Schema\Fieldtypes\SchemaObject;
+use UAMSWeb\Aether\Schema\Fieldtypes\SchemaType;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaBlueprintDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaJsonLdCacheController;
+use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaObjectReplicatorDataController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSectionDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSiteDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaTemplatesIndexController;
@@ -217,3 +224,40 @@ it('adds the Schema Templates tool for a user with any one ability, with every s
             ['JSON-LD cache', cp_route('schema-templates.json-ld-cache.index'), 'manage schema json ld cache'],
         ]);
 })->with(array_values(schemaTemplatesAbilities()));
+
+it('registers the schema_object and schema_type fieldtypes under their handles', function (): void {
+    expect(app(FieldtypeRepository::class)->find('schema_object'))->toBeInstanceOf(SchemaObject::class)
+        ->and(app(FieldtypeRepository::class)->find('schema_type'))->toBeInstanceOf(SchemaType::class);
+});
+
+it('serves the replicator data route the schema_object fieldtype calls', function (): void {
+    $route = app('router')->getRoutes()->getByName('statamic.cp.schema-object.replicator-data');
+
+    expect($route)->toBeInstanceOf(Route::class)
+        ->and($route?->uri())->toBe('cp/schema-object/replicator-data')
+        ->and($route?->methods())->toBe(['POST'])
+        ->and($route?->getControllerClass())->toBe(SchemaObjectReplicatorDataController::class);
+});
+
+it("serves the schema_object blueprint as the collection's own", function (): void {
+    $blueprint = mustBe(FieldsBlueprint::class, Blueprint::in('collections/schema_objects')->get('schema_object'), 'the blueprint');
+
+    expect($blueprint->handle())->toBe('schema_object')
+        ->and($blueprint->namespace())->toBe('collections.schema_objects')
+        ->and(mustBe(Field::class, $blueprint->field('schema'), 'the schema field')->type())->toBe('schema_object')
+        ->and(mustBe(Field::class, $blueprint->field('naics'), 'the naics field')->type())->toBe('replicator')
+        // A dotted handle looks only in the host's blueprint directory, so code must use this form
+        ->and(Blueprint::find('collections.schema_objects::schema_object')?->handle())->toBe('schema_object')
+        ->and(Blueprint::find('collections.schema_objects.schema_object'))->toBeNull();
+});
+
+it("merges the schema_object configuration under the host's values", function (): void {
+    expect(config('schema_object.entries_collection'))->toBeNull()
+        ->and(config('schema_object.slot_type_roots.website'))->toBe(['WebSite']);
+});
+
+it('loads the fieldtype and validation strings from its own translations', function (): void {
+    expect(__('aether-schema::fieldtypes.schema_type.field.select_a_type'))->toBe('Select a Type')
+        ->and(__('aether-schema::fieldtypes.schema_type.field.stop_here_use_type', ['type' => 'Person']))->toBe('Stop here and use Person')
+        ->and(__('aether-schema::validation.schema_type.chained_incomplete'))->toStartWith('Continue the type chain');
+});

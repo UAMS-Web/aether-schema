@@ -1,5 +1,5 @@
 {
-    "_hash": "1c7cb97e7f5a42439e44163029b4e59788f04014c2737ed16984799d5290c34c",
+    "_hash": "48c901493c243bc510467e17a1440fecc3a9740a825f003f6193a5a048417f91",
     "patches": {
         "pestphp/pest-plugin-mutate": [
             {
@@ -167,6 +167,48 @@
                 "description": "Let a mutation run load the coverage report named by PEST_MUTATE_COVERAGE_REPORT instead of running the whole suite to produce one, and leave that report in place so another run can load it; a report that does not exist or cannot be loaded fails the run naming its path, and PEST_MUTATE_SUITE_SECONDS gives the mutant time limit the suite duration the skipped run did not measure (temporary; see UAMS-Web/patches-pest-plugin-mutate#138)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-coverage-report.patch",
                 "sha256": "b75d33b8715e3f5028a23be70992670b5248466c579f236d5793b8c33295f3e1",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            }
+        ],
+        "statamic/cms": [
+            {
+                "package": "statamic/cms",
+                "description": "Add blueprint-aware collection create labels (temporary)",
+                "url": "vendor/uams-web/patches-statamic-cms/patches/statamic-collection-create-label-blueprint.patch",
+                "sha256": "795ddc21d85270e1e2b642dd9ec5fa2a483ce5642bdb8623ecbf295f4da63278",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            },
+            {
+                "package": "statamic/cms",
+                "description": "Add blueprint-aware taxonomy create labels (temporary)",
+                "url": "vendor/uams-web/patches-statamic-cms/patches/statamic-taxonomy-create-label-blueprint.patch",
+                "sha256": "97c8ac5b5de383513981adeb14c0c725beb1f74c22b832a630fddf9e263dd5fe",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            },
+            {
+                "package": "statamic/cms",
+                "description": "Resolve a collection blueprint served from an add-on directory by normalizing the namespace in makeBlueprintFromFile() (temporary; see UAMS-Web/patches-statamic-cms#6)",
+                "url": "vendor/uams-web/patches-statamic-cms/patches/statamic-blueprint-namespace-slash.patch",
+                "sha256": "0b15638367a8a3fc3a6bd95ac840edea2c07887234d36e06cdca1ef91379ae11",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            },
+            {
+                "package": "statamic/cms",
+                "description": "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see statamic/cms#16022, statamic/cms#16024)",
+                "url": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch",
+                "sha256": "10227d899f2e517d9d102ce66ada8460c9f59ad57dc7ce893fc49d5740c839f3",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
