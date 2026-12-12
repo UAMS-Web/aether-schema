@@ -13,6 +13,10 @@ use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdOutputCache;
  * `json_ld_cache.ttl_seconds` bounds staleness for a content change that nothing
  * invalidates. The lists of what invalidates and what to warm are empty here,
  * because the handles belong to the host.
+ *
+ * The listener that reads those lists, the warm command and the Control Panel
+ * actions named below move here in a later release; until then the host
+ * provides them, and setting a list here does nothing without it.
  */
 return [
 

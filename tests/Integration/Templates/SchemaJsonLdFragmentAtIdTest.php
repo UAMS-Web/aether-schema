@@ -13,8 +13,6 @@ covers(SchemaJsonLdFragmentAtId::class);
  * Verifies root-relative paths encode to the same URL-safe Base64 fragment
  * as `UrlSafeBase64StringCodec` and that invalid paths throw.
  *
- * Mutation: not recorded. An earlier figure here (100% on UAMSWeb\Aether\Schema\Templates\SchemaJsonLdFragmentAtId,
- * 10 mutants, --covered-only) named no command or revision and was removed.
  *
  * @command  vendor/bin/pest tests/Integration/Templates/SchemaJsonLdFragmentAtIdTest.php
  */

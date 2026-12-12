@@ -23,7 +23,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
  * entity shapes it reads (entry, term, neither), the tri-state `enabled` cascade,
  * the single-entry-id normalization, and the multisite global overrides when the
  * global set or its localization is missing. The webpage/main-content precedence
- * itself is pinned in tests/Unit/Services/SchemaTemplates/SchemaTemplatesCascadePrecedenceTest.php.
+ * itself is pinned in tests/Integration/Templates/SchemaTemplatesCascadePrecedenceTest.php.
  *
  * @command  vendor/bin/pest tests/Integration/Templates/SchemaTemplatesCascadeServiceTest.php
  */

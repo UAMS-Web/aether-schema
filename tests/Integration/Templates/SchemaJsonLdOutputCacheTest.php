@@ -109,13 +109,10 @@ it('refuses to key an entity that has no persisted id', function (): void {
 
 it('rests on a premise that still holds: PHP recycles a freed object hash', function (): void {
     // ---
-    // The premise behind the guard below, asserted rather than assumed. The old
-    // `resolveContextEntityId()` fell back to `spl_object_hash()`, which is a
-    // memory address: free an object and the next allocation is handed the same
-    // string. Two unrelated id-less entities in one process therefore computed
-    // the SAME cache key, and the second was served the first's JSON-LD — the
-    // reason four Feature/Views and Feature/Http tests failed only under
-    // `--parallel`, where distribution decides which fixtures share a process.
+    // The premise behind the guard below, asserted rather than assumed: a key built
+    // from `spl_object_hash()` would be built from a memory address. Free an
+    // object and the next allocation is handed the same string, so two unrelated
+    // id-less entities in one process could share a cache key.
     //
     // A plain class rather than a Mockery double on purpose: Mockery retains
     // every mock in its container until `Mockery::close()`, so `unset()` does

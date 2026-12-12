@@ -32,7 +32,6 @@ afterEach(function (): void {
 function schemaBlueprintDefaultsSection(string $type, string $handle, array $cascade): Statamic\Entries\Collection|Statamic\Taxonomies\Taxonomy
 {
     /** @var Statamic\Entries\Collection|Statamic\Taxonomies\Taxonomy $section */
-    /** @var Statamic\Entries\Collection|Statamic\Taxonomies\Taxonomy $section */
     $section = $type === 'taxonomy'
         ? Taxonomy::make($handle)
         : Collection::make($handle);

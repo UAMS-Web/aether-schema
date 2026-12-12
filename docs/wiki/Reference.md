@@ -11,7 +11,7 @@ Publish the file with `php artisan vendor:publish --tag=aether-schema-config`, t
 
 ## Schema template settings
 
-The add-on merges its own `schema_templates` settings under the host's `config/schema_templates.php`. A host value wins. `json_ld_cache` is merged key by key, so a host that sets one key keeps the other defaults, and a list such as `invalidate_entry_collections` is replaced whole. To publish the file:
+The add-on merges its own `schema_templates` settings under the host's `config/schema_templates.php`. A host value wins. `json_ld_cache` is merged one level down, so a host that sets one of its keys keeps the others. Anything nested deeper, such as `warm` or a list, is replaced whole. To publish the file:
 
 ```bash
 php artisan vendor:publish --tag=aether-schema-templates-config

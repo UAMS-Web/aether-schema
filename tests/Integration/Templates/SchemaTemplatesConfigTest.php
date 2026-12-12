@@ -65,3 +65,24 @@ it('reads the global set the host names', function (?string $configured, string 
 it('wraps the field repository Statamic resolves', function (): void {
     expect(app(FieldRepository::class))->toBeInstanceOf(SchemaFieldRepository::class);
 });
+
+it('publishes the schema templates settings', function (): void {
+    expect(ServiceProvider::pathsToPublish(ServiceProvider::class, 'aether-schema-templates-config'))
+        ->toHaveCount(1)
+        ->toContain(config_path('schema_templates.php'));
+});
+
+it('leaves a cached configuration as it was', function (): void {
+    $application = new class extends Application
+    {
+        public function configurationIsCached(): bool
+        {
+            return true;
+        }
+    };
+    $application->instance('config', $config = new Repository(['schema_templates' => ['kept' => true]]));
+
+    new ServiceProvider($application)->register();
+
+    expect($config->get('schema_templates'))->toBe(['kept' => true]);
+});
