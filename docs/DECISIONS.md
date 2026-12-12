@@ -55,3 +55,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Moving it into `UAMS-Web/aether-clinical` or `UAMS-Web/aether-shared`.
 
 **Companion.** `UAMS-Web/aether-clinical#156`.
+
+## 2026-12-12: The add-on is MIT licensed, ahead of UAMS legal's decision (UAMS-Web/aether-schema#2)
+
+**Decision.** `aether-schema` is MIT licensed: a `LICENSE` file with the MIT text and `"license": "MIT"` in `composer.json`, the same file as `UAMS-Web/aether-redirects`. The README's License section names it and links the file, and `tests/Unit/ReadmeTest.php` and `tests/Unit/SubmissionReadinessTest.php` pin both.
+
+**Why.** A public package needs a declared license, and the sibling add-ons are MIT. The file can change if UAMS legal decides otherwise in `UAMS-Web/uams-statamic#261`, which no longer gates this.
+
+**Rejected.** Waiting for UAMS legal before declaring a license.
+
+**Companion.** `UAMS-Web/aether-publishing#10`.

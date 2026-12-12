@@ -21,6 +21,10 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 php artisan vendor:publish --tag=aether-schema-config
 ```
 
+## License
+
+MIT. See [`LICENSE`](LICENSE).
+
 ## Development
 
 - [Development guide](docs/DEVELOPMENT.md): the host application the add-on is exercised in, and the commands to run.
