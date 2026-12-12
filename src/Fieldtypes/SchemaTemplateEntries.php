@@ -27,6 +27,13 @@ class SchemaTemplateEntries extends Entries
     protected $selectable = false;
 
     /**
+     * The icon the blueprint editor shows, that of the `entries` fieldtype.
+     *
+     * @var string
+     */
+    protected $icon = 'fieldtype-entries';
+
+    /**
      * The field's configuration, with the configured template collection when
      * the field names none.
      *

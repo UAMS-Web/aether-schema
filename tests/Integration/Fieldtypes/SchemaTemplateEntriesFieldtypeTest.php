@@ -13,6 +13,7 @@ use Statamic\Fields\Blueprint as FieldsBlueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fieldtype;
 use Symfony\Component\HttpFoundation\Response;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -117,4 +118,21 @@ it("keeps a field's own collections", function (): void {
 
     expect(templateEntriesCollections(['collections' => ['schema_objects', 'shared_templates']]))
         ->toBe(['schema_objects', 'shared_templates']);
+});
+
+it('shows the entries icon in the blueprint editor', function (): void {
+    $field = new Field('inherit_from', ['type' => 'schema_template_entries']);
+
+    expect(mustBe(Fieldtype::class, $field->fieldtype(), 'the fieldtype')->icon())->toBe('fieldtype-entries');
+});
+
+it('counts among the entries fields a schema snippet can load', function (): void {
+    templatePickerFilters('schema_objects')->assertOk();
+
+    $entry = mustBe(StatamicEntry::class, Entry::make(), 'the entry');
+    $entry->collection('schema_objects');
+
+    $collect = new ReflectionMethod(SchemaOutputService::class, 'collectEntriesFieldHandles');
+
+    expect($collect->invoke(app(SchemaOutputService::class), $entry))->toContain('inherit_from');
 });

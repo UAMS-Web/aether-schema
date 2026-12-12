@@ -58,7 +58,7 @@ The pickers list the entries of the collection named by `schema_object.entries_c
 
 The `schema_object` editor loads its property fields from the Control Panel route `POST schema-object/replicator-data`.
 
-The add-on serves the `schema_object` blueprint as the `schema_objects` collection's own, or that of the collection named by `aether-schema.schema_objects_collection`. It replaces the host's `resources/blueprints/collections/schema_objects/` directory: move any change made there, and any other blueprint of the collection, to `resources/blueprints/vendor/collections/schema_objects/`, then delete the directory. Saving the blueprint in the Control Panel writes an override to the same place, which wins.
+The add-on serves the `schema_object` blueprint as the `schema_objects` collection's own, or that of the collection named by `aether-schema.schema_objects_collection`. It replaces the host's `resources/blueprints/collections/schema_objects/` directory: move any change made there, and any other blueprint of the collection, to `resources/blueprints/vendor/collections/schema_objects/`, then delete the directory. Saving the blueprint in the Control Panel writes an override to the same place, which wins. An override whose `inherit_from` field has `type: entries` and names `schema_objects` keeps that collection; on a site with another handle, give the field `type: schema_template_entries` and no `collections`.
 
 A dotted handle looks only in the host's blueprint directory, so code uses `Blueprint::in('collections/schema_objects')` or `Blueprint::find('collections.schema_objects::schema_object')`. Because the blueprint comes from an added directory, the Control Panel also lists it in a separate group of additional blueprints and does not delete it.
 
