@@ -4623,7 +4623,7 @@ class SchemaOutputService
                 foreach ($blueprint->fields()->all() as $field) {
                     /** @var Field $field */
                     // Keep the handle of every top-level entries field
-                    if ($field->type() === 'entries') {
+                    if (\in_array($field->type(), ['entries', 'schema_template_entries'], true)) {
                         $entriesHandles[] = $field->handle();
                     }
 
