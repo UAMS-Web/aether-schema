@@ -1,25 +1,23 @@
-Replace this paragraph with what the add-on does and who it is for.
+Aether Schema is a Statamic add-on that builds a page's schema.org JSON-LD from schema template entries, for developers of a site that publishes structured data. It is being moved out of a site in slices: it composes graphs and provides the tags in the [Reference](Reference.md), and it does not yet ship the Control Panel screens or blueprints for editing templates.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-schema#readme) keeps an overview, the requirements and installation.
-
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+This wiki holds the documentation: a walkthrough, task guides, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-schema#readme) keeps an overview, the requirements and installation.
 
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-schema#installation): add the package to a Statamic install.
-- [Walkthrough](Walkthrough.md): a first use of the add-on, from nothing to a visible result.
+- [Walkthrough](Walkthrough.md): print a schema.org country object from a template.
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Task guide](Task-guide.md): output a page's JSON-LD graph from a schema template.
 
 ## Troubleshooting
 
-- [Troubleshooting](Troubleshooting.md): one entry per symptom, with its cause and fix.
+- [Troubleshooting](Troubleshooting.md): tags that render nothing, with the cause and fix.
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Reference](Reference.md): settings, tags, identifier mergers and contracts.
 
 ## Project
 

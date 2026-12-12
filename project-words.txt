@@ -124,6 +124,7 @@ datestamp
 Datetimes
 dealerdirect
 dedup
+deduper
 dedups
 defaultable
 definitionally
@@ -160,12 +161,15 @@ esrch
 Esummary
 eventvenue
 executability
+exonym
 exposable
 extensionless
 Externship
 Fa'afafine
 facetwp
 fatals
+fein
+fice
 fieldset
 fieldtype
 fieldtype's
@@ -186,6 +190,8 @@ freehtml
 freemius
 frmpro
 frontmatter
+fscm
+ftin
 futtta
 fwrite
 gcid
@@ -205,8 +211,11 @@ gitlink
 gitlinks
 gitsubmodule
 givenname
+glei
+gleif
 globallocationnumber
 glpat
+gmcid
 Goossens
 gouams
 governmentbuilding
@@ -258,6 +267,7 @@ httpa
 httpv
 idhi
 IDML
+idnumber
 IDOR
 ilivehealthy
 imagedata
@@ -278,10 +288,12 @@ institutionalcomplex
 Interventional
 intests
 invokable
+ipeds
 iphash
 IPTC
 isced
 isco
+isic
 isset
 joshdaugherty
 José
@@ -304,8 +316,11 @@ libphonenumber
 likert
 livewhale
 Livewire
+locationid
 lockfiles
+loopable
 ltrim
+ludocid
 lwcw
 lwcwx
 lyte
@@ -351,6 +366,7 @@ mysqladmin
 mysqli
 naics
 narrowings
+ncage
 nephrology
 nicename
 nightwatch
@@ -372,6 +388,7 @@ notfrom
 NOWARNING
 nparatest
 nppes
+nscm
 nucc
 nullsafe
 numberposts
@@ -383,6 +400,7 @@ officedocument
 oneil
 oneline
 opcache
+opeid
 openxmlformats
 ORCID
 orderedlist
@@ -497,6 +515,7 @@ researcherid
 resizer
 resolv
 retailbuilding
+rowone
 rrggbb
 rssfeed
 rtrim
@@ -649,6 +668,7 @@ unvalidated
 unwired
 upgrader
 upgraders
+uppercased
 upserted
 upserts
 usergroup
@@ -676,6 +696,7 @@ waveable
 wayfinding
 wcag
 webauthn
+webofscience
 webonyx
 webp
 wistia
@@ -704,3 +725,4 @@ ytapi
 ytimg
 zipball
 zipcodes
+Åland
