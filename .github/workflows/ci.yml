@@ -73,6 +73,8 @@ jobs:
     with:
       linux-only: true
       mutate: false
+      # `mutate: false` would skip this job too; it audits the annotations without a mutation pass.
+      mutate-ignore: true
       mutate-paths: src
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
