@@ -21,6 +21,21 @@ use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 class ServiceProvider extends AddonServiceProvider
 {
     /**
+     * The add-on's tags that schema templates call from content. Statamic parses
+     * that Antlers as user content, where only listed tags run.
+     *
+     * @var list<string>
+     */
+    private const array CONTENT_TAGS = [
+        'get_schema_slot',
+        'get_schema_slot:*',
+        'schema_country',
+        'schema_country:*',
+        'schema_template_node',
+        'schema_template_node:*',
+    ];
+
+    /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
      * `resources/dist`.
@@ -69,6 +84,24 @@ class ServiceProvider extends AddonServiceProvider
             [__DIR__.'/../config/schema_templates.php' => config_path('schema_templates.php')],
             'aether-schema-templates-config'
         );
+
+        $this->allowContentTags();
+    }
+
+    /**
+     * Add the tags schema templates call to Statamic's content allow list,
+     * keeping what the host lists. A host blocks one by listing its name followed
+     * by `:*` in `statamic.antlers.guardedContentTags`.
+     */
+    private function allowContentTags(): void
+    {
+        // An unset list means Statamic's defaults, which `@default` keeps
+        // Statamic casts a single string to a list, so it is read the same way here
+        $listed = (array) (config('statamic.antlers.allowedContentTags') ?? '@default');
+
+        $missing = array_filter(self::CONTENT_TAGS, static fn (string $tag): bool => ! \in_array($tag, $listed, true));
+
+        config()->set('statamic.antlers.allowedContentTags', [...array_values($listed), ...array_values($missing)]);
     }
 
     /**

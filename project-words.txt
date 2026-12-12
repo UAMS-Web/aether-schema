@@ -124,6 +124,7 @@ datestamp
 Datetimes
 dealerdirect
 dedup
+deduper
 dedups
 defaultable
 definitionally
@@ -160,6 +161,7 @@ esrch
 Esummary
 eventvenue
 executability
+exonym
 exposable
 extensionless
 Externship
@@ -316,6 +318,7 @@ livewhale
 Livewire
 locationid
 lockfiles
+loopable
 ltrim
 ludocid
 lwcw
@@ -512,6 +515,7 @@ researcherid
 resizer
 resolv
 retailbuilding
+rowone
 rrggbb
 rssfeed
 rtrim
@@ -664,6 +668,7 @@ unvalidated
 unwired
 upgrader
 upgraders
+uppercased
 upserted
 upserts
 usergroup
@@ -720,3 +725,4 @@ ytapi
 ytimg
 zipball
 zipcodes
+Åland

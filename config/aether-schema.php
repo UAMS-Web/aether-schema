@@ -34,4 +34,8 @@ return [
     // value falls back to `uams_multisite_settings`.
     'multisite_settings_global_set' => 'uams_multisite_settings',
 
+    // The handle of the collection whose entries are the schema templates. A
+    // string collection handle; an empty value falls back to `schema_objects`.
+    'schema_objects_collection' => 'schema_objects',
+
 ];
