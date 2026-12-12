@@ -54,6 +54,7 @@ The pickers list the entries of the collection named by `schema_object.entries_c
 | --- | --- |
 | `schema_object` | A Schema.org object: its type, and the properties filled in for it. |
 | `schema_type` | One or more Schema.org types or enumeration members, picked by drilling down from starting types (`mode: chained`) or from a searchable list (`mode: single`). |
+| `schema_template_entries` | Entry ids, as `entries` does. With no `collections` of its own it picks from the schema template collection. The blueprint editor does not offer it. |
 
 The `schema_object` editor loads its property fields from the Control Panel route `POST schema-object/replicator-data`.
 

@@ -25,11 +25,9 @@ tabs:
           -
             handle: inherit_from
             field:
-              type: entries
+              type: schema_template_entries
               display: 'Also inherit from'
               instructions: 'Additional schema objects from which to inherit properties. Unset properties are filled from these entries (after the parent). Order matters: earlier entries are overridden by later ones and by this entry''s own values.'
-              collections:
-                - schema_objects
               localizable: false
       -
         display: 'Schema.org Data'

@@ -80,8 +80,6 @@ Create a collection with the handle `schema_objects` and no route, on each site 
 title: 'Schema Objects'
 ```
 
-The blueprint's "Also inherit from" field always reads the `schema_objects` collection. A site that uses another handle overrides that field.
-
 **Without it:** there are no templates to pick, so no node is built from one.
 
 **Confirm:** a new entry in the collection offers a `schema` field that asks for a Schema.org type.
