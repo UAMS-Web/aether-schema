@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Aether\Enums\Rules\EntrySchemaTypeIn;
+use UAMSWeb\Aether\Enums\Scopes\EntriesBySchemaType;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Floatval;
 use UAMSWeb\Aether\Schema\Templates\SchemaPropertyReplicatorSets;
 
@@ -423,6 +425,14 @@ it('names the picker scope of a multi-word type in snake case, and keeps the set
     ['MedicalOrganization', 'entries_by_schema_type_medical_organization'],
     ['AdministrativeArea', 'entries_by_schema_type_administrative_area'],
 ]);
+
+it('names a scope alias and a rule that aether-enums supplies', function (): void {
+    $sets = (new SchemaPropertyReplicatorSets)->setsForRangeTypes(['MedicalOrganization']);
+    $field = 'main.sets.thing_medicalorganization.fields.0.field';
+
+    expect(EntriesBySchemaType::aliases())->toContain(data_get($sets, "{$field}.query_scopes.0"))
+        ->and(data_get($sets, "{$field}.validate.0"))->toStartWith(EntrySchemaTypeIn::NAME.':');
+});
 
 it('reads an unknown type and an unlisted data type as text, with a slugged handle', function (): void {
     $service = new SchemaPropertyReplicatorSets;
