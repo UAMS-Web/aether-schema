@@ -5,7 +5,7 @@ What a site does to run Aether Schema, in the order it does it. Each step says w
 **Where:** the site's `composer.json`.
 
 ```bash
-composer require uams-web/aether-schema:^0.2
+composer require uams-web/aether-schema:^0.3
 ```
 
 The site needs PHP 8.4 or later and Statamic 6.35 or later. Composer installs `uams-web/aether-enums`, `uams-web/aether-fieldtypes`, `uams-web/aether-shared` and `spatie/schema-org` with the add-on. A site that already requires one of them needs a version the add-on accepts: `aether-enums` 0.3.0, `aether-fieldtypes` 0.6.0 and `aether-shared` 0.13, or later releases below 1.0.
