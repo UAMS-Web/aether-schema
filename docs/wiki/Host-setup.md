@@ -148,7 +148,7 @@ $this->app->make(IdentifierMergerRegistry::class)->register(MyMerger::class);
 
 **Where:** the site's query scopes and validation rules.
 
-Editors who pick a referenced entry for a property need a query scope for each type, named `entries_by_schema_type_<type>` with the type name in lowercase, such as `entries_by_schema_type_medicalorganization`, and a validation rule named `entry_schema_type_in`, which receives the type as its parameter. The add-on names both and ships neither.
+Editors who pick a referenced entry for a property need a query scope for each type, named `entries_by_schema_type_<type>` with the type name in snake case, such as `entries_by_schema_type_medical_organization`, and a validation rule named `entry_schema_type_in`, which receives the type as its parameter. The add-on names both and ships neither.
 
 **Without it:** the picker lists every entry of the collection, and saving a picked value fails on the unknown rule.
 

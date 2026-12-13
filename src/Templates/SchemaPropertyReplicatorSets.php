@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Schema\Templates;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\Fieldtype;
@@ -311,8 +312,9 @@ class SchemaPropertyReplicatorSets
      */
     private function thingSet(string $typeName, string $collection): array
     {
-        // Scope handle: EntriesBySchemaType resolves type + descendants internally.
-        $scopeHandle = 'entries_by_schema_type_'.$this->slug($typeName);
+        // Scope handle: EntriesBySchemaType registers one alias per type, in snake case, and
+        // resolves type + descendants internally.
+        $scopeHandle = 'entries_by_schema_type_'.Str::snake($typeName);
 
         // Validation rule: pass only the root type; EntrySchemaTypeIn expands to
         // type + descendants internally (keeps config small, avoids 414 in URLs).

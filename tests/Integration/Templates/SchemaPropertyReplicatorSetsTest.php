@@ -413,6 +413,17 @@ it('builds a select set for an enumeration, an entries set for a thing, and the 
     ]);
 });
 
+it('names the picker scope of a multi-word type in snake case, and keeps the set handle', function (string $type, string $scope): void {
+    $sets = (new SchemaPropertyReplicatorSets)->setsForRangeTypes([$type]);
+    $field = 'main.sets.thing_'.strtolower($type).'.fields.0.field';
+
+    expect(data_get($sets, "{$field}.query_scopes"))->toBe([$scope])
+        ->and(data_get($sets, "{$field}.validate"))->toBe(["entry_schema_type_in:{$type}"]);
+})->with([
+    ['MedicalOrganization', 'entries_by_schema_type_medical_organization'],
+    ['AdministrativeArea', 'entries_by_schema_type_administrative_area'],
+]);
+
 it('reads an unknown type and an unlisted data type as text, with a slugged handle', function (): void {
     $service = new SchemaPropertyReplicatorSets;
 
