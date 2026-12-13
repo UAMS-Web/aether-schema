@@ -8,7 +8,7 @@ What a site does to run Aether Schema, in the order it does it. Each step says w
 composer require uams-web/aether-schema:^0.2
 ```
 
-The site needs PHP 8.4 or later and Statamic 6.35 or later. Composer installs `uams-web/aether-enums`, `uams-web/aether-fieldtypes`, `uams-web/aether-shared` and `spatie/schema-org` with the add-on. A site that already requires one of them needs a version the add-on accepts: `aether-enums` 0.2.3, `aether-fieldtypes` 0.5.1 and `aether-shared` 0.13, or later releases below 1.0.
+The site needs PHP 8.4 or later and Statamic 6.35 or later. Composer installs `uams-web/aether-enums`, `uams-web/aether-fieldtypes`, `uams-web/aether-shared` and `spatie/schema-org` with the add-on. A site that already requires one of them needs a version the add-on accepts: `aether-enums` 0.3.0, `aether-fieldtypes` 0.6.0 and `aether-shared` 0.13, or later releases below 1.0.
 
 `aether-shared` also brings `uams-web/aether-geography`, which serves the `geographic_locations` blueprint from its own directory, so a site with its own `resources/blueprints/collections/geographic_locations/` checks that add-on's setup too.
 
@@ -144,13 +144,13 @@ $this->app->make(IdentifierMergerRegistry::class)->register(MyMerger::class);
 
 **Confirm:** a template entry that fills the field produces the identifier in the page's JSON-LD.
 
-## 8. Register the entry picker's scope and rule
+## 8. Keep or remove the site's own picker scope and rule
 
-**Where:** the site's query scopes and validation rules.
+**Where:** the site's query scopes and validation rules, for a site that already has its own.
 
-Editors who pick a referenced entry for a property need a query scope for each type, named `entries_by_schema_type_<type>` with the type name in lowercase, such as `entries_by_schema_type_medicalorganization`, and a validation rule named `entry_schema_type_in`, which receives the type as its parameter. The add-on names both and ships neither.
+Editors who pick a referenced entry for a property use a query scope for the type, such as `entries_by_schema_type_medical_organization`, and the validation rule `entry_schema_type_in`. The add-on installs `aether-enums`, which registers both, so a new site registers nothing. A site with its own scope or rule of the same name keeps it, because the site's registration wins.
 
-**Without it:** the picker lists every entry of the collection, and saving a picked value fails on the unknown rule.
+**Without it:** nothing changes: the picker and the rule run from whichever copy is registered.
 
 **Confirm:** in a schema template, the picker for a property lists only entries of that type, and a picked entry saves.
 

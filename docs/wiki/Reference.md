@@ -66,7 +66,7 @@ A dotted handle looks only in the host's blueprint directory, so code uses `Blue
 
 Resolving a blueprint served this way needs the `statamic-blueprint-namespace-slash.patch` of [`UAMS-Web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms) applied to the host's `statamic/cms`. Without it, listing the collection's blueprints or loading one of its entries' blueprints fails with "Undefined array key 0".
 
-The property picker for a referenced entry also names a query scope, `entries_by_schema_type_*`, and a validation rule, `entry_schema_type_in`, that the add-on does not ship. A host registers both. Without the scope the picker lists every entry of the collection, and without the rule saving a value picked there fails.
+The property picker for a referenced entry also names a query scope, `entries_by_schema_type_*`, and a validation rule, `entry_schema_type_in`. The add-on supplies both through `uams-web/aether-enums`, which it installs, so a host registers neither. A host's own scope or rule of the same name wins.
 
 The add-on merges its `schema_object` settings under the host's `config/schema_object.php`, one key at a time: a key the host sets replaces the add-on's value whole. To publish the file:
 
