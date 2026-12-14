@@ -9,12 +9,11 @@ name: CI
 # repository's own: they are not in the chain, so they stay here as plain jobs.
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
-# the chain reaches this repository only when the tag here moves. Dependabot does not move it.
-# `mutate: false` because the template's `src/` holds no code a mutator changes: the chain's full
-# mutation pass on a push to `main` would create no mutants and fail by design (measured:
-# `composer mutate -- --min=100` prints "0 Mutations for 0 Files created", exit 1). An add-on whose
-# `src/` has code deletes that input. With the input false the chain's `Chain result` job treats
-# the skipped `mutate` job as success and still fails on any other skipped job.
+# the chain reaches this repository only when the tag here moves. Dependabot offers that move in a
+# pull request.
+#
+# MUTATION. A pull request or a push mutates the changed PHP files under `mutate-paths`. A
+# scheduled or manually dispatched run mutates every one of them, split across `mutate-shards` jobs.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -56,9 +55,11 @@ on:
   schedule:
     - cron: '17 6 * * *'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run. Every other run (a push to
+# `main`, a schedule, a dispatch) gets a group keyed on its commit, so a later push cannot cancel it
+# while it is pending.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -72,10 +73,8 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
-      mutate: false
-      # `mutate: false` would skip this job too; it audits the annotations without a mutation pass.
-      mutate-ignore: true
       mutate-paths: src
+      mutate-shards: 4
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true
@@ -96,8 +95,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
-
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   audit:
     name: Composer audit (locked packages)
@@ -194,7 +192,9 @@ jobs:
   # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
   # Pest) against the others:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
-  #     pulled to their lowest, so an API newer than the declared floor fails here.
+  #     pulled to their lowest, so an API newer than the declared floor fails here. The job fails
+  #     when the resolved version is not that floor, so a `require-dev` pin above it (as
+  #     `uams-web/patches-statamic-cms` can make) cannot switch the test off unnoticed.
   #   - php85: the locked dependencies on PHP 8.5.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
@@ -221,8 +221,16 @@ jobs:
       - name: Lower statamic/cms and its dependencies to their lowest allowed versions
         run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-security-blocking --no-interaction --no-progress
 
-      - name: Show the resolved statamic/cms
-        run: composer show statamic/cms | grep -E '^(name|versions)'
+      - name: Require the resolved statamic/cms to be the declared floor
+        run: |
+          floor=$(jq -r '.require["statamic/cms"]' composer.json | sed -E 's/^\^//')
+          resolved=$(composer show statamic/cms --format=json | jq -r '.versions[0]' | sed -E 's/^v//')
+          echo "statamic/cms: declared floor $floor, resolved $resolved"
+          # A constraint that is not a single caret bound leaves no floor to compare, so it fails too
+          if [ -z "$resolved" ] || [ "$resolved" != "$floor" ]; then
+            echo "::error::This job must test the statamic/cms floor $floor, and resolved $resolved"
+            exit 1
+          fi
 
       - run: composer stan
       - run: composer test
@@ -245,10 +253,6 @@ jobs:
       - run: composer stan
       - run: composer test
 
-  # The aggregate a ruleset requires; see THE `CI` AGGREGATE in the header. `always()` runs it
-  # when a needed job failed, so it reports a failure rather than staying pending. It also carries
-  # the RUN_REMOTE_CI gate: with the switch off every needed job is skipped, and this job would
-  # otherwise fail on those skips and block every merge, where the switch means "nothing ran".
   # Not in the chain: the shared spell check (UAMS-Web/uams-claude-skills#173). `@statamic/cms` is a
   # `file:` link into `vendor/statamic/cms`, so `npm ci` needs Composer's install first.
   spell:
@@ -273,6 +277,10 @@ jobs:
       # Fails when cspell reports a word, and when it checks fewer than MINIMUM_FILES files.
       - run: npm run spell
 
+  # The aggregate a ruleset requires; see THE `CI` AGGREGATE in the header. `always()` runs it
+  # when a needed job failed, so it reports a failure rather than staying pending. It also carries
+  # the RUN_REMOTE_CI gate: with the switch off every needed job is skipped, and this job would
+  # otherwise fail on those skips and block every merge, where the switch means "nothing ran".
   ci:
     name: CI
     needs: [checks, decision-log, spell, audit, scripts, built-assets, parallel-safe, compatibility-lowest, compatibility-php85]
