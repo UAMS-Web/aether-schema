@@ -178,3 +178,9 @@ it('drops empty and non-string subtype options', function (): void {
 
     expect(AudioSeries::subtypesForTermId('audio_series::show'))->toBe(['podcast', 'radio']);
 });
+
+it('reads no subtypes from a term id that resolves to no term', function (): void {
+    audioSeriesTerms([]);
+
+    expect(AudioSeries::subtypesForTermId('audio_series::missing'))->toBe([]);
+});

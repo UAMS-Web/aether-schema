@@ -7,6 +7,7 @@ declare(strict_types=1);
 use Illuminate\Support\Arr;
 use Statamic\Facades\Addon;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
+use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\ServiceProvider;
 
 /**
@@ -85,4 +86,8 @@ it('does not list a tag twice when the host already lists it', function (): void
     $tags = allowedContentTagsAfterBoot(['schema_country']);
 
     expect(array_keys($tags, 'schema_country', true))->toHaveCount(1);
+});
+
+it('shares one merger registry across the application', function (): void {
+    expect(app(IdentifierMergerRegistry::class))->toBe(app(IdentifierMergerRegistry::class));
 });
