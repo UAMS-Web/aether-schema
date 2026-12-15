@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
 use Statamic\Entries\Entry as EntryModel;
+use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
+use UAMSWeb\Aether\Schema\Tests\Fixtures\TypelessIdentifierMerger;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -404,4 +406,12 @@ it('reads every row after an antlers row that resolves', function (): void {
     app()->instance(SchemaOutputService::class, $output);
 
     expect(data_get(app(SchemaClassificationsIdentifiersMerger::class)->merge($entry, ['@id' => '#n']), 'identifier.value'))->toBe(['541511', '611310']);
+});
+
+it('leaves out an identifier that names no @type', function (): void {
+    app(IdentifierMergerRegistry::class)->register(TypelessIdentifierMerger::class);
+    $entry = schemaClassificationsIdentifiersMergerEntryWithReplicatorValueAndId('typeless_code', 'abc', 'e1');
+
+    expect(app(SchemaClassificationsIdentifiersMerger::class)->merge($entry, ['@id' => 'https://example.test/#n']))
+        ->not->toHaveKey('identifier');
 });
