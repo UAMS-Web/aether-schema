@@ -1058,7 +1058,9 @@ it('counts a key as current only for its whole generation segment', function ():
 it('checks the generation at a checkpoint at most once per interval', function (): void {
     $cache = new SchemaJsonLdOutputCache;
     $intervalNs = new ReflectionClassConstant(SchemaJsonLdOutputCache::class, 'REBUILD_CHECK_INTERVAL_NS')->getValue();
-    \assert(\is_int($intervalNs));
+    if (! \is_int($intervalNs)) {
+        throw new LogicException('The check interval constant is not an integer');
+    }
     $unseen = false;
 
     // A pause longer than the interval between the two calls would void the second step, so that step is tried again
@@ -1066,7 +1068,9 @@ it('checks the generation at a checkpoint at most once per interval', function (
         Cache::flush();
         $key = 'schema_templates:json_ld:v0:a';
         $checkpoint = new ReflectionMethod($cache, 'rebuildCheckpoint')->invoke($cache, $key);
-        \assert($checkpoint instanceof Closure);
+        if (! $checkpoint instanceof Closure) {
+            throw new LogicException('The checkpoint is not a closure');
+        }
         $started = hrtime(true);
 
         // The first call checks, and stays quiet while the generation is current
