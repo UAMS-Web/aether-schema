@@ -693,3 +693,97 @@ it('shares the generation check with nested composers and clears it after cancel
         ->and($visited)->toBe(['nested'])
         ->and($checks)->toBe(2);
 });
+
+// ---
+// composeJsonLdOutputScriptTagForResolvedSlots(): request state it sets and restores
+// ---
+
+it('restores the checkpoint it replaced, or removes its own, when the compose ends', function (bool $hadPrevious): void {
+    $key = '_app_schema_rebuild_checkpoint';
+    $attributes = request()->attributes;
+    $previous = static function (): void {};
+    $own = static function (): void {};
+    if ($hadPrevious) {
+        $attributes->set($key, $previous);
+    }
+    $samples = [];
+    $lifecycle = [];
+    $during = null;
+    $service = sosPageService(null, [
+        'schemaObjectEntryToNode' => function () use ($attributes, $key, &$during): ?array {
+            $during = $attributes->get($key);
+
+            return null;
+        },
+    ], sosPageProfiler(false, $samples, $lifecycle));
+
+    sosPageCall($service, sosPageEntry(), 's1', null, null, null, $own);
+
+    expect($during)->toBe($own)
+        ->and($attributes->has($key))->toBe($hadPrevious)
+        ->and($attributes->get($key))->toBe($hadPrevious ? $previous : null);
+})->with([
+    'a checkpoint was set before' => [true],
+    'no checkpoint was set before' => [false],
+]);
+
+it('shares field reads during the compose and ends the render when it is done', function (): void {
+    $key = '_app_schema_render_fields';
+    $attributes = request()->attributes;
+    $samples = [];
+    $lifecycle = [];
+    $during = null;
+    $service = sosPageService(null, [
+        'schemaObjectEntryToNode' => function () use ($attributes, $key, &$during): ?array {
+            $during = $attributes->has($key);
+
+            return null;
+        },
+    ], sosPageProfiler(false, $samples, $lifecycle));
+
+    sosPageCall($service, sosPageEntry(), 's1', null, null, null);
+
+    expect($during)->toBeTrue()
+        ->and($attributes->has($key))->toBeFalse();
+});
+
+it('keeps an output for 3599 seconds when the cache is not configured', function (): void {
+    Config::set('schema_templates.json_ld_cache', []);
+    $this->freezeTime();
+    $calls = [];
+    $service = sosPageService(sosPageCascade(['subject_entry' => 's1']), [
+        'resolveEntity' => fn (): EntryContract => sosPageEntry('ctx-1'),
+        'composeJsonLdOutputScriptTagForResolvedSlots' => sosPageCompose($calls),
+    ]);
+
+    $service->outputForCurrentContext();
+    $this->travel(3599)->seconds();
+    $service->outputForCurrentContext();
+    app(DeferredCallbackCollection::class)->invoke();
+
+    // A shorter default would have queued a rebuild at this point
+    expect($calls)->toHaveCount(1);
+});
+
+// ---
+// resolvePropertyValue(): rebuild generation checks
+// ---
+
+it('checks the rebuild generation once for the property and once for each row', function (array $rows): void {
+    $checks = 0;
+    request()->attributes->set('_app_schema_rebuild_checkpoint', function () use (&$checks): void {
+        $checks++;
+    });
+    $service = app(SchemaOutputService::class);
+    $resolve = new ReflectionMethod(SchemaOutputService::class, 'resolvePropertyValue');
+
+    $resolve->invoke($service, null);
+    $afterEmpty = $checks;
+    $resolve->invoke($service, $rows);
+
+    expect($afterEmpty)->toBe(1)
+        ->and($checks - $afterEmpty)->toBe(1 + \count($rows));
+})->with([
+    'one disabled row' => [[['enabled' => false]]],
+    'three disabled rows' => [[['enabled' => false], ['enabled' => false], ['enabled' => false]]],
+]);
