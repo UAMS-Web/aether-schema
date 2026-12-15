@@ -191,6 +191,20 @@ it('reads a term whose schema templates value is not an array as empty', functio
     ]);
 });
 
+it('looks for the multisite overrides in the global set the host names', function (): void {
+    config()->set('aether-schema.multisite_settings_global_set', 'host_settings');
+    GlobalSet::shouldReceive('findByHandle')->once()->with('host_settings')->andReturnNull();
+
+    cascadeServiceWith(['enabled' => true])->resolve(cascadeEntry([]));
+});
+
+it('looks for the multisite overrides in the default global set when the host names none', function (): void {
+    config()->set('aether-schema.multisite_settings_global_set', '');
+    GlobalSet::shouldReceive('findByHandle')->once()->with('uams_multisite_settings')->andReturnNull();
+
+    cascadeServiceWith(['enabled' => true])->resolve(cascadeEntry([]));
+});
+
 it('cascades enabled through true, false and inherit at each level', function (array $site, array $section, array $blueprint, mixed $entryEnabled, bool $expected): void {
     cascadeMultisiteGlobal(false);
     $service = cascadeServiceWith($site, $section, $blueprint);
