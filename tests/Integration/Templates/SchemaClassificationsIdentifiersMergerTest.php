@@ -8,7 +8,7 @@ use Statamic\Entries\Entry as EntryModel;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
-use UAMSWeb\Aether\Schema\Tests\Fixtures\TypelessIdentifierMerger;
+use UAMSWeb\Aether\Schema\Tests\Fixtures\MissingTypeIdentifierMerger;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -409,8 +409,8 @@ it('reads every row after an antlers row that resolves', function (): void {
 });
 
 it('leaves out an identifier that names no @type', function (): void {
-    app(IdentifierMergerRegistry::class)->register(TypelessIdentifierMerger::class);
-    $entry = schemaClassificationsIdentifiersMergerEntryWithReplicatorValueAndId('typeless_code', 'abc', 'e1');
+    app(IdentifierMergerRegistry::class)->register(MissingTypeIdentifierMerger::class);
+    $entry = schemaClassificationsIdentifiersMergerEntryWithReplicatorValueAndId('missing_type_code', 'abc', 'e1');
 
     expect(app(SchemaClassificationsIdentifiersMerger::class)->merge($entry, ['@id' => 'https://example.test/#n']))
         ->not->toHaveKey('identifier');

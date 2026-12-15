@@ -40,5 +40,5 @@ it('compares the declared types strictly, so a value that merely equals the name
     $resolver = new PodcastEpisodeAtTypeResolver;
 
     // `true` equals every non-empty string under a loose comparison
-    expect($resolver->resolve(['Article', true]))->toBe(['Article', true, 'PodcastEpisode']);
+    expect(new ReflectionMethod($resolver, 'resolve')->invoke($resolver, ['Article', true]))->toBe(['Article', true, 'PodcastEpisode']);
 });

@@ -9,11 +9,11 @@ use UAMSWeb\Aether\Shared\Contracts\SchemaIdentifierMergerInterface;
 /**
  * A merger whose identifier names no `@type`, which a node cannot carry as a property value.
  */
-final class TypelessIdentifierMerger implements SchemaIdentifierMergerInterface
+final class MissingTypeIdentifierMerger implements SchemaIdentifierMergerInterface
 {
     public function sourceKey(): string
     {
-        return 'typeless_code';
+        return 'missing_type_code';
     }
 
     public function buildFragment(string $value): array
