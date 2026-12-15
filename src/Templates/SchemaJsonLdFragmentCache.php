@@ -52,6 +52,8 @@ final readonly class SchemaJsonLdFragmentCache
     public function enabled(): bool
     {
         // Honor the master switch for every JSON-LD cache layer. Negation
+        // The negation reads the value as a boolean itself, so the cast changes nothing
+        // @pest-mutate-ignore: RemoveBooleanCast
         if (! (bool) config('schema_templates.json_ld_cache.enabled', true)) {
             return false;
         }
@@ -84,6 +86,8 @@ final readonly class SchemaJsonLdFragmentCache
         /** @var \Statamic\Sites\Site $currentSite */
         $currentSite = Site::current();
         $handle = $currentSite->handle();
+        // implode() renders a scalar as a string itself, so the cast changes nothing in the key
+        // @pest-mutate-ignore: RemoveStringCast
         $currentSiteHandle = \is_scalar($handle) ? (string) $handle : '';
 
         // Assemble the generation-scoped fragment key
@@ -139,6 +143,8 @@ final readonly class SchemaJsonLdFragmentCache
         $ttlConfig = config('schema_templates.json_ld_cache.ttl_seconds', 3600);
         $ttlSeconds = max(
             60,
+            // A numeric string is a valid lifetime for the cache store as it stands, so the cast changes nothing stored
+            // @pest-mutate-ignore: RemoveIntegerCast
             \is_numeric($ttlConfig) ? (int) $ttlConfig : 3600
         );
 

@@ -168,3 +168,17 @@ it('creates the directory with mode 0755 and writes YAML inlined below four leve
 
             YAML);
 });
+
+it('reads a missing file, and one with no map in it, as an empty map of site defaults', function (?string $contents): void {
+    if ($contents !== null) {
+        schemaSiteDefaultsWrite($contents);
+    }
+
+    $repository = new SchemaSiteDefaultsRepository;
+
+    expect(new ReflectionMethod($repository, 'read')->invoke($repository))->toBe(['site_defaults' => []]);
+})->with([
+    'a missing file' => [null],
+    'an empty file' => [''],
+    'a scalar file' => ['just text'],
+]);
