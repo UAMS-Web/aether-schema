@@ -59,3 +59,14 @@ it('falls back to the default handle for a value that names none', function (mix
     'an empty string' => [''],
     'a number' => [5],
 ]);
+
+it('names the people collection from the host setting, and falls back to `people` for a value that names none', function (mixed $value, string $expected): void {
+    config()->set('people.collection', $value);
+
+    expect(HostHandles::peopleCollection())->toBe($expected);
+})->with([
+    'a configured handle' => ['staff', 'staff'],
+    'nothing' => [null, 'people'],
+    'an empty string' => ['', 'people'],
+    'a number' => [5, 'people'],
+]);

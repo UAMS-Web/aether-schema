@@ -136,3 +136,19 @@ it('counts among the entries fields a schema snippet can load', function (): voi
 
     expect($collect->invoke(app(SchemaOutputService::class), $entry))->toContain('inherit_from');
 });
+
+it('is not offered in the blueprint editor', function (): void {
+    $field = new Field('inherit_from', ['type' => 'schema_template_entries']);
+
+    expect(mustBe(Fieldtype::class, $field->fieldtype(), 'the fieldtype')->selectable())->toBeFalse();
+});
+
+it('adds the configured collection to the whole configuration only, and leaves another key that holds an array alone', function (): void {
+    config(['aether-schema.schema_objects_collection' => 'templates']);
+
+    $field = new Field('inherit_from', ['type' => 'schema_template_entries', 'extras' => ['a' => 1]]);
+    $fieldtype = mustBe(Fieldtype::class, $field->fieldtype(), 'the fieldtype');
+
+    expect($fieldtype->config('extras'))->toBe(['a' => 1])
+        ->and($fieldtype->config())->toHaveKey('collections', ['templates']);
+});
