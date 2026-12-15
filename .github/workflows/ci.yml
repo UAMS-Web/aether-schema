@@ -76,6 +76,12 @@ jobs:
       linux-only: true
       mutate-paths: src
       mutate-shards: 8
+      # One file, `src/Templates/SchemaThingFromRelationshipResolver.php`, holds 1449 mutants and fills a shard by
+      # itself, because sharding splits by file and never within one. Run serially it outlasts the
+      # 175 minutes the default full-pass timeout leaves it; with the mutants run in parallel the
+      # shard took 6,180 s of mutation (about 109 minutes for the job), so 240 minutes holds about twice that.
+      mutate-parallel: true
+      mutate-full-timeout-minutes: 240
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true
