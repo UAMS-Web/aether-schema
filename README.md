@@ -7,7 +7,7 @@ The engine is moving here from the site in slices; so far the add-on holds its s
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic 6.35 or later
+- Statamic 6.43.2 or later
 - `uams-web/aether-enums` 0.3.0 or later, `uams-web/aether-fieldtypes` 0.6.0 or later, `uams-web/aether-shared` 0.13 or later and `spatie/schema-org` 5, which Composer installs with the add-on
 - The `statamic-blueprint-namespace-slash.patch` of [`UAMS-Web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms), applied to `statamic/cms`: without it, resolving the blueprint the add-on serves to the `schema_objects` collection fails
 

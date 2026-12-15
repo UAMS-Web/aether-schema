@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -192,3 +192,11 @@ The Control Panel files that #20 moves were identified by their references and n
 **Rejected.** `aether-schema`: `aether-shared` requires `aether-geography` and `aether-schema` requires `aether-shared`, so `aether-geography` could not require it. Staying a host contract: every other host would have to write both.
 
 **Build.** UAMS-Web/aether-enums#164, UAMS-Web/uams-statamic#2041 and UAMS-Web/aether-schema#42.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (UAMS-Web/aether-schema#60)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as every repository's does.
+
+**Why.** The repository owner decided one floor for every repository. It is also the version this repository locks and tests, so the declared floor is one the chain runs.
+
+**Rejected.** Keeping `^6.35` and lowering to it in CI by removing `uams-web/patches-statamic-cms`: the job would test a version no site is asked to run.
