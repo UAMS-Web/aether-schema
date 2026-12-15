@@ -440,3 +440,10 @@ it('adds new ids from the roots in syncMaterializedFullNodeAtIdsToUnionOfTreeRoo
 
     expect($materialized)->toBe(['https://example.test/#new' => true]);
 });
+
+it('keys a resolved list item that names an @id with the `id:` prefix in front', function (): void {
+    $deduper = new SchemaJsonLdAtIdDeduplication;
+
+    expect(new ReflectionMethod($deduper, 'resolvedPropertyListItemDedupeKey')->invoke($deduper, ['@id' => 'https://example.test/#thing', 'name' => 'A']))
+        ->toBe('id:https://example.test/#thing');
+});

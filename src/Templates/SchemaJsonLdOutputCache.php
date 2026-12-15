@@ -30,6 +30,8 @@ final class SchemaJsonLdOutputCache
 
     public const string DEFERRED_CACHE_KEY_ATTRIBUTE = 'schema_templates.deferred_cache_key';
 
+    // A nanosecond more or less moves the interval by nothing a clock can show a test
+    // @pest-mutate-ignore: DecrementInteger, IncrementInteger
     private const int REBUILD_CHECK_INTERVAL_NS = 75_000_000;
 
     /**
@@ -100,6 +102,8 @@ final class SchemaJsonLdOutputCache
 
         // Check if the cached value is a usable array container. isset() below
         if (! \is_array($raw)) {
+            // isset() below answers false for any value that is not an array, so dropping this return changes nothing
+            // @pest-mutate-ignore: RemoveEarlyReturn
             return null;
         }
 
@@ -281,6 +285,8 @@ final class SchemaJsonLdOutputCache
     public function lastGoodKey(
         string $cacheKey
     ): string {
+        // preg_replace() answers null only for an invalid pattern, and the pattern is fixed, so the cast only narrows the type
+        // @pest-mutate-ignore: RemoveStringCast
         return (string) preg_replace(
             '/^schema_templates:json_ld:v\d+:/',
             'schema_templates:json_ld_last:e'.$this->clearEpoch().':',
@@ -392,10 +398,14 @@ final class SchemaJsonLdOutputCache
      */
     private function rebuildCheckpoint(string $key): Closure
     {
+        // The clock reading is far above any start value, so the first call checks whatever the start is
+        // @pest-mutate-ignore: DecrementInteger, IncrementInteger
         $nextCheck = 0;
 
         return function () use ($key, &$nextCheck): void {
             $now = hrtime(true);
+            // The clock would have to read exactly the next check time, which no test can arrange
+            // @pest-mutate-ignore: SmallerToSmallerOrEqual
             if ($now < $nextCheck) {
                 return;
             }
@@ -469,6 +479,8 @@ final class SchemaJsonLdOutputCache
         /** @var \Statamic\Sites\Site $currentSite */
         $currentSite = Site::current();
         $handle = $currentSite->handle();
+        // The key joins its segments as text, so a scalar handle reads the same cast or not
+        // @pest-mutate-ignore: RemoveStringCast
         $siteHandle = is_scalar($handle) ? (string) $handle : '';
 
         // Resolve the locale segment from the route-bound entity
