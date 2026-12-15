@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// cspell:ignore Uncacheable
+
+use Illuminate\Support\Arr;
 use Statamic\Facades\Addon;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\ServiceProvider;
@@ -35,7 +38,7 @@ it('publishes each config file to the app under its own tag', function (string $
     'schema object' => ['aether-schema-object-config', 'schema_object.php'],
 ]);
 
-it('puts the guard for incomplete schema pages inside the Statamic web group', function (): void {
+it('puts the incomplete-page guard inside the Statamic web group', function (): void {
     expect(app('router')->getMiddlewareGroups()['statamic.web'] ?? [])->toContain(MarkIncompleteSchemaUncacheable::class);
 });
 
@@ -43,15 +46,16 @@ it('puts the guard for incomplete schema pages inside the Statamic web group', f
  * The allowed content tags after the provider adds its own to the given list.
  *
  * @param  array<array-key, mixed>|string|null  $configured  What the host lists.
+ * @return array<array-key, mixed> The list the provider leaves in the configuration.
  */
-function allowedContentTagsAfterBoot(array|string|null $configured): mixed
+function allowedContentTagsAfterBoot(array|string|null $configured): array
 {
     config()->set('statamic.antlers.allowedContentTags', $configured);
 
     $provider = new ServiceProvider(app());
     new ReflectionMethod($provider, 'allowContentTags')->invoke($provider);
 
-    return config('statamic.antlers.allowedContentTags');
+    return Arr::wrap(config('statamic.antlers.allowedContentTags'));
 }
 
 it('adds its tags after the ones the host lists, as a plain list', function (): void {
@@ -80,5 +84,5 @@ it('does not mistake a listed value that merely equals a tag for the tag', funct
 it('does not list a tag twice when the host already lists it', function (): void {
     $tags = allowedContentTagsAfterBoot(['schema_country']);
 
-    expect(array_count_values($tags)['schema_country'])->toBe(1);
+    expect(array_keys($tags, 'schema_country', true))->toHaveCount(1);
 });

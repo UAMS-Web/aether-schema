@@ -962,12 +962,13 @@ it('names the deferred rebuild after its key', function (): void {
     $cache->remember($key, 60, outputCacheCountingCompose($calls));
 
     expect(outputCacheDeferredCount())->toBe(1)
-        ->and(app(DeferredCallbackCollection::class)[0]->name)->toBe('schema-json-ld-rebuild:'.$key);
+        ->and(data_get(app(DeferredCallbackCollection::class)[0], 'name'))->toBe('schema-json-ld-rebuild:'.$key);
 });
 
 it('tells the page cache which key a deferred rebuild will refresh, and that none can be named once the reads disagree or the rebuild is held back', function (array $reads, bool $failedMarker, bool $lockHeld, string|false|null $expected): void {
     $cache = new SchemaJsonLdOutputCache;
     $calls = 0;
+    $reads = array_map(static fn (mixed $read): string => \is_string($read) ? $read : throw new LogicException('A dataset key must be a string'), $reads);
 
     foreach ($reads as $key) {
         Cache::forever($cache->lastGoodKey($key), '<script>last</script>');
@@ -1037,7 +1038,7 @@ it('holds the rebuild lock for five minutes when the setting is not in the confi
 });
 
 it('reads a clear epoch stored as a numeric string as a whole number', function (): void {
-    Cache::forever(config('schema_templates.json_ld_cache.clear_epoch_cache_key'), '3');
+    Cache::forever(Config::string('schema_templates.json_ld_cache.clear_epoch_cache_key'), '3');
 
     expect((new SchemaJsonLdOutputCache)->lastGoodKey('schema_templates:json_ld:v0:a'))
         ->toBe('schema_templates:json_ld_last:e3:a');
@@ -1046,6 +1047,7 @@ it('reads a clear epoch stored as a numeric string as a whole number', function 
 it('counts a key as current only for its whole generation segment', function (): void {
     $cache = new SchemaJsonLdOutputCache;
     $cache->bump();
+
     $isCurrent = new ReflectionMethod($cache, 'isCurrentGeneration');
 
     expect($isCurrent->invoke($cache, 'schema_templates:json_ld:v1:a'))->toBeTrue()
@@ -1056,6 +1058,7 @@ it('counts a key as current only for its whole generation segment', function ():
 it('checks the generation at a checkpoint at most once per interval', function (): void {
     $cache = new SchemaJsonLdOutputCache;
     $intervalNs = new ReflectionClassConstant(SchemaJsonLdOutputCache::class, 'REBUILD_CHECK_INTERVAL_NS')->getValue();
+    \assert(\is_int($intervalNs));
     $unseen = false;
 
     // A pause longer than the interval between the two calls would void the second step, so that step is tried again
@@ -1063,6 +1066,7 @@ it('checks the generation at a checkpoint at most once per interval', function (
         Cache::flush();
         $key = 'schema_templates:json_ld:v0:a';
         $checkpoint = new ReflectionMethod($cache, 'rebuildCheckpoint')->invoke($cache, $key);
+        \assert($checkpoint instanceof Closure);
         $started = hrtime(true);
 
         // The first call checks, and stays quiet while the generation is current
