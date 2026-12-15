@@ -81,7 +81,7 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.1
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
     # with:
     #   all-platform-jobs: 'pint'
     #   mutate-paths: src
@@ -101,6 +101,7 @@ jobs:
     # Optional repository checks (UAMS-Web/uams-claude-skills#620), for any repository that wants them:
     #   guard: true
     #   guard-patterns: 'sentinel-key\.php$'   # extra ERE patterns, space or newline separated
+    #   guard-exclude: tests/Fixtures/Imports/spreadsheet-import.csv   # exact tracked paths to skip (#1207)
     #   dev-lint: true
     #   dev-lint-exclude: tests-legacy tests/Integration/vendor
 
