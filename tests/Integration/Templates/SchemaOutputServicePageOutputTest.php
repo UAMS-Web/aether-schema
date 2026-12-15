@@ -778,6 +778,7 @@ it('checks the rebuild generation once for the property and once for each row', 
     $resolve = new ReflectionMethod(SchemaOutputService::class, 'resolvePropertyValue');
 
     $resolve->invoke($service, null);
+
     $afterEmpty = $checks;
     $resolve->invoke($service, $rows);
 

@@ -865,7 +865,7 @@ it('reads taxonomies configured as one name or as nothing', function (): void {
     expect(sosTermsLikeCall('termsLikeCandidatesHoldingStoredTerm', $candidates, 'acls'))->toBe([$candidates[1]]);
 });
 
-it('keeps looking at a candidate\'s later taxonomies after one a qualified id does not name', function (): void {
+it("keeps looking at a candidate's later taxonomies after one a qualified id does not name", function (): void {
     $candidates = [
         sosTermsLikeFieldTaxonomies(['credentials', 'certifications']),
         sosTermsLikeFieldTaxonomies(['credentials']),

@@ -14,9 +14,7 @@ name: CI
 #
 # MUTATION. A pull request or a push mutates the changed PHP files under `mutate-paths`. A
 # scheduled or manually dispatched run mutates every one of them, split across `mutate-shards` jobs.
-# `mutate-advisory: true` keeps a failing mutation shard from failing the `CI` check, whatever the
-# reason: a survivor, a crash or a timeout. The shard still shows as failed. It comes out when
-# UAMS-Web/aether-schema#65 has cleared the existing survivors.
+# A failing mutation shard fails the `CI` check: a survivor, a crash or a timeout each count.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -77,7 +75,6 @@ jobs:
     with:
       linux-only: true
       mutate-paths: src
-      mutate-advisory: true
       mutate-shards: 8
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
