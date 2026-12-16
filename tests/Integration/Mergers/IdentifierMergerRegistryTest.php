@@ -74,10 +74,10 @@ it('returns a merger registered from outside in the order the site used', functi
     ]);
 });
 
-it('refuses a class that is not a merger', function (string $class): void {
-    app(IdentifierMergerRegistry::class)->register($class);
-})->with([stdClass::class, 'No\\Such\\Merger', SchemaIdentifierMergerInterface::class])
-    ->throws(InvalidArgumentException::class);
+it('refuses a class that is not a merger, and names it', function (string $class): void {
+    expect(static fn () => app(IdentifierMergerRegistry::class)->register($class))
+        ->toThrow(InvalidArgumentException::class, $class.' does not implement '.SchemaIdentifierMergerInterface::class);
+})->with([stdClass::class, 'No\\Such\\Merger', SchemaIdentifierMergerInterface::class]);
 
 it('gives the O*NET merger the overview the host binds', function (): void {
     app()->instance(OccupationOverview::class, new class implements OccupationOverview
@@ -102,7 +102,7 @@ it('fails loudly when the container gives something else for a merger', function
     app(IdentifierMergerRegistry::class)->register(CmsSpecialtyCodeMerger::class);
 
     app(IdentifierMergerRegistry::class)->all();
-})->throws(UnexpectedValueException::class);
+})->throws(UnexpectedValueException::class, 'The container did not give an identifier merger for '.CmsSpecialtyCodeMerger::class);
 
 it('counts a class once however its name is spelled', function (): void {
     $registry = app(IdentifierMergerRegistry::class);

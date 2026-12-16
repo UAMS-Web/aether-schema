@@ -832,3 +832,57 @@ it('scans an empty template when a terms field pair pattern fails', function ():
 
     expect($stripped)->toBe('');
 });
+
+/**
+ * A blueprint field double whose configured `taxonomies` is the given value, whatever its type.
+ */
+function sosTermsLikeFieldTaxonomies(mixed $taxonomies): Field&MockInterface
+{
+    /** @var Field&MockInterface $field */
+    $field = Mockery::mock(Field::class);
+    $field->shouldReceive('get')->with('taxonomies')->andReturn($taxonomies);
+
+    return $field;
+}
+
+it('looks up no term when a single field or a blank stored value leaves nothing to choose', function (int $count, string $present): void {
+    TermFacade::shouldReceive('find')->never();
+    $candidates = array_map(fn (int $index): Field => sosTermsLikeFieldTaxonomies(['taxonomy-'.$index]), range(1, $count));
+
+    expect(sosTermsLikeCall('termsLikeCandidatesHoldingStoredTerm', $candidates, $present))->toBe($candidates);
+})->with([
+    'one candidate and a slug' => [1, 'acls'],
+    'two candidates and a blank value' => [2, '   '],
+]);
+
+it('reads taxonomies configured as one name or as nothing', function (): void {
+    $candidates = [
+        sosTermsLikeFieldTaxonomies(null),
+        sosTermsLikeFieldTaxonomies('certifications'),
+    ];
+    TermFacade::shouldReceive('find')->with('certifications::acls')->andReturn(Mockery::mock(LocalizedTerm::class));
+
+    expect(sosTermsLikeCall('termsLikeCandidatesHoldingStoredTerm', $candidates, 'acls'))->toBe([$candidates[1]]);
+});
+
+it("keeps looking at a candidate's later taxonomies after one a qualified id does not name", function (): void {
+    $candidates = [
+        sosTermsLikeFieldTaxonomies(['credentials', 'certifications']),
+        sosTermsLikeFieldTaxonomies(['credentials']),
+    ];
+    TermFacade::shouldReceive('find')->with('certifications::acls')->andReturn(Mockery::mock(LocalizedTerm::class));
+
+    expect(sosTermsLikeCall('termsLikeCandidatesHoldingStoredTerm', $candidates, 'certifications::acls'))->toBe([$candidates[0]]);
+});
+
+it('lists a candidate once when several of its taxonomies hold the stored term', function (): void {
+    $candidates = [
+        sosTermsLikeFieldTaxonomies(['credentials', 'certifications']),
+        sosTermsLikeFieldTaxonomies(['other']),
+    ];
+    TermFacade::shouldReceive('find')->with('credentials::acls')->andReturn(Mockery::mock(LocalizedTerm::class));
+    TermFacade::shouldReceive('find')->with('certifications::acls')->andReturn(Mockery::mock(LocalizedTerm::class));
+    TermFacade::shouldReceive('find')->with('other::acls')->andReturnNull();
+
+    expect(sosTermsLikeCall('termsLikeCandidatesHoldingStoredTerm', $candidates, 'acls'))->toBe([$candidates[0]]);
+});

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Value;
+use UAMSWeb\Aether\Enums\Country;
 use UAMSWeb\Aether\Schema\Tags\SchemaCountry;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdFragmentAtId;
@@ -608,3 +609,19 @@ it('prefers the runtime stack emit context over the Antlers context', function (
 
     expect(json_decode($output, true))->toBe(['@id' => $usAtId]);
 });
+
+it('reads a lookup map that is already built instead of building it again', function (string $property, string $codeType, string $code): void {
+    // A map holding one entry no enum case supplies, so only the held map can resolve it
+    new ReflectionProperty(SchemaCountry::class, $property)->setValue(
+        null,
+        [$property === 'countryByNumericIntKey' ? 999 : 'QQQ' => Country::cases()[0]],
+    );
+
+    $decoded = json_decode(schemaCountryTagOutput(['code' => $code, 'code_type' => $codeType]), true);
+
+    expect($decoded)->toBeArray()
+        ->and(data_get($decoded, 'name'))->toBe(Country::cases()[0]->country_name());
+})->with([
+    'alpha3' => ['countryByUpperAlpha3', 'alpha3', 'qqq'],
+    'numeric' => ['countryByNumericIntKey', 'numeric', '999'],
+]);

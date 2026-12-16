@@ -14,9 +14,7 @@ name: CI
 #
 # MUTATION. A pull request or a push mutates the changed PHP files under `mutate-paths`. A
 # scheduled or manually dispatched run mutates every one of them, split across `mutate-shards` jobs.
-# `mutate-advisory: true` keeps a failing mutation shard from failing the `CI` check, whatever the
-# reason: a survivor, a crash or a timeout. The shard still shows as failed. It comes out when
-# UAMS-Web/aether-schema#65 has cleared the existing survivors.
+# A failing mutation shard fails the `CI` check: a survivor, a crash or a timeout each count.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -77,8 +75,19 @@ jobs:
     with:
       linux-only: true
       mutate-paths: src
-      mutate-advisory: true
       mutate-shards: 8
+      # One file, `src/Templates/SchemaThingFromRelationshipResolver.php`, holds 1449 mutants and fills a shard by
+      # itself, because sharding splits by file and never within one. Run serially it outlasts the
+      # 175 minutes the default full-pass timeout leaves it; with the mutants run in parallel the
+      # shard took 6,180 s of mutation (about 109 minutes for the job) on a runner whose base suite ran in
+      # 130 s. A later full pass on a slower runner (base suite 241 s) did not finish the file in 235
+      # minutes, so the limit is the 360 minutes GitHub allows a job.
+      mutate-parallel: true
+      mutate-full-timeout-minutes: 360
+      # A pull request mutates only the files it changes, in one job. This pull request changes 12 files
+      # holding 3015 mutants, which did not finish in the 45-minute default, so a changed-files run may
+      # take as long as 4 hours.
+      mutate-timeout-minutes: 240
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true

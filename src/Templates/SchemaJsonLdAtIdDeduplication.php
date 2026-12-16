@@ -297,6 +297,8 @@ class SchemaJsonLdAtIdDeduplication
         mixed $value,
         array &$emittedNodeIds,
         ?array &$decodePassFirstFullAtIds = null,
+        // A default value sits on no executable line, so coverage never reaches it; the tests that omit this argument pin it
+        // @pest-mutate-ignore: TrueToFalse
         bool $persistNewFullNodeIdsToSharedEmitMap = true,
         ?array &$localFullNodeIdsScratch = null
     ): mixed {

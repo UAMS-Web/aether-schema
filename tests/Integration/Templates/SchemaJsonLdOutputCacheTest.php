@@ -13,6 +13,7 @@ use Statamic\Facades\Site;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdOutputCache;
+use UAMSWeb\Aether\Schema\Templates\SupersededSchemaJsonLdRebuild;
 
 covers(SchemaJsonLdOutputCache::class);
 
@@ -950,4 +951,141 @@ it('drops the result when a publish arrives after the last checkpoint', function
         ->and(Cache::get($key))->toBeNull()
         ->and(Cache::get($key.':failed'))->toBeNull()
         ->and(Cache::get($lastGood))->toBe('<script>previous</script>');
+});
+
+it('names the deferred rebuild after its key', function (): void {
+    $cache = new SchemaJsonLdOutputCache;
+    $calls = 0;
+    $key = 'schema_templates:json_ld:v1:default:en:ctx-1:aa:bb';
+    Cache::forever($cache->lastGoodKey($key), '<script>last</script>');
+
+    $cache->remember($key, 60, outputCacheCountingCompose($calls));
+
+    expect(outputCacheDeferredCount())->toBe(1)
+        ->and(data_get(app(DeferredCallbackCollection::class)[0], 'name'))->toBe('schema-json-ld-rebuild:'.$key);
+});
+
+it('tells the page cache which key a deferred rebuild will refresh, and that none can be named once the reads disagree or the rebuild is held back', function (array $reads, bool $failedMarker, bool $lockHeld, string|false|null $expected): void {
+    $cache = new SchemaJsonLdOutputCache;
+    $calls = 0;
+    $reads = array_map(static fn (mixed $read): string => \is_string($read) ? $read : throw new LogicException('A dataset key must be a string'), $reads);
+
+    foreach ($reads as $key) {
+        Cache::forever($cache->lastGoodKey($key), '<script>last</script>');
+        if ($failedMarker) {
+            Cache::put($key.':failed', true, 60);
+        }
+    }
+    $held = Cache::lock($reads[0].':rebuild', 60);
+    if ($lockHeld) {
+        expect($held->get())->toBeTrue();
+    }
+
+    foreach ($reads as $key) {
+        $cache->remember($key, 60, outputCacheCountingCompose($calls));
+    }
+    outputCacheRunAfterResponse();
+    $held->release();
+
+    expect(request()->attributes->get(SchemaJsonLdOutputCache::DEFERRED_CACHE_KEY_ATTRIBUTE))->toBe($expected);
+})->with(function (): array {
+    $one = 'schema_templates:json_ld:v1:default:en:ctx-1:aa:bb';
+    $other = 'schema_templates:json_ld:v1:default:en:ctx-2:aa:bb';
+
+    return [
+        'one deferred rebuild' => [[$one], false, false, $one],
+        'the same key read twice' => [[$one, $one], false, false, $one],
+        'two different keys' => [[$one, $other], false, false, false],
+        'a recent failure holds the rebuild back' => [[$one], true, false, false],
+        'the lock is held, which the queued rebuild meets only later' => [[$one], false, true, $one],
+    ];
+});
+
+it('names no key for the page cache when nothing was built and another request rebuilds', function (): void {
+    $cache = new SchemaJsonLdOutputCache;
+    $calls = 0;
+    $key = 'schema_templates:json_ld:v1:default:en:ctx-1:aa:bb';
+    $held = Cache::lock($key.':rebuild', 60);
+    expect($held->get())->toBeTrue();
+
+    $cache->remember($key, 60, outputCacheCountingCompose($calls));
+    $held->release();
+
+    expect(request()->attributes->get(SchemaJsonLdOutputCache::DEFERRED_CACHE_KEY_ATTRIBUTE))->toBeFalse();
+});
+
+it('holds the rebuild lock for five minutes when the setting is not in the configuration at all', function (): void {
+    $this->freezeTime();
+    /** @var array<string, mixed> $settings */
+    $settings = config('schema_templates.json_ld_cache');
+    unset($settings['rebuild_lock_seconds']);
+    Config::set('schema_templates.json_ld_cache', $settings);
+    $cache = new SchemaJsonLdOutputCache;
+    $key = 'schema_templates:json_ld:v0:default:en:ctx-1:aa:bb';
+    $observed = [];
+    $probe = function () use ($key, &$observed): string {
+        $this->travel(299)->seconds();
+        $observed[] = Cache::lock($key.':rebuild', 1)->get();
+        $this->travel(1)->seconds();
+        $observed[] = Cache::lock($key.':rebuild', 1)->get();
+
+        return '<script>x</script>';
+    };
+
+    $cache->remember($key, 3600, $probe);
+
+    expect($observed)->toBe([false, true]);
+});
+
+it('reads a clear epoch stored as a numeric string as a whole number', function (): void {
+    Cache::forever(Config::string('schema_templates.json_ld_cache.clear_epoch_cache_key'), '3');
+
+    expect((new SchemaJsonLdOutputCache)->lastGoodKey('schema_templates:json_ld:v0:a'))
+        ->toBe('schema_templates:json_ld_last:e3:a');
+});
+
+it('counts a key as current only for its whole generation segment', function (): void {
+    $cache = new SchemaJsonLdOutputCache;
+    $cache->bump();
+
+    $isCurrent = new ReflectionMethod($cache, 'isCurrentGeneration');
+
+    expect($isCurrent->invoke($cache, 'schema_templates:json_ld:v1:a'))->toBeTrue()
+        ->and($isCurrent->invoke($cache, 'schema_templates:json_ld:v10:a'))->toBeFalse()
+        ->and($isCurrent->invoke($cache, 'schema_templates:json_ld:v0:a'))->toBeFalse();
+});
+
+it('checks the generation at a checkpoint at most once per interval', function (): void {
+    $cache = new SchemaJsonLdOutputCache;
+    $intervalNs = new ReflectionClassConstant(SchemaJsonLdOutputCache::class, 'REBUILD_CHECK_INTERVAL_NS')->getValue();
+    if (! \is_int($intervalNs)) {
+        throw new LogicException('The check interval constant is not an integer');
+    }
+    $unseen = false;
+
+    // A pause longer than the interval between the two calls would void the second step, so that step is tried again
+    for ($attempt = 0; $attempt < 20 && ! $unseen; $attempt++) {
+        Cache::flush();
+        $key = 'schema_templates:json_ld:v0:a';
+        $checkpoint = new ReflectionMethod($cache, 'rebuildCheckpoint')->invoke($cache, $key);
+        if (! $checkpoint instanceof Closure) {
+            throw new LogicException('The checkpoint is not a closure');
+        }
+        $started = hrtime(true);
+
+        // The first call checks, and stays quiet while the generation is current
+        $checkpoint();
+        $cache->bump();
+
+        // A second call inside the interval does not look at the generation, so a publish since goes unseen
+        $checkpoint();
+        $unseen = hrtime(true) - $started < $intervalNs;
+    }
+
+    expect($unseen)->toBeTrue();
+
+    // Once the interval has passed, the next call sees the publish and stops the rebuild
+    usleep((int) ($intervalNs / 1000) + 10_000);
+
+    expect($checkpoint(...))->toThrow(SupersededSchemaJsonLdRebuild::class);
 });

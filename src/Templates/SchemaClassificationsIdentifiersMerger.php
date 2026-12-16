@@ -116,6 +116,8 @@ class SchemaClassificationsIdentifiersMerger
         }
 
         if (str_contains($nodeId, '#')) {
+            // The check above guarantees the position is an int, and the cast only narrows strpos()'s int|false for the analyzer
+            // @pest-mutate-ignore: RemoveIntegerCast
             return substr($nodeId, 0, (int) strpos($nodeId, '#'));
         }
 
@@ -137,6 +139,8 @@ class SchemaClassificationsIdentifiersMerger
     ): string {
         $fragment = $entryId.'-'.$sourceKey;
 
+        // A stand-in for the empty base URL gives the same fragment-only id, so no test can tell them apart
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         return $baseUrl !== '' ? $baseUrl.'#'.$fragment : '#'.$fragment;
     }
 

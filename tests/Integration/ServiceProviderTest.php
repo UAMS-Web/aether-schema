@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
+// cspell:ignore Uncacheable
+
+use Illuminate\Support\Arr;
 use Statamic\Facades\Addon;
+use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
+use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\ServiceProvider;
 
 /**
@@ -22,4 +27,67 @@ it('publishes its config file under the tag the README names', function (): void
     // Expect the package config to publish to the app's config directory
     expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-schema.php')])
         ->and(array_values($paths))->toBe([config_path('aether-schema.php')]);
+});
+
+it('publishes each config file to the app under its own tag', function (string $tag, string $file): void {
+    $paths = ServiceProvider::pathsToPublish(null, $tag);
+
+    expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/'.$file)])
+        ->and(array_values($paths))->toBe([config_path($file)]);
+})->with([
+    'schema templates' => ['aether-schema-templates-config', 'schema_templates.php'],
+    'schema object' => ['aether-schema-object-config', 'schema_object.php'],
+]);
+
+it('puts the incomplete-page guard inside the Statamic web group', function (): void {
+    expect(app('router')->getMiddlewareGroups()['statamic.web'] ?? [])->toContain(MarkIncompleteSchemaUncacheable::class);
+});
+
+/**
+ * The allowed content tags after the provider adds its own to the given list.
+ *
+ * @param  array<array-key, mixed>|string|null  $configured  What the host lists.
+ * @return array<array-key, mixed> The list the provider leaves in the configuration.
+ */
+function allowedContentTagsAfterBoot(array|string|null $configured): array
+{
+    config()->set('statamic.antlers.allowedContentTags', $configured);
+
+    $provider = new ServiceProvider(app());
+    new ReflectionMethod($provider, 'allowContentTags')->invoke($provider);
+
+    return Arr::wrap(config('statamic.antlers.allowedContentTags'));
+}
+
+it('adds its tags after the ones the host lists, as a plain list', function (): void {
+    $tags = allowedContentTagsAfterBoot(['named' => 'collection']);
+
+    expect($tags)->toBeList()
+        ->and(\array_slice($tags, 0, 1))->toBe(['collection'])
+        ->and($tags)->toContain('schema_country', 'schema_country:*', 'get_schema_slot:*');
+});
+
+it('keeps the default tags and adds its own when the host lists none', function (?string $configured): void {
+    $tags = allowedContentTagsAfterBoot($configured);
+
+    expect($tags[0])->toBe('@default')
+        ->and($tags)->toContain('schema_thing_refs');
+})->with([
+    'unset' => [null],
+    'one tag as a string' => ['@default'],
+]);
+
+it('does not mistake a listed value that merely equals a tag for the tag', function (): void {
+    // `true` equals every non-empty string under a loose comparison
+    expect(allowedContentTagsAfterBoot([true]))->toContain('schema_country');
+});
+
+it('does not list a tag twice when the host already lists it', function (): void {
+    $tags = allowedContentTagsAfterBoot(['schema_country']);
+
+    expect(array_keys($tags, 'schema_country', true))->toHaveCount(1);
+});
+
+it('shares one merger registry across the application', function (): void {
+    expect(app(IdentifierMergerRegistry::class))->toBe(app(IdentifierMergerRegistry::class));
 });

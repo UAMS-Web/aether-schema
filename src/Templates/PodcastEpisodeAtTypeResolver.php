@@ -75,9 +75,11 @@ class PodcastEpisodeAtTypeResolver
 
             // ancestorsOf yields [] for an empty or unknown type name, so an
             // unrecognized type simply fails the CreativeWork gate below.
-            if (
-                \in_array(self::CREATIVE_WORK, SchemaType::ancestorsOf($type), true)
-            ) {
+            // ancestorsOf yields type names only, and a loose comparison of two non-numeric strings equals a strict one
+            // @pest-mutate-ignore: TrueToFalse
+            $descendsFromCreativeWork = \in_array(self::CREATIVE_WORK, SchemaType::ancestorsOf($type), true);
+
+            if ($descendsFromCreativeWork) {
                 return true;
             }
         }

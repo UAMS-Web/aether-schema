@@ -92,6 +92,8 @@ class SchemaSiteDefaultsRepository
         );
 
         /** @var array<string, mixed> $narrowed */
+        // The closure above always returns an array, so the fallback narrows the type for the analyzer and never runs
+        // @pest-mutate-ignore: RemoveArrayItem
         $narrowed = \is_array($remembered) ? $remembered : ['site_defaults' => []];
 
         return $narrowed;

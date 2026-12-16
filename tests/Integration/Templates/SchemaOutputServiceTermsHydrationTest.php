@@ -256,3 +256,18 @@ it('has no slot entry for a slot name it does not know', function (): void {
 
     expect($service->getSlotEntryForCurrentContext('footer'))->toBeNull();
 });
+
+it('goes on to the next terms field after one that holds a lone term or a value it cannot hydrate', function (mixed $first): void {
+    /** @var Term&MockInterface $second */
+    $second = Mockery::mock(Term::class);
+    $terms = collect([$second]);
+    $entry = sosTermsEntry(['first' => 'terms', 'second' => 'terms'], ['second' => new Value(sosTermsQuery($terms))]);
+
+    // A dataset holds no double, so the lone term is built here
+    $context = sosTermsHydrate($entry, ['first' => $first === 'TERM' ? Mockery::mock(Term::class) : $first, 'second' => ['alpha']]);
+
+    expect($context['second'])->toBe($terms);
+})->with([
+    'a lone term' => ['TERM'],
+    'an integer' => [7],
+]);

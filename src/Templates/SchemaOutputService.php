@@ -361,6 +361,8 @@ class SchemaOutputService
             'schema_templates.json_ld_cache.ttl_seconds',
             3600
         );
+        // A non-numeric TTL reads as 0 or -1, and any value at or below 0 composes uncached
+        // @pest-mutate-ignore: DecrementInteger
         $cacheTtlSeconds = is_numeric($cacheTtlSecondsConfig) ? (int) $cacheTtlSecondsConfig : 0;
 
         // Check if the cache is enabled and the TTL is greater than 0. A TTL of 0
@@ -495,6 +497,8 @@ class SchemaOutputService
      */
     private function elapsedMsSince(float $start): float
     {
+        // A 0.1% error in the millisecond scale is below the timer's own noise, so no test can tell it
+        // @pest-mutate-ignore: DecrementInteger, IncrementInteger
         return (microtime(true) - $start) * 1000;
     }
 
@@ -1395,6 +1399,8 @@ class SchemaOutputService
                     continue;
                 }
 
+                // Type names are enum names, never numeric strings, so a loose comparison equals the strict one
+                // @pest-mutate-ignore: TrueToFalse
                 $isAncestor = \in_array($e, SchemaType::ancestorsOf($o), true);
 
                 if ($isAncestor) {
@@ -1737,6 +1743,8 @@ class SchemaOutputService
                         'instance_index' => $parsed['instance_index'],
                     ];
                 } else {
+                    // Only the keys of the reference map are read, so its stored value is never observed
+                    // @pest-mutate-ignore: TrueToFalse
                     $references[$atId] = true;
                 }
             }
@@ -1794,6 +1802,8 @@ class SchemaOutputService
             );
 
             // Append the uuid to the emitted entry list when newly seen.
+            // Entry ids matched here are UUIDs, never numeric strings, so a loose comparison equals the strict one
+            // @pest-mutate-ignore: TrueToFalse
             if (
                 $parsed !== null
                 && ! \in_array($parsed['entry_id'], $emittedEntryIds, true)
@@ -2706,6 +2716,8 @@ class SchemaOutputService
         }
 
         $rawResolvedEntryId = $entry->id();
+        // The id is only joined into a string, which converts a scalar the same way
+        // @pest-mutate-ignore: RemoveStringCast
         $resolvedEntryId = \is_scalar($rawResolvedEntryId) ? (string) $rawResolvedEntryId : '';
         $nodeId = ($baseUrl ?? '').'#'.$resolvedEntryId;
 
@@ -3511,6 +3523,8 @@ class SchemaOutputService
                 // double-escapes (`"givenName": "\"Kaitlin\""`).
                 // ---
                 try {
+                    // The text starts with a quote, so the decoded value is a string or a failure: the associative flag and the depth limit never apply
+                    // @pest-mutate-ignore: TrueToFalse, DecrementInteger, IncrementInteger
                     $decodedScalar = json_decode(
                         $out,
                         true,
@@ -3889,11 +3903,15 @@ class SchemaOutputService
         // Add placeholders only for variables missing from explicit context.
         foreach ($variableNames as $variableName) {
             // Check whether the matched token is a reserved keyword.
+            // Reserved keywords are not numeric strings, so a loose comparison equals the strict one
+            // @pest-mutate-ignore: TrueToFalse
             if (\in_array($variableName, $reservedKeywords, true)) {
                 // Skip reserved tokens.
                 continue;
             }
 
+            // A numeric name can only come from the handle list itself, so a loose comparison finds the same entries as the strict one
+            // @pest-mutate-ignore: TrueToFalse
             $isFieldHandleParam = \in_array($variableName, $fieldHandleParamVariables, true);
 
             // Prevent leaked relationship-field values from surviving into tag evaluation.
@@ -3927,6 +3945,8 @@ class SchemaOutputService
             if (! \array_key_exists($variableName, $context)) {
                 // Set missing dot-path roots to an empty string to block nested fallback
                 // while staying safe for string modifiers like strip_tags.
+                // Dot-path roots start with a letter, so no root is a numeric string and a loose comparison equals the strict one
+                // @pest-mutate-ignore: TrueToFalse
                 $isDotPathRoot = \in_array($variableName, $dotPathRoots, true);
 
                 if ($isDotPathRoot) {
@@ -4206,6 +4226,8 @@ class SchemaOutputService
             $type = $field->type();
 
             // Skip fieldtypes that must keep raw storage in schema Antlers context.
+            // Field type handles are not numeric strings, so a loose comparison equals the strict one
+            // @pest-mutate-ignore: TrueToFalse
             if (\in_array($type, self::SCHEMA_ANTLERS_CONTEXT_SKIP_AUGMENTATION_FIELD_TYPES, true)) {
                 unset(
                     $field,
@@ -4229,6 +4251,8 @@ class SchemaOutputService
 
                 // Replace raw storage when augmentation returns a Value instance. Any
                 // other result throws on value() and keeps the raw value below.
+                // A result that is not a Value throws on value(), and the catch below keeps the raw value, the same outcome as skipping the block
+                // @pest-mutate-ignore: InstanceOfToTrue
                 if ($valueObj instanceof Value) {
                     // Read the evaluated augmented PHP value (URL, models, etc.)
                     $resolved = $valueObj->value();
@@ -4534,6 +4558,8 @@ class SchemaOutputService
         // Skip an entity whose blueprint has no entries field, before scanning the
         // template; the loop below would change nothing either
         if ($entriesHandles === []) {
+            // Without the return the loop below runs over no handles and returns the same context, so only an unobserved template scan is saved
+            // @pest-mutate-ignore: RemoveEarlyReturn
             return $context;
         }
 
@@ -4623,6 +4649,8 @@ class SchemaOutputService
                 foreach ($blueprint->fields()->all() as $field) {
                     /** @var Field $field */
                     // Keep the handle of every top-level entries field
+                    // Field type handles are not numeric strings, so a loose comparison equals the strict one
+                    // @pest-mutate-ignore: TrueToFalse
                     if (\in_array($field->type(), ['entries', 'schema_template_entries'], true)) {
                         $entriesHandles[] = $field->handle();
                     }
@@ -4783,6 +4811,8 @@ class SchemaOutputService
                 continue;
             }
 
+            // An overlay key is never a numeric string equal to a reserved key, so a loose comparison equals the strict one
+            // @pest-mutate-ignore: TrueToFalse
             if (\in_array($overlayKey, self::RESERVED_ANTLERS_OVERLAY_KEYS, true)) {
                 unset($overlayKey);
 
@@ -4798,6 +4828,8 @@ class SchemaOutputService
             // Skip overlay keys this template cannot read (avoids term queries for
             // unrelated snapshot fields unless primary-term wiring needs them).
             if (! $templateReferencesPrimaryRelatedTaxonomyTerm) {
+                // The identifier set is a pure function of the template, so computing it again gives the same set
+                // @pest-mutate-ignore: CoalesceEqualToEqual
                 $referencedIdentifiers ??= $this->antlersTemplateReferencedIdentifierSet(
                     $template
                 );
@@ -5363,6 +5395,8 @@ class SchemaOutputService
             }
 
             // Skip reserved keys so emit maps and instance index never compete
+            // An overlay key is never a numeric string equal to a reserved key, so a loose comparison equals the strict one
+            // @pest-mutate-ignore: TrueToFalse
             if (\in_array($overlayKey, self::RESERVED_ANTLERS_OVERLAY_KEYS, true)) {
                 unset($overlayKey);
 

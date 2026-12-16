@@ -100,6 +100,8 @@ class SchemaPropertyValidator
 
                     // Skip methods that are not single-argument setters
                     if (\count($params) !== 1) {
+                        // No Spatie type class declares a non-setter before one of its setters, so stopping at the first would find the same list
+                        // @pest-mutate-ignore: ContinueToBreak
                         continue;
                     }
 
@@ -110,27 +112,30 @@ class SchemaPropertyValidator
         }
 
         // Exclude properties that are superseded (SchemaProperty enum superseded_by non-empty).
-        $valid = array_values(
-            array_filter(
-                $valid,
-                function (string $propertyName): bool {
-                    $case = SchemaProperty::tryFrom($propertyName);
-                    if ($case === null) {
-                        return true;
-                    }
-
-                    $info = $case->info();
-                    if ($info === null) {
-                        // Keep a property the vocabulary holds no information about
-                        return true;
-                    }
-
-                    $supersededBy = $info->superseded_by;
-
-                    // Keep a property that nothing supersedes
-                    return $supersededBy === null || $supersededBy === '';
+        // The sort below renumbers the list, so the filter's gaps in the keys do not show
+        $valid = array_filter(
+            $valid,
+            function (string $propertyName): bool {
+                $case = SchemaProperty::tryFrom($propertyName);
+                if ($case === null) {
+                    return true;
                 }
-            )
+
+                $info = $case->info();
+                if ($info === null) {
+                    // Every case of the enum carries information today, so no property reaches this line
+                    // Keep a property the vocabulary holds no information about
+                    // @pest-mutate-ignore: TrueToFalse
+                    return true;
+                }
+
+                $supersededBy = $info->superseded_by;
+
+                // Keep a property that nothing supersedes
+                // The enum records no superseding property as null and never as an empty string, so the second comparison never decides
+                // @pest-mutate-ignore: EmptyStringToNotEmpty
+                return $supersededBy === null || $supersededBy === '';
+            }
         );
 
         // Sort for consistent cache and comparison
@@ -155,6 +160,8 @@ class SchemaPropertyValidator
         array $node
     ): array {
         // Build allowed keys: reserved JSON-LD keys plus type-specific properties.
+        // Only the keys of the map are read, so the value stored under each does not matter
+        // @pest-mutate-ignore: TrueToFalse
         $allowed = array_fill_keys(
             [
                 ...self::RESERVED_KEYS,

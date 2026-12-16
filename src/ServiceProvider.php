@@ -100,6 +100,8 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function register(): void
     {
+        // The framework's register() is empty, so dropping this call changes nothing; it is kept for the contract a subclass inherits
+        // @pest-mutate-ignore: RemoveMethodCall
         parent::register();
 
         $this->mergeSchemaTemplatesConfig();
@@ -159,7 +161,7 @@ class ServiceProvider extends AddonServiceProvider
 
         $missing = array_filter(self::CONTENT_TAGS, static fn (string $tag): bool => ! \in_array($tag, $listed, true));
 
-        config()->set('statamic.antlers.allowedContentTags', [...array_values($listed), ...array_values($missing)]);
+        config()->set('statamic.antlers.allowedContentTags', [...array_values($listed), ...$missing]);
     }
 
     /**
@@ -172,6 +174,8 @@ class ServiceProvider extends AddonServiceProvider
     private function mergeSchemaTemplatesConfig(): void
     {
         // A cached configuration already holds the merged values
+        // Every application Statamic runs on implements the interface, so the test only narrows the type
+        // @pest-mutate-ignore: InstanceOfToTrue
         if ($this->app instanceof CachesConfiguration && $this->app->configurationIsCached()) {
             return;
         }

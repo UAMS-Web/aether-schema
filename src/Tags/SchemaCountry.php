@@ -163,6 +163,8 @@ class SchemaCountry extends Tags
         }
 
         // Coerce scalar code to a trimmed string
+        // Any text that is not a code resolves to no country, so a stand-in other than '' gives the same output
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         $codeStr = \is_string($codeRaw) ? trim($codeRaw) : '';
 
         // Resolve the Country enum case from the code and type
@@ -441,6 +443,8 @@ class SchemaCountry extends Tags
         mixed $raw
     ): string {
         // Coerce non-string input to an empty token
+        // Any token that is not an alias falls through to alpha2, so a stand-in other than '' gives the same result
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         $token = \is_string($raw) ? strtolower(trim($raw)) : '';
 
         // Map alpha-3 aliases to alpha3
@@ -523,6 +527,8 @@ class SchemaCountry extends Tags
         $map = [];
 
         foreach (Country::cases() as $case) {
+            // Every alpha-3 code of the enum is already uppercase, so the call changes nothing today and guards a future case
+            // @pest-mutate-ignore: UnwrapStrtoupper
             $map[strtoupper($case->alpha3())] = $case;
         }
 
@@ -555,6 +561,8 @@ class SchemaCountry extends Tags
             if (! ctype_digit($n)) {
                 unset($n);
 
+                // Every numeric code of the enum is digit-only today, so no case reaches this line
+                // @pest-mutate-ignore: ContinueToBreak
                 continue;
             }
 

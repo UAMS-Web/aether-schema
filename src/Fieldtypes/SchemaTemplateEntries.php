@@ -24,6 +24,8 @@ class SchemaTemplateEntries extends Entries
      *
      * @var bool
      */
+    // A property default is no executable line, so coverage never sees it; the fieldtype test asserts selectable() is false
+    // @pest-mutate-ignore: FalseToTrue
     protected $selectable = false;
 
     /**

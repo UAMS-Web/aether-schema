@@ -35,3 +35,10 @@ it('returns an empty list for non-CreativeWork, empty, or unknown types', functi
         ->and($resolver->resolve([]))->toBe([])
         ->and($resolver->resolve(['NotARealSchemaType']))->toBe([]);
 });
+
+it('compares the declared types strictly, so a value that merely equals the name does not count as declared', function (): void {
+    $resolver = new PodcastEpisodeAtTypeResolver;
+
+    // `true` equals every non-empty string under a loose comparison
+    expect(new ReflectionMethod($resolver, 'resolve')->invoke($resolver, ['Article', true]))->toBe(['Article', true, 'PodcastEpisode']);
+});

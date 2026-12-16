@@ -73,6 +73,8 @@ final class IdentifierMergerRegistry
     public function __construct(private readonly Container $container)
     {
         foreach (self::BUILT_IN as $class) {
+            // Only the keys of the map are read, so the value stored under each does not matter
+            // @pest-mutate-ignore: TrueToFalse
             $this->classes[$class] = true;
         }
     }
@@ -93,6 +95,8 @@ final class IdentifierMergerRegistry
         }
 
         // Store the declared name, so a leading backslash or other casing is not a second merger
+        // Only the keys of the map are read, so the value stored under each does not matter
+        // @pest-mutate-ignore: TrueToFalse
         $this->classes[new ReflectionClass($class)->getName()] = true;
     }
 
