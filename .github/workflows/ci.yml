@@ -84,6 +84,10 @@ jobs:
       # minutes, so the limit is the 360 minutes GitHub allows a job.
       mutate-parallel: true
       mutate-full-timeout-minutes: 360
+      # A pull request mutates only the files it changes, in one job. This pull request changes 12 files
+      # holding 3015 mutants, which did not finish in the 45-minute default, so a changed-files run may
+      # take as long as 4 hours.
+      mutate-timeout-minutes: 240
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true
