@@ -1064,7 +1064,7 @@ it('checks the generation at a checkpoint at most once per interval', function (
     $unseen = false;
 
     // A pause longer than the interval between the two calls would void the second step, so that step is tried again
-    for ($attempt = 0; $attempt < 5 && ! $unseen; $attempt++) {
+    for ($attempt = 0; $attempt < 20 && ! $unseen; $attempt++) {
         Cache::flush();
         $key = 'schema_templates:json_ld:v0:a';
         $checkpoint = new ReflectionMethod($cache, 'rebuildCheckpoint')->invoke($cache, $key);

@@ -77,9 +77,9 @@ class PodcastEpisodeAtTypeResolver
             // unrecognized type simply fails the CreativeWork gate below.
             // ancestorsOf yields type names only, and a loose comparison of two non-numeric strings equals a strict one
             // @pest-mutate-ignore: TrueToFalse
-            if (
-                \in_array(self::CREATIVE_WORK, SchemaType::ancestorsOf($type), true)
-            ) {
+            $descendsFromCreativeWork = \in_array(self::CREATIVE_WORK, SchemaType::ancestorsOf($type), true);
+
+            if ($descendsFromCreativeWork) {
                 return true;
             }
         }
