@@ -12,9 +12,11 @@ name: CI
 # the chain reaches this repository only when the tag here moves. Dependabot offers that move in a
 # pull request.
 #
-# MUTATION. A pull request or a push mutates the changed PHP files under `mutate-paths`. A
-# scheduled or manually dispatched run mutates every one of them, split across `mutate-shards` jobs.
-# A failing mutation shard fails the `CI` check: a survivor, a crash or a timeout each count.
+# MUTATION. A pull request or a push mutates the changed PHP files under `mutate-paths`. The weekly
+# schedule and a manually dispatched run mutate every one of them, split across `mutate-shards` jobs.
+# The daily schedule does not mutate: it runs the other jobs, the package audit and the
+# compatibility checks among them, and keeps the `mutate-ignore` annotation audit. A failing mutation
+# shard fails the `CI` check: a survivor, a crash or a timeout each count.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -53,14 +55,21 @@ on:
   # Daily, on the default branch: an advisory published after a pull request merged shows up in
   # `audit` below. A schedule runs the whole workflow, so every other job runs daily too, which
   # costs nothing on a public repository and catches an upstream change that breaks the build.
+  # The daily run skips the full mutation pass (see `mutate` on the call below).
+  #
+  # Weekly, on Monday, on the default branch: the same workflow with the full mutation pass, which
+  # catches drift from a dependency or tooling change. A pull request already mutates the files it
+  # changes, so the daily repeat of the whole pass added little. The two crons are told apart by
+  # `github.event.schedule`, so changing the daily one means changing the `mutate` expression too.
   schedule:
     - cron: '17 6 * * *'
+    - cron: '17 7 * * 1'
 
 # A new push to a pull request cancels that pull request's stale run. Every other run (a push to
 # `main`, a schedule, a dispatch) gets a group keyed on its commit, so a later push cannot cancel it
 # while it is pending.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}-${{ github.event.schedule }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -74,16 +83,20 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
+      # Every event mutates except the daily schedule, which skips the pass: `mutate` is on for a pull
+      # request, a push, a dispatch and the weekly schedule. With `mutate` off the chain skips
+      # `mutate-ignore` too, so `mutate-ignore: true` keeps that annotation audit on the daily run.
+      mutate: ${{ github.event.schedule != '17 6 * * *' }}
+      mutate-ignore: true
       mutate-paths: src
       mutate-shards: 8
-      # One file, `src/Templates/SchemaThingFromRelationshipResolver.php`, holds 1449 mutants and fills a shard by
-      # itself, because sharding splits by file and never within one. Run serially it outlasts the
-      # 175 minutes the default full-pass timeout leaves it; with the mutants run in parallel the
-      # shard took 6,180 s of mutation (about 109 minutes for the job) on a runner whose base suite ran in
-      # 130 s. A later full pass on a slower runner (base suite 241 s) did not finish the file in 235
-      # minutes, so the limit is the 360 minutes GitHub allows a job.
+      # Sharding splits by file and never within one, so the largest file sets the longest shard. After
+      # the relationship resolver was split into classes of at most 688 lines, the slowest of the eight
+      # shards in the full pass of run 49967883930 took 68 minutes, with the others between 8 and 57
+      # minutes. Before the split one file of 1449 mutants filled a shard for 109 minutes on a fast
+      # runner and over 235 on a slow one. The limit leaves more than twice the slowest shard measured.
       mutate-parallel: true
-      mutate-full-timeout-minutes: 360
+      mutate-full-timeout-minutes: 180
       # A pull request mutates only the files it changes, in one job. This pull request changes 12 files
       # holding 3015 mutants, which did not finish in the 45-minute default, so a changed-files run may
       # take as long as 4 hours.
