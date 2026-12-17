@@ -16,6 +16,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
+use UAMSWeb\Aether\Schema\Templates\SchemaTemplateInstanceWatermarkBag;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
 use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputStubs;
 
@@ -156,4 +157,38 @@ it('wires a collaborator stubbed on the partial mock into the classes that call 
     expect($parts->effectiveSchema)->toBeInstanceOf(MockInterface::class)
         ->and(outputPartProperty($parts->canonicalIds, 'effectiveSchema'))->toBe($parts->effectiveSchema)
         ->and($parts->effectiveSchema->getEffectiveSchema(new Entry))->toBe(['type' => 'Thing']);
+});
+
+it('hands each public method the service moved to a collaborator on to that collaborator', function (): void {
+    /** @var SchemaOutputService&MockInterface $service */
+    $service = Mockery::mock(SchemaOutputService::class, [
+        app(SchemaTemplatesCascadeService::class),
+        app(SchemaClassificationsIdentifiersMerger::class),
+        app(SchemaJsonLdAtIdDeduplication::class),
+        app(SchemaJsonLdSchemaObjectEmissionCoordinator::class),
+        app(JsonLdCompositionProfiler::class),
+        app(MedicalOrganizationSubtypeAtTypeResolver::class),
+        app(PodcastEpisodeAtTypeResolver::class),
+    ])->makePartial()->shouldAllowMockingProtectedMethods();
+
+    $entry = new Entry;
+
+    SchemaOutputStubs::on($service, 'buildFlattenedSchemaAntlersContextFromDataObject')->once()->with($entry)->andReturn(['flat' => 'context']);
+    SchemaOutputStubs::on($service, 'getCanonicalAtIdForSchemaEntry')->once()->with($entry)->andReturn('https://example.test/#e1');
+    SchemaOutputStubs::on($service, 'previewCanonicalAtIdForSchemaObjectTemplate')->once()->with('t1', $entry, ['g1'], ['a' => 1], null)->andReturn('https://example.test/#t1');
+
+    $bag = new SchemaTemplateInstanceWatermarkBag;
+    SchemaOutputStubs::on($service, 'reserveTemplateInstanceIndexesForCachedNodeFragment')->once()->with(['n'], ['e1' => true], ['g1'], $bag)->andReturn(true);
+    SchemaOutputStubs::on($service, 'replayEmitSideEffectsFromCachedNodeFragment')->once();
+
+    $emittedEntryIds = [];
+    $emittedNodeIds = [];
+    $materialized = [];
+
+    expect($service->buildFlattenedSchemaAntlersContextFromDataObject($entry))->toBe(['flat' => 'context'])
+        ->and($service->getCanonicalAtIdForSchemaEntry($entry))->toBe('https://example.test/#e1')
+        ->and($service->previewCanonicalAtIdForSchemaObjectTemplate('t1', $entry, ['g1'], ['a' => 1]))->toBe('https://example.test/#t1')
+        ->and($service->reserveTemplateInstanceIndexesForCachedNodeFragment(['n'], ['e1' => true], ['g1'], $bag))->toBeTrue();
+
+    $service->replayEmitSideEffectsFromCachedNodeFragment(['n'], $emittedEntryIds, $emittedNodeIds, $materialized);
 });
