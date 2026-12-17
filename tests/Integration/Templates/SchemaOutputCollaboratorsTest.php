@@ -178,7 +178,7 @@ it('hands each public method the service moved to a collaborator on to that coll
     SchemaOutputStubs::on($service, 'previewCanonicalAtIdForSchemaObjectTemplate')->once()->with('t1', $entry, ['g1'], ['a' => 1], null)->andReturn('https://example.test/#t1');
 
     $bag = new SchemaTemplateInstanceWatermarkBag;
-    SchemaOutputStubs::on($service, 'reserveTemplateInstanceIndexesForCachedNodeFragment')->once()->with(['n'], ['e1' => true], ['g1'], $bag)->andReturn(true);
+    SchemaOutputStubs::on($service, 'reserveTemplateInstanceIndexesForCachedNodeFragment')->once()->with(['n' => 'x'], ['e1' => true], ['g1'], $bag)->andReturn(true);
     SchemaOutputStubs::on($service, 'replayEmitSideEffectsFromCachedNodeFragment')->once();
 
     $emittedEntryIds = [];
@@ -188,7 +188,7 @@ it('hands each public method the service moved to a collaborator on to that coll
     expect($service->buildFlattenedSchemaAntlersContextFromDataObject($entry))->toBe(['flat' => 'context'])
         ->and($service->getCanonicalAtIdForSchemaEntry($entry))->toBe('https://example.test/#e1')
         ->and($service->previewCanonicalAtIdForSchemaObjectTemplate('t1', $entry, ['g1'], ['a' => 1]))->toBe('https://example.test/#t1')
-        ->and($service->reserveTemplateInstanceIndexesForCachedNodeFragment(['n'], ['e1' => true], ['g1'], $bag))->toBeTrue();
+        ->and($service->reserveTemplateInstanceIndexesForCachedNodeFragment(['n' => 'x'], ['e1' => true], ['g1'], $bag))->toBeTrue();
 
     $service->replayEmitSideEffectsFromCachedNodeFragment(['n'], $emittedEntryIds, $emittedNodeIds, $materialized);
 });
