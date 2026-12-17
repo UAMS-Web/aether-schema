@@ -31,10 +31,10 @@ function globalsContextBuild(mixed $entity): array
     );
 
     // Resolve private template context builder
-    $method = new ReflectionClass($resolver)->getMethod('buildTemplateContextForEntity');
+    $method = relationshipHelper($resolver, 'buildTemplateContextForEntity');
 
     /** @var array<string, mixed> $context */
-    $context = $method->invoke($resolver, $entity);
+    $context = $method($entity);
 
     return $context;
 }

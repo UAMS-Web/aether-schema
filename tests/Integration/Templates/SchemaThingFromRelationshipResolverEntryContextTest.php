@@ -53,15 +53,11 @@ it('includes permalink and url in the entry template context', function (): void
             fn (): array => $flattenedForExamplePerson
         );
 
-    // Reflect the resolver class for private method invocation
-    $reflection = new ReflectionClass($resolver);
-
     // Resolve private template context builder
-    $method = $reflection->getMethod('buildTemplateContextForEntity');
+    $method = relationshipHelper($resolver, 'buildTemplateContextForEntity');
 
     // Build template context for the mocked entry
-    $context = $method->invoke(
-        $resolver,
+    $context = $method(
         $entry
     );
 
@@ -107,15 +103,11 @@ it('preserves existing permalink and url in the entry template context', functio
             fn (): array => $flattenedPreservingUrls
         );
 
-    // Reflect the resolver class for private method invocation
-    $reflection = new ReflectionClass($resolver);
-
     // Resolve private template context builder
-    $method = $reflection->getMethod('buildTemplateContextForEntity');
+    $method = relationshipHelper($resolver, 'buildTemplateContextForEntity');
 
     // Build template context for the mocked entry
-    $context = $method->invoke(
-        $resolver,
+    $context = $method(
         $entry
     );
 

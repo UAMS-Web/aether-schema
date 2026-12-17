@@ -2119,15 +2119,11 @@ it('normalize to term accepts pipe separated taxonomy scope', function (): void 
     // Create resolver under test
     $resolver = schemaThingResolverMakeResolver($schema);
 
-    // Reflect private normalizeToTerm for direct verification
-    $reflection = new ReflectionClass($resolver);
-
     // Read the private normalization method
-    $normalizeMethod = $reflection->getMethod('normalizeToTerm');
+    $normalizeMethod = relationshipHelper($resolver, 'normalizeToTerm');
 
     // Resolve a bare slug against a pipe-separated taxonomy list (video first, then audio)
-    $term = $normalizeMethod->invoke(
-        $resolver,
+    $term = $normalizeMethod(
         'example-show',
         'video_series|audio_series'
     );
@@ -2141,7 +2137,6 @@ it('normalize to term accepts pipe separated taxonomy scope', function (): void 
     // Unset local variables to free memory
     unset(
         $normalizeMethod,
-        $reflection,
         $resolver,
         $schema,
         $term

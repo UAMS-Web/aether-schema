@@ -70,8 +70,9 @@ function thingHelpersResolver(): SchemaThingFromRelationshipResolver
  */
 function thingHelpersCall(string $method, mixed ...$args): mixed
 {
-    return new ReflectionMethod(SchemaThingFromRelationshipResolver::class, $method)
-        ->invoke(thingHelpersResolver(), ...$args);
+    $resolver = thingHelpersResolver();
+
+    return relationshipHelper($resolver, $method)(...$args);
 }
 
 /**
@@ -955,7 +956,7 @@ function thingHelpersResolverWith(?SchemaOutputService $output = null, ?SchemaTe
  */
 function thingHelpersCallOn(SchemaThingFromRelationshipResolver $resolver, string $method, mixed ...$args): mixed
 {
-    return new ReflectionMethod(SchemaThingFromRelationshipResolver::class, $method)->invoke($resolver, ...$args);
+    return relationshipHelper($resolver, $method)(...$args);
 }
 
 it('builds an entry template context from the flattened schema context plus the entry', function (): void {

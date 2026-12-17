@@ -28,7 +28,7 @@ function canonicalIdFor(EntryModel $entry): mixed
 {
     $resolver = app(SchemaThingFromRelationshipResolver::class);
 
-    return new ReflectionMethod($resolver, 'resolveCanonicalIdForEntity')->invoke($resolver, $entry);
+    return relationshipHelper($resolver, 'resolveCanonicalIdForEntity')($entry);
 }
 
 it('gives a subject of the configured collection the id of its path', function (string $key, string $default): void {
