@@ -5,6 +5,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\Assert;
 use Statamic\Entries\Entry as EntryModel;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 /**
  * Coverage for the two identity-keyed memo keys in {@see SchemaOutputService}.
@@ -28,7 +29,7 @@ function schemaMemoKeyFor(string $method, object $subject): string
 {
     $service = app(SchemaOutputService::class);
 
-    $key = new ReflectionMethod(SchemaOutputService::class, $method)->invoke($service, $subject);
+    $key = new SchemaOutputMethod(SchemaOutputService::class, $method)->invoke($service, $subject);
 
     Assert::assertIsString($key);
 

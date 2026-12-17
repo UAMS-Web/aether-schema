@@ -19,14 +19,48 @@ use UAMSWeb\Aether\Schema\Templates\PodcastEpisodeAtTypeResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdSchemaObjectEmissionCoordinator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateInstanceWatermarkBag;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateNodeBuildStack;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputStubs;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins the guard branches of {@see SchemaOutputService} that the rendering suites
@@ -64,7 +98,7 @@ function sosGuardService(): SchemaOutputService&MockInterface
  */
 function sosGuardCall(SchemaOutputService $service, string $method, mixed ...$args): mixed
 {
-    return new ReflectionMethod(SchemaOutputService::class, $method)->invoke($service, ...$args);
+    return new SchemaOutputMethod(SchemaOutputService::class, $method)->invoke($service, ...$args);
 }
 
 /**
@@ -76,7 +110,7 @@ function sosGuardResolveProperty(SchemaOutputService $service, mixed $value): mi
     $emittedNodeIds = [];
     $materialized = [];
 
-    return new ReflectionMethod(SchemaOutputService::class, 'resolvePropertyValue')->invokeArgs($service, [
+    return new SchemaOutputMethod(SchemaOutputService::class, 'resolvePropertyValue')->invokeArgs($service, [
         $value,
         null,
         [],
@@ -100,7 +134,7 @@ function sosGuardEntryToNode(SchemaOutputService $service, string $entryId, arra
     $emittedNodeIds = [];
     $materialized = [];
 
-    return new ReflectionMethod(SchemaOutputService::class, 'schemaObjectEntryToNode')->invokeArgs($service, [
+    return new SchemaOutputMethod(SchemaOutputService::class, 'schemaObjectEntryToNode')->invokeArgs($service, [
         $entryId,
         null,
         [],
@@ -201,7 +235,7 @@ it('builds no node for an entry already being built, missing, or without a schem
         return ['untyped' => $untyped, 'blank-typed' => $blankTyped][$id] ?? null;
     });
     $service = sosGuardService();
-    $service->shouldReceive('getEffectiveSchema')->andReturnUsing(
+    SchemaOutputStubs::on($service, 'getEffectiveSchema')->andReturnUsing(
         fn (EntryModel $entry): ?array => $entry === $blankTyped ? ['type' => ['', null], 'properties' => []] : null
     );
 
@@ -262,7 +296,7 @@ it('scopes the instance watermark by the entity id', function (mixed $entity, st
 ]);
 
 it('reads the effective template instance index without a watermark', function (array $context, ?int $expected): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'resolveEffectiveTemplateInstanceIndexForWatermark');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'resolveEffectiveTemplateInstanceIndexForWatermark');
 
     expect($method->invoke(sosGuardService(), 'tpl-1', null, [], $context, null, false))->toBe($expected);
 })->with([
@@ -274,7 +308,7 @@ it('reads the effective template instance index without a watermark', function (
 ]);
 
 it('allocates through the watermark bag when one is given', function (): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'resolveEffectiveTemplateInstanceIndexForWatermark');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'resolveEffectiveTemplateInstanceIndexForWatermark');
     $bag = new SchemaTemplateInstanceWatermarkBag;
 
     expect($method->invoke(sosGuardService(), 'tpl-1', null, [], [SchemaOutputService::ANTLERS_SCHEMA_TEMPLATE_INSTANCE_INDEX => 3], $bag, false))
@@ -299,7 +333,7 @@ it('keeps the inherited base of an inherit_custom group with no rows of its own'
 
 it('skips disabled rows and rows that resolve to an empty string', function (): void {
     $service = sosGuardService();
-    $service->shouldReceive('resolveSingleReplicatorRowToValue')->andReturnUsing(
+    SchemaOutputStubs::on($service, 'resolveSingleReplicatorRowToValue')->andReturnUsing(
         fn (array $row): mixed => $row['value'] ?? null
     );
 
@@ -401,9 +435,9 @@ it('omits a property that resolves to an empty string from the built node', func
     $entry->shouldReceive('id')->andReturn('tpl-1');
     EntryFacade::partialMock()->shouldReceive('find')->with('tpl-1')->andReturn($entry);
     $service = sosGuardService();
-    $service->shouldReceive('getEffectiveSchema')->andReturn(['type' => 'Thing', 'properties' => ['name' => 'raw', 'description' => 'raw']]);
-    $service->shouldReceive('entryIdToNodeId')->andReturn('https://example.test/#tpl-1');
-    $service->shouldReceive('resolvePropertyValue')->andReturnUsing(
+    SchemaOutputStubs::on($service, 'getEffectiveSchema')->andReturn(['type' => 'Thing', 'properties' => ['name' => 'raw', 'description' => 'raw']]);
+    SchemaOutputStubs::on($service, 'entryIdToNodeId')->andReturn('https://example.test/#tpl-1');
+    SchemaOutputStubs::on($service, 'resolvePropertyValue')->andReturnUsing(
         fn (mixed $value, mixed $entity, array $graph, array $visited, array &$a, array &$b, array &$c, array $context): string => $context[SchemaOutputService::ANTLERS_SCHEMA_PROPERTY_KEY] === 'name' ? '' : 'Kept'
     );
 
@@ -445,7 +479,7 @@ it('reuses the memo row stored for the same input', function (): void {
 function sosGuardRowsService(): SchemaOutputService&MockInterface
 {
     $service = sosGuardService();
-    $service->shouldReceive('resolveSingleReplicatorRowToValue')->andReturnUsing(fn (array $row): mixed => $row['out'] ?? null);
+    SchemaOutputStubs::on($service, 'resolveSingleReplicatorRowToValue')->andReturnUsing(fn (array $row): mixed => $row['out'] ?? null);
 
     return $service;
 }
@@ -490,13 +524,13 @@ function sosGuardNodeService(mixed $type, array $properties, array &$resolutions
     $entry->shouldReceive('id')->andReturn('tpl-1');
     EntryFacade::partialMock()->shouldReceive('find')->andReturn($entry);
     $service = sosGuardService();
-    $service->shouldReceive('getEffectiveSchema')->andReturn(['type' => $type, 'properties' => $properties]);
-    $service->shouldReceive('entryIdToNodeId')->andReturnUsing(function (string $id, mixed $entity, array $graph, array $visited) use (&$nodeIdVisits): string {
+    SchemaOutputStubs::on($service, 'getEffectiveSchema')->andReturn(['type' => $type, 'properties' => $properties]);
+    SchemaOutputStubs::on($service, 'entryIdToNodeId')->andReturnUsing(function (string $id, mixed $entity, array $graph, array $visited) use (&$nodeIdVisits): string {
         $nodeIdVisits[] = $visited;
 
         return 'https://example.test/#'.$id;
     });
-    $service->shouldReceive('resolvePropertyValue')->andReturnUsing(
+    SchemaOutputStubs::on($service, 'resolvePropertyValue')->andReturnUsing(
         function (mixed $value, mixed $entity, array $graph, array $visited, array &$a, array &$b, array &$c, array $context) use (&$resolutions): mixed {
             $resolutions[] = ['value' => $value, 'visited' => $visited, 'context' => $context, 'building' => SchemaTemplateNodeBuildStack::contains('tpl-1')];
 
@@ -519,7 +553,7 @@ function sosGuardBuildNode(SchemaOutputService $service, mixed $context = null, 
     $emittedNodeIds = [];
     $materialized = [];
 
-    return new ReflectionMethod(SchemaOutputService::class, 'schemaObjectEntryToNode')->invokeArgs($service, [
+    return new SchemaOutputMethod(SchemaOutputService::class, 'schemaObjectEntryToNode')->invokeArgs($service, [
         $entryId, $context, [], $visited, &$emittedEntryIds, &$emittedNodeIds, &$materialized, $antlers, $bag, $ownBusinessId,
     ]);
 }
