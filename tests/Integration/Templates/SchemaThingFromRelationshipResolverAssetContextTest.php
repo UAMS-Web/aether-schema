@@ -54,11 +54,8 @@ it('merges asset augmented fields into context including computed digital source
     $asset->shouldReceive('duration')->andReturn(90.122375);
     $asset->shouldReceive('bitrate')->andReturn(192000);
 
-    // Reflect the resolver class for private method invocation
-    $reflection = new ReflectionClass($resolver);
-
     // Resolve private augmented-context merge method
-    $method = $reflection->getMethod('mergeAssetAugmentedFieldsIntoContext');
+    $method = relationshipHelper($resolver, 'mergeAssetAugmentedFieldsIntoContext');
 
     // Build initial context as it exists before augmented merge
     $initialContext = [
@@ -68,8 +65,7 @@ it('merges asset augmented fields into context including computed digital source
     ];
 
     // Merge augmented keys into context
-    $context = $method->invoke(
-        $resolver,
+    $context = $method(
         $asset,
         $initialContext
     );

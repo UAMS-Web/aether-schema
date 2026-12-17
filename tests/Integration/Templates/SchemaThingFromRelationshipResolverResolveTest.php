@@ -13,6 +13,21 @@ use Statamic\Globals\Variables;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Templates\JsonLdCompositionProfiler;
+use UAMSWeb\Aether\Schema\Templates\Relationship\CanonicalIdResolver;
+use UAMSWeb\Aether\Schema\Templates\Relationship\ContextEntityResolver;
+use UAMSWeb\Aether\Schema\Templates\Relationship\DirectModeTargetCollector;
+use UAMSWeb\Aether\Schema\Templates\Relationship\DirectTermDataEqualsFilter;
+use UAMSWeb\Aether\Schema\Templates\Relationship\GlobalModeTargetCollector;
+use UAMSWeb\Aether\Schema\Templates\Relationship\RelationshipCollaborators;
+use UAMSWeb\Aether\Schema\Templates\Relationship\RelationshipProfileRecorder;
+use UAMSWeb\Aether\Schema\Templates\Relationship\RelationshipTargetNormalizer;
+use UAMSWeb\Aether\Schema\Templates\Relationship\RelationshipValueReader;
+use UAMSWeb\Aether\Schema\Templates\Relationship\ReplicatorTargetExtractor;
+use UAMSWeb\Aether\Schema\Templates\Relationship\SecondaryModeTargetCollector;
+use UAMSWeb\Aether\Schema\Templates\Relationship\SubjectMatterKeywordResolver;
+use UAMSWeb\Aether\Schema\Templates\Relationship\TargetTemplateContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\Relationship\TargetTemplateResolver;
+use UAMSWeb\Aether\Schema\Templates\Relationship\TertiaryModeTargetCollector;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdFragmentCache;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdOutputCache;
@@ -25,7 +40,24 @@ use UAMSWeb\Aether\Schema\Templates\SchemaThingFromRelationshipResolver;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaThingFromRelationshipResolver::class);
+covers(
+    SchemaThingFromRelationshipResolver::class,
+    CanonicalIdResolver::class,
+    ContextEntityResolver::class,
+    DirectModeTargetCollector::class,
+    DirectTermDataEqualsFilter::class,
+    GlobalModeTargetCollector::class,
+    RelationshipCollaborators::class,
+    RelationshipProfileRecorder::class,
+    RelationshipTargetNormalizer::class,
+    RelationshipValueReader::class,
+    ReplicatorTargetExtractor::class,
+    SecondaryModeTargetCollector::class,
+    SubjectMatterKeywordResolver::class,
+    TargetTemplateContextBuilder::class,
+    TargetTemplateResolver::class,
+    TertiaryModeTargetCollector::class,
+);
 
 /**
  * Pins {@see SchemaThingFromRelationshipResolver::resolve()} end to end against

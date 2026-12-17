@@ -19,6 +19,33 @@ use UAMSWeb\Aether\Schema\Tests\TestCase;
 pest()->extend(TestCase::class)->in('Integration');
 
 /**
+ * Find a method of the resolver, wherever the relationship collaborators now keep it.
+ *
+ * The resolver delegates most of its work to the collaborators of
+ * `RelationshipCollaborators`; a test that exercises one of their methods
+ * directly reaches it through here and calls the closure with the arguments.
+ *
+ * @return Closure(mixed ...): mixed
+ */
+function relationshipHelper(object $resolver, string $method): Closure
+{
+    $holder = new ReflectionMethod($resolver, 'parts')->invoke($resolver);
+    $owner = $resolver;
+
+    foreach (is_object($holder) ? get_object_vars($holder) : [] as $part) {
+        if (is_object($part) && method_exists($part, $method)) {
+            $owner = $part;
+
+            break;
+        }
+    }
+
+    $reflected = new ReflectionMethod($owner, $method);
+
+    return fn (mixed ...$arguments): mixed => $reflected->invoke($owner, ...$arguments);
+}
+
+/**
  * Point every Stache store at a new directory, so a test can save collections
  * and taxonomies without sharing a path with a parallel worker.
  *
