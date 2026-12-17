@@ -6,13 +6,46 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Facades\Data;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateEmitContext;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateInstanceWatermarkBag;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins how a cached JSON-LD fragment's template instance suffixes are placed in
@@ -90,7 +123,7 @@ function fragIdxReserve(array $fragment, SchemaTemplateInstanceWatermarkBag $bag
  */
 function fragIdxAllocate(SchemaOutputService $output, string $template, int $requested, SchemaTemplateInstanceWatermarkBag $bag, array $graphEntryIds = ['page-slot']): ?int
 {
-    $allocate = new ReflectionMethod(SchemaOutputService::class, 'resolveEffectiveTemplateInstanceIndexForWatermark');
+    $allocate = new SchemaOutputMethod(SchemaOutputService::class, 'resolveEffectiveTemplateInstanceIndexForWatermark');
 
     /** @var int|null $index */
     $index = $allocate->invoke($output, $template, null, $graphEntryIds, ['schema_template_instance_index' => $requested], $bag, true);

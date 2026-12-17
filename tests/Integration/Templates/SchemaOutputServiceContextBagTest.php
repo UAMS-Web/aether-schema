@@ -14,11 +14,44 @@ use Statamic\Fields\Fields;
 use Statamic\Fields\Value;
 use Statamic\Taxonomies\LocalizedTerm;
 use UAMSWeb\Aether\Schema\Support\RequestAttributeMemo;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins three guards around the variable bag {@see SchemaOutputService} hands a
@@ -79,7 +112,7 @@ function sosBagEntry(string $id, ?array $fields): EntryModel&MockInterface
 function sosBagHydrateEntries(EntryModel $entity, array $context, string $template): array
 {
     return mustBeStringKeyed(
-        new ReflectionMethod(SchemaOutputService::class, 'hydrateReferencedEntriesFieldsForSchemaAntlersContext')
+        new SchemaOutputMethod(SchemaOutputService::class, 'hydrateReferencedEntriesFieldsForSchemaAntlersContext')
             ->invoke(app(SchemaOutputService::class), $entity, $context, $template),
         'the hydrated context'
     );
@@ -127,7 +160,7 @@ it('leaves the context alone for an entity with no blueprint accessor', function
         }
     };
 
-    $context = new ReflectionMethod(SchemaOutputService::class, 'hydrateReferencedEntriesFieldsForSchemaAntlersContext')
+    $context = new SchemaOutputMethod(SchemaOutputService::class, 'hydrateReferencedEntriesFieldsForSchemaAntlersContext')
         ->invoke(app(SchemaOutputService::class), $entity, ['related' => $query], '{{ related }}');
 
     expect($context)->toBe(['related' => $query]);
@@ -135,13 +168,13 @@ it('leaves the context alone for an entity with no blueprint accessor', function
 
 it('gives an empty bag when the request memo holds no array for the entity', function (): void {
     RequestAttributeMemo::remember('_app_schema_output_antlers_entity_context', 'ctx-4', static fn (): string => 'not an array');
-    $method = new ReflectionMethod(SchemaOutputService::class, 'buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'buildAntlersContextFromEntity');
 
     expect($method->invoke(app(SchemaOutputService::class), sosBagEntry('ctx-4', [])))->toBe([]);
 });
 
 it('asks for augmentation when a collection still holds an item that is not a term', function (mixed $present): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'mergedContextTermsLikeValueNeedsBlueprintAwareAugment');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'mergedContextTermsLikeValueNeedsBlueprintAwareAugment');
 
     expect($method->invoke(app(SchemaOutputService::class), $present))->toBeTrue();
 })->with([
@@ -151,7 +184,7 @@ it('asks for augmentation when a collection still holds an item that is not a te
 ]);
 
 it('asks for no augmentation when a collection holds only terms or nothing', function (mixed $present): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'mergedContextTermsLikeValueNeedsBlueprintAwareAugment');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'mergedContextTermsLikeValueNeedsBlueprintAwareAugment');
 
     expect($method->invoke(app(SchemaOutputService::class), $present))->toBeFalse();
 })->with([

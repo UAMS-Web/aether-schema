@@ -12,12 +12,46 @@ use UAMSWeb\Aether\Schema\Templates\PodcastEpisodeAtTypeResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdSchemaObjectEmissionCoordinator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputStubs;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins the branches of {@see SchemaOutputService::getEffectiveSchema()} that the
@@ -50,7 +84,7 @@ function sosEffService(array $parents = []): SchemaOutputService&MockInterface
         ->makePartial()
         ->shouldAllowMockingProtectedMethods();
 
-    $service->shouldReceive('getStructureParentId')
+    SchemaOutputStubs::on($service, 'getStructureParentId')
         ->andReturnUsing(function (EntryModel $entry) use ($parents): ?string {
             $id = $entry->id();
 
@@ -98,7 +132,7 @@ function sosEffFind(array $entries, array &$lookups = []): void
  */
 function sosEffResolve(SchemaOutputService $service, EntryModel $entry, array $visited = []): mixed
 {
-    return new ReflectionMethod(SchemaOutputService::class, 'getEffectiveSchema')->invoke($service, $entry, $visited);
+    return new SchemaOutputMethod(SchemaOutputService::class, 'getEffectiveSchema')->invoke($service, $entry, $visited);
 }
 
 it('reads a properties value that is not an array as no properties', function (): void {
@@ -168,7 +202,7 @@ it('reads an inherit_from id stored as a single string', function (): void {
 });
 
 it('normalizes inherit_from values to a list of ids', function (mixed $value, array $expected): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'normalizeInheritFromIds');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'normalizeInheritFromIds');
 
     expect($method->invoke(sosEffService(), $value))->toBe($expected);
 })->with([
@@ -181,7 +215,7 @@ it('normalizes inherit_from values to a list of ids', function (mixed $value, ar
 ]);
 
 it('keeps inherited properties unchanged when the recipient type is missing or unknown', function (mixed $type): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'filterInheritedPropertiesForRecipientType');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'filterInheritedPropertiesForRecipientType');
     $properties = ['name' => 'X', 'notASchemaProperty' => 'Y'];
 
     expect($method->invoke(sosEffService(), $properties, $type))->toBe($properties);
@@ -192,7 +226,7 @@ it('keeps inherited properties unchanged when the recipient type is missing or u
 ]);
 
 it('filters inherited properties to the names a known recipient type allows', function (): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'filterInheritedPropertiesForRecipientType');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'filterInheritedPropertiesForRecipientType');
 
     expect($method->invoke(sosEffService(), ['name' => 'X', 'notASchemaProperty' => 'Y'], 'Thing'))->toBe(['name' => 'X']);
 });
@@ -249,7 +283,7 @@ it('keeps an inherit_custom property group over the inherited value as its base'
 ]);
 
 it('reads whether a schema type is set', function (mixed $type, bool $expected): void {
-    expect(new ReflectionMethod(SchemaOutputService::class, 'isTypeSet')->invoke(sosEffService(), $type))->toBe($expected);
+    expect(new SchemaOutputMethod(SchemaOutputService::class, 'isTypeSet')->invoke(sosEffService(), $type))->toBe($expected);
 })->with([
     'a type' => ['Thing', true],
     'null' => [null, false],
@@ -260,7 +294,7 @@ it('reads whether a schema type is set', function (mixed $type, bool $expected):
 ]);
 
 it('normalizes a schema type to a list of unique non-empty names', function (mixed $type, array $expected): void {
-    expect(new ReflectionMethod(SchemaOutputService::class, 'normalizeEffectiveSchemaTypeToStringList')->invoke(sosEffService(), $type))->toBe($expected);
+    expect(new SchemaOutputMethod(SchemaOutputService::class, 'normalizeEffectiveSchemaTypeToStringList')->invoke(sosEffService(), $type))->toBe($expected);
 })->with([
     'a type' => ['Thing', ['Thing']],
     'an empty string' => ['', []],

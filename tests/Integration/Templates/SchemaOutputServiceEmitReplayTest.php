@@ -2,9 +2,41 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins `replayEmitSideEffectsFromCachedNodeFragment()` of {@see SchemaOutputService}:

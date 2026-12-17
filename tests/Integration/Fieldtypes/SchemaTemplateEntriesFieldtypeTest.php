@@ -14,6 +14,7 @@ use Statamic\Fields\Field;
 use Statamic\Fields\Fieldtype;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -132,7 +133,7 @@ it('counts among the entries fields a schema snippet can load', function (): voi
     $entry = mustBe(StatamicEntry::class, Entry::make(), 'the entry');
     $entry->collection('schema_objects');
 
-    $collect = new ReflectionMethod(SchemaOutputService::class, 'collectEntriesFieldHandles');
+    $collect = new SchemaOutputMethod(SchemaOutputService::class, 'collectEntriesFieldHandles');
 
     expect($collect->invoke(app(SchemaOutputService::class), $entry))->toContain('inherit_from');
 });

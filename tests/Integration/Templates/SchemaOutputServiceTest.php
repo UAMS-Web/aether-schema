@@ -31,6 +31,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaTemplateInstanceWatermarkBag;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateNodeBuildStack;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
 use UAMSWeb\Aether\Schema\Tests\Fixtures\SchemaOutputServiceTitledTerm;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -64,7 +65,7 @@ function schemaOutputServiceInvokeResolvePropertyValue(
     array $antlersContext
 ): mixed {
     // Obtain the protected resolvePropertyValue method via reflection
-    $method = new ReflectionClass($service)->getMethod('resolvePropertyValue');
+    $method = new SchemaOutputMethod($service, 'resolvePropertyValue');
 
     // Invoke resolvePropertyValue with emitter arrays passed by reference
     return $method->invokeArgs(
@@ -94,7 +95,7 @@ function schemaOutputServiceInvokeGetEffectiveSchema(
     EntryModel $entry,
     array $visitedIds
 ): mixed {
-    $method = new ReflectionClass($service)->getMethod('getEffectiveSchema');
+    $method = new SchemaOutputMethod($service, 'getEffectiveSchema');
 
     return $method->invoke($service, $entry, $visitedIds);
 }
@@ -109,7 +110,7 @@ function schemaOutputServiceInvokeResolveGraphEntryIdsForEntity(
     EntryModel $entity
 ): array {
     // Get the method
-    $method = new ReflectionClass($service)->getMethod('resolveGraphEntryIdsForEntity');
+    $method = new SchemaOutputMethod($service, 'resolveGraphEntryIdsForEntity');
 
     // Invoke the method
     $result = $method->invoke($service, $entity);
@@ -146,7 +147,7 @@ function schemaOutputServiceInvokeResolveSingleReplicatorRowToValue(
     array $antlersContext
 ): mixed {
     // Get the method
-    $method = new ReflectionClass($service)->getMethod('resolveSingleReplicatorRowToValue');
+    $method = new SchemaOutputMethod($service, 'resolveSingleReplicatorRowToValue');
 
     // Invoke the method with emitter arrays passed by reference
     return $method->invokeArgs(
@@ -492,7 +493,7 @@ it('hydrates terms fields for loops in the antlers context', function (): void {
     $service = app(SchemaOutputService::class);
 
     // Reflect the private buildAntlersContextFromEntity method for invocation
-    $method = new ReflectionClass($service)->getMethod('buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod($service, 'buildAntlersContextFromEntity');
 
     // Build the Antlers variable bag using the hydrated entry double
     $context = $method->invoke($service, schemaOutputServiceEntryMockForTermsHydration());
@@ -517,7 +518,7 @@ it('hydrates a single term slug string', function (): void {
     $service = app(SchemaOutputService::class);
 
     // Reflect the private buildAntlersContextFromEntity method for invocation
-    $method = new ReflectionClass($service)->getMethod('buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod($service, 'buildAntlersContextFromEntity');
 
     // Build the Antlers bag using a scalar credentials slug instead of a list
     $context = $method->invoke(
@@ -555,7 +556,7 @@ it('wraps a single augmented term instance in a collection', function (): void {
     $service = app(SchemaOutputService::class);
 
     // Reflect the private buildAntlersContextFromEntity method for invocation
-    $method = new ReflectionClass($service)->getMethod('buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod($service, 'buildAntlersContextFromEntity');
 
     // Build context from entry double with scalar slug storage
     $context = $method->invoke(
@@ -625,7 +626,7 @@ it('overlays the augmented link value', function (): void {
     $service = app(SchemaOutputService::class);
 
     // Reflect the private buildAntlersContextFromEntity method for invocation
-    $method = new ReflectionClass($service)->getMethod('buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod($service, 'buildAntlersContextFromEntity');
 
     // Build the Antlers variable bag from the entry double
     $context = $method->invoke($service, $entry);
@@ -679,7 +680,7 @@ it('overlays an arrayable link as an absolute url', function (): void {
     $entry->shouldReceive('url')->andReturn(null);
 
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod('buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod($service, 'buildAntlersContextFromEntity');
 
     $context = $method->invoke($service, $entry);
 
@@ -689,7 +690,7 @@ it('overlays an arrayable link as an absolute url', function (): void {
 
 it('overlays the augmented nested job title row title value', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod('buildAntlersContextFromEntity');
+    $method = new SchemaOutputMethod($service, 'buildAntlersContextFromEntity');
 
     $context = $method->invoke($service, schemaOutputServiceNestedJobTitleOverlayEntryDouble());
 
@@ -704,8 +705,7 @@ it('overlays the augmented nested job title row title value', function (): void 
 
 it('fills missing template variables including dot path roots', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)
-        ->getMethod('fillMissingSimpleTemplateVariablesWithNull');
+    $method = new SchemaOutputMethod($service, 'fillMissingSimpleTemplateVariablesWithNull');
 
     $template = '{{ if first_name.text && last_name.phonetic_text }}ok{{ /if }}';
     $context = [
@@ -726,8 +726,7 @@ it('fills missing template variables including dot path roots', function (): voi
 
 it('ignores handles inside a schema_primary_related_taxonomy_term pair', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)
-        ->getMethod('fillMissingSimpleTemplateVariablesWithNull');
+    $method = new SchemaOutputMethod($service, 'fillMissingSimpleTemplateVariablesWithNull');
 
     $template = <<<'ANTLERS'
 {{ schema_primary_related_taxonomy_term }}
@@ -752,8 +751,7 @@ ANTLERS;
 
 it('ignores handles inside a schema_primary_related_taxonomy_term dot field pair', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)
-        ->getMethod('fillMissingSimpleTemplateVariablesWithNull');
+    $method = new SchemaOutputMethod($service, 'fillMissingSimpleTemplateVariablesWithNull');
 
     $template = <<<'ANTLERS'
 {{ schema_primary_related_taxonomy_term.audience }}
@@ -775,8 +773,7 @@ ANTLERS;
 
 it('fills missing simple conditional variables', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)
-        ->getMethod('fillMissingSimpleTemplateVariablesWithNull');
+    $method = new SchemaOutputMethod($service, 'fillMissingSimpleTemplateVariablesWithNull');
 
     $template = '{{ if email }}a{{ /if }}{{ unless telephone }}b{{ /unless }}{{ elseif fax }}c{{ /if }}';
     $context = [
@@ -799,8 +796,7 @@ it('fills missing simple conditional variables', function (): void {
 
 it('fills missing relationship field handle params', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)
-        ->getMethod('fillMissingSimpleTemplateVariablesWithNull');
+    $method = new SchemaOutputMethod($service, 'fillMissingSimpleTemplateVariablesWithNull');
 
     $template = <<<'ANTLERS'
 {{ schema_thing_from_relationship
@@ -827,8 +823,7 @@ ANTLERS;
 
 it('clears leaked relationship field values when undefined', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)
-        ->getMethod('fillMissingSimpleTemplateVariablesWithNull');
+    $method = new SchemaOutputMethod($service, 'fillMissingSimpleTemplateVariablesWithNull');
 
     // Mock the current context entity so `get('credentials')` returns null.
     $entity = double(EntryModel::class);
@@ -1936,7 +1931,7 @@ it('expands the node when the @id is pre-emitted', function (): void {
     $emittedNodeIds = [$expectedAtId => true];
     $materializedFullNodeAtIds = [];
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod('schemaObjectEntryToNode');
+    $method = new SchemaOutputMethod($service, 'schemaObjectEntryToNode');
 
     $node = $method->invokeArgs(
         $service,
@@ -2009,7 +2004,8 @@ it('suffixes the canonical fragment with the template instance index', function 
     $service = app(SchemaOutputService::class);
 
     // Reflect the protected append helper for direct invocation
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'appendTemplateInstanceIndexToCanonicalAtId'
     );
 
@@ -2033,7 +2029,8 @@ it('parses the template instance index from the antlers context', function (): v
     $service = app(SchemaOutputService::class);
 
     // Reflect the protected parser for direct invocation
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'parseTemplateInstanceIndexFromAntlersContext'
     );
 
@@ -2057,7 +2054,8 @@ it('parses the template instance index from the antlers context', function (): v
 
 it('peeks then commits the effective template instance index', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'resolveEffectiveTemplateInstanceIndexForWatermark'
     );
 
@@ -2082,7 +2080,8 @@ it('peeks then commits the effective template instance index', function (): void
 
 it('shares one watermark series under the same graph anchor', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'resolveEffectiveTemplateInstanceIndexForWatermark'
     );
 
@@ -2266,7 +2265,8 @@ it('prefers the lexicographic overlay key for the primary related taxonomy term'
     $termZeta = double(TaxonomyTerm::class);
 
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'resolveSchemaPrimaryRelatedTaxonomyTermFromAntlersOverlay'
     );
 
@@ -2288,7 +2288,8 @@ it('accepts a bare term value for the primary related taxonomy term', function (
     $term = double(TaxonomyTerm::class);
 
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'resolveSchemaPrimaryRelatedTaxonomyTermFromAntlersOverlay'
     );
 
@@ -2306,7 +2307,8 @@ it('sets the reserved context key when injecting the primary related taxonomy te
     $term->shouldReceive('inDefaultLocale')->once()->andReturn($localized);
 
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'injectSchemaPrimaryRelatedTaxonomyTermFromAntlersOverlay'
     );
 
@@ -2347,7 +2349,8 @@ it('hydrates terms-like fields on a stored term', function (): void {
 
     $term = TermFacade::find('certifications::board');
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'injectSchemaPrimaryRelatedTaxonomyTermFromAntlersOverlay'
     );
 
@@ -2364,7 +2367,8 @@ it('hydrates terms-like fields on a stored term', function (): void {
 
 it('keeps only grouped handles referenced in the template', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'filterGroupedTermsLikeBlueprintFieldsByAntlersTemplateReferences'
     );
 
@@ -2386,7 +2390,8 @@ it('keeps only grouped handles referenced in the template', function (): void {
 
 it('keeps the full grouped map when the template has no matching handles', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'filterGroupedTermsLikeBlueprintFieldsByAntlersTemplateReferences'
     );
 
@@ -2405,7 +2410,8 @@ it('keeps the full grouped map when the template has no matching handles', funct
 
 it('leaves unreferenced overlay slugs raw', function (): void {
     $service = app(SchemaOutputService::class);
-    $method = new ReflectionClass($service)->getMethod(
+    $method = new SchemaOutputMethod(
+        $service,
         'hydrateAntlersOverlayTermSlugValuesIfRaw'
     );
 
