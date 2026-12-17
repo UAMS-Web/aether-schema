@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 /**
  * Regression test for stored XSS via JSON-LD output.
@@ -20,7 +21,7 @@ function schemaJsonLdScriptEncode(mixed $data): string
 {
     // Invoke the private script encoder via reflection (the production seam is private).
     $service = app(SchemaOutputService::class);
-    $encoded = new ReflectionMethod($service, 'encodeJsonLdForScript')->invoke($service, $data);
+    $encoded = new SchemaOutputMethod($service, 'encodeJsonLdForScript')->invoke($service, $data);
 
     // Guard the reflective mixed return down to the declared string type.
     if (! is_string($encoded)) {

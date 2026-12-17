@@ -20,12 +20,45 @@ use UAMSWeb\Aether\Schema\Templates\PodcastEpisodeAtTypeResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdSchemaObjectEmissionCoordinator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins how {@see SchemaOutputService} hydrates `terms` and `terms_search_index`
@@ -87,7 +120,7 @@ function sosTermsEntry(array $fields, array $augmented = [], array &$augmentedLo
 function sosTermsHydrate(EntryModel $entry, array $context): array
 {
     return mustBeStringKeyed(
-        new ReflectionMethod(SchemaOutputService::class, 'hydrateTermsLikeFieldValuesForSchemaAntlersContext')
+        new SchemaOutputMethod(SchemaOutputService::class, 'hydrateTermsLikeFieldValuesForSchemaAntlersContext')
             ->invoke(app(SchemaOutputService::class), $entry, $context),
         'the hydrated context'
     );
@@ -192,7 +225,7 @@ it('does not hydrate an empty, blank or non-list stored value', function (mixed 
 it('skips terms hydration for an entity it cannot augment', function (): void {
     /** @var Term&MockInterface $entity */
     $entity = Mockery::mock(Term::class);
-    $method = new ReflectionMethod(SchemaOutputService::class, 'hydrateTermsLikeFieldsIfSupportedForSchemaAntlersContext');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'hydrateTermsLikeFieldsIfSupportedForSchemaAntlersContext');
 
     expect($method->invoke(app(SchemaOutputService::class), $entity, ['tags' => ['alpha']]))->toBe(['tags' => ['alpha']]);
 });
@@ -201,7 +234,7 @@ it('hydrates terms for an entry it can augment', function (): void {
     /** @var Term&MockInterface $term */
     $term = Mockery::mock(Term::class);
     $entry = sosTermsEntry(['tags' => 'terms'], ['tags' => new Value(sosTermsQuery(collect([$term])))]);
-    $method = new ReflectionMethod(SchemaOutputService::class, 'hydrateTermsLikeFieldsIfSupportedForSchemaAntlersContext');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'hydrateTermsLikeFieldsIfSupportedForSchemaAntlersContext');
 
     $context = mustBeArray($method->invoke(app(SchemaOutputService::class), $entry, ['tags' => ['alpha']]), 'the hydrated context');
 

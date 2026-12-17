@@ -12,15 +12,49 @@ use UAMSWeb\Aether\Schema\Templates\PodcastEpisodeAtTypeResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdSchemaObjectEmissionCoordinator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateEmitContext;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateInstanceWatermarkBag;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateNodeBuildStack;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputStubs;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins the branches of {@see SchemaOutputService::buildSchemaTemplateNodeJsonForTag()}
@@ -145,7 +179,7 @@ it('skips a template id that resolves to no node and keeps the rest', function (
 });
 
 it('reads no graph ids for a missing entity', function (): void {
-    $method = new ReflectionMethod(SchemaOutputService::class, 'resolveGraphEntryIdsForEntity');
+    $method = new SchemaOutputMethod(SchemaOutputService::class, 'resolveGraphEntryIdsForEntity');
 
     expect($method->invoke(sosTagService(), null))->toBe([]);
 });
@@ -168,7 +202,7 @@ it('reads graph ids for an entity from its resolved cascade', function (): void 
         app(PodcastEpisodeAtTypeResolver::class),
     ])->makePartial();
 
-    expect(new ReflectionMethod(SchemaOutputService::class, 'resolveGraphEntryIdsForEntity')->invoke($service, $entity))->toBe([]);
+    expect(new SchemaOutputMethod(SchemaOutputService::class, 'resolveGraphEntryIdsForEntity')->invoke($service, $entity))->toBe([]);
 });
 
 /**
@@ -187,7 +221,7 @@ it('emits a reference for an id that is still building, and builds the next id',
     $service = sosTagService();
     $service->shouldReceive('resolveEntity')->andReturn(null);
     $service->shouldReceive('resolveGraphEntryIdsForEntity')->andReturn([]);
-    $service->shouldReceive('canonicalAtIdForReentrantSchemaTemplateNode')->with('tpl-1')->andReturn('https://example.test/#tpl-1');
+    SchemaOutputStubs::on($service, 'canonicalAtIdForReentrantSchemaTemplateNode')->with('tpl-1')->andReturn('https://example.test/#tpl-1');
     $calls = [];
     sosTagNodes($service, ['tpl-2' => ['@type' => 'Person', '@id' => 'https://example.test/#tpl-2']], $calls);
 
@@ -221,7 +255,7 @@ it('marks each id as building while its node is built', function (): void {
 
 it('compacts an id already fully emitted in the nested graph, and builds the next id', function (): void {
     $service = sosTagService();
-    $service->shouldReceive('previewCanonicalAtIdForSchemaObjectTemplate')->andReturnUsing(fn (string $id): string => 'https://example.test/#'.$id);
+    SchemaOutputStubs::on($service, 'previewCanonicalAtIdForSchemaObjectTemplate')->andReturnUsing(fn (string $id): string => 'https://example.test/#'.$id);
     $calls = [];
     sosTagNodes($service, ['tpl-2' => ['@type' => 'Person', '@id' => 'https://example.test/#tpl-2']], $calls);
     $context = sosTagContext([], ['https://example.test/#tpl-1' => true], ['https://example.test/#tpl-1' => true]);
@@ -234,7 +268,7 @@ it('compacts an id already fully emitted in the nested graph, and builds the nex
 
 it('tracks a nested full node once among the emitted entry ids, matched strictly', function (): void {
     $service = sosTagService();
-    $service->shouldReceive('previewCanonicalAtIdForSchemaObjectTemplate')->andReturn(null);
+    SchemaOutputStubs::on($service, 'previewCanonicalAtIdForSchemaObjectTemplate')->andReturn(null);
     $calls = [];
     sosTagNodes($service, [
         '10' => ['@type' => 'Person', '@id' => 'https://example.test/#10'],

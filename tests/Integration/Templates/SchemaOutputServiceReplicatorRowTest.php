@@ -13,15 +13,49 @@ use UAMSWeb\Aether\Schema\Templates\PodcastEpisodeAtTypeResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaClassificationsIdentifiersMerger;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdAtIdDeduplication;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdSchemaObjectEmissionCoordinator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersContextBuilder;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\AntlersTemplateReferences;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\CanonicalAtIdResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EffectiveSchemaResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\EntriesFieldHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdBuildProgress;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\JsonLdGraphInflater;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\ObjectIdentityKeys;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PrimaryRelatedTaxonomyTerm;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\PropertyValueResolver;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TemplateInstanceWatermarks;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeAugmentHydrator;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermsLikeBlueprintFields;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutput\TermSlugHydrator;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateEmitContext;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateEmitContextRuntimeStack;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplateInstanceWatermarkBag;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputMethod;
+use UAMSWeb\Aether\Schema\Tests\Support\SchemaOutputStubs;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(SchemaOutputService::class);
+covers(
+    SchemaOutputService::class,
+    AntlersContextBuilder::class,
+    AntlersTemplateReferences::class,
+    CanonicalAtIdResolver::class,
+    EffectiveSchemaResolver::class,
+    EntriesFieldHydrator::class,
+    JsonLdBuildProgress::class,
+    JsonLdGraphInflater::class,
+    ObjectIdentityKeys::class,
+    PrimaryRelatedTaxonomyTerm::class,
+    PropertyValueResolver::class,
+    SchemaOutputCollaborators::class,
+    TemplateInstanceWatermarks::class,
+    TermSlugHydrator::class,
+    TermsLikeAugmentHydrator::class,
+    TermsLikeBlueprintFields::class,
+);
 
 /**
  * Pins the branches of {@see SchemaOutputService::resolveSingleReplicatorRowToValue()}
@@ -71,7 +105,7 @@ function sosRowResolve(SchemaOutputService $service, array $row, array $graphEnt
     $emittedNodeIds = [];
     $materialized = [];
 
-    return new ReflectionMethod(SchemaOutputService::class, 'resolveSingleReplicatorRowToValue')->invokeArgs($service, [
+    return new SchemaOutputMethod(SchemaOutputService::class, 'resolveSingleReplicatorRowToValue')->invokeArgs($service, [
         $row,
         null,
         $graphEntryIds,
@@ -98,7 +132,7 @@ function sosRowResolveTracked(SchemaOutputService $service, array $row, array $g
     $emittedNodeIds = [];
     $materialized = [];
 
-    $out = new ReflectionMethod(SchemaOutputService::class, 'resolveSingleReplicatorRowToValue')->invokeArgs($service, [
+    $out = new SchemaOutputMethod(SchemaOutputService::class, 'resolveSingleReplicatorRowToValue')->invokeArgs($service, [
         $row,
         null,
         $graphEntryIds,
@@ -118,7 +152,7 @@ function sosRowResolveTracked(SchemaOutputService $service, array $row, array $g
  */
 function sosRowStubNodeIds(SchemaOutputService&MockInterface $service): void
 {
-    $service->shouldReceive('entryIdToNodeId')
+    SchemaOutputStubs::on($service, 'entryIdToNodeId')
         ->andReturnUsing(fn (string $id): string => 'https://example.test/#'.$id);
 }
 
@@ -206,7 +240,7 @@ it('decodes antlers output that is json text to its string', function (): void {
 
 it('references a thing row id given as a string once it is in the graph', function (): void {
     $service = sosRowService();
-    $service->shouldReceive('entryIdToNodeId')
+    SchemaOutputStubs::on($service, 'entryIdToNodeId')
         ->andReturnUsing(fn (string $id): string => 'https://example.test/#'.$id);
 
     expect(sosRowResolve($service, ['type' => 'thing_person', 'value' => 'entry-5'], ['entry-5']))
@@ -401,7 +435,7 @@ it('keeps the body of a terms field pair out of the missing-variable placeholder
     // Seed the per-request memos the context entity's blueprint and values are read through,
     // so the entity needs only an id.
     $memo = function (string $constant): string {
-        $value = new ReflectionClassConstant(SchemaOutputService::class, $constant)->getValue();
+        $value = SchemaOutputMethod::constant($constant);
 
         return \is_string($value) ? $value : throw new LogicException($constant.' is not a string');
     };
@@ -422,7 +456,7 @@ it('keeps the body of a terms field pair out of the missing-variable placeholder
     $emittedEntryIds = [];
     $emittedNodeIds = [];
     $materialized = [];
-    new ReflectionMethod(SchemaOutputService::class, 'resolveSingleReplicatorRowToValue')->invokeArgs(sosRowService(), [
+    new SchemaOutputMethod(SchemaOutputService::class, 'resolveSingleReplicatorRowToValue')->invokeArgs(sosRowService(), [
         ['type' => 'antlers', 'value' => ['code' => '{{ title }}{{ topics }}{{ inner }}{{ /topics }}']],
         $entity,
         [],
