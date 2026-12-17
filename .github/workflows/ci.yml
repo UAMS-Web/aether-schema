@@ -90,14 +90,13 @@ jobs:
       mutate-ignore: true
       mutate-paths: src
       mutate-shards: 8
-      # One file, `src/Templates/SchemaThingFromRelationshipResolver.php`, holds 1449 mutants and fills a shard by
-      # itself, because sharding splits by file and never within one. Run serially it outlasts the
-      # 175 minutes the default full-pass timeout leaves it; with the mutants run in parallel the
-      # shard took 6,180 s of mutation (about 109 minutes for the job) on a runner whose base suite ran in
-      # 130 s. A later full pass on a slower runner (base suite 241 s) did not finish the file in 235
-      # minutes, so the limit is the 360 minutes GitHub allows a job.
+      # Sharding splits by file and never within one, so the largest file sets the longest shard. After
+      # the relationship resolver was split into classes of at most 688 lines, the slowest of the eight
+      # shards in the full pass of run 49967883930 took 68 minutes, with the others between 8 and 57
+      # minutes. Before the split one file of 1449 mutants filled a shard for 109 minutes on a fast
+      # runner and over 235 on a slow one. The limit leaves more than twice the slowest shard measured.
       mutate-parallel: true
-      mutate-full-timeout-minutes: 360
+      mutate-full-timeout-minutes: 180
       # A pull request mutates only the files it changes, in one job. This pull request changes 12 files
       # holding 3015 mutants, which did not finish in the 45-minute default, so a changed-files run may
       # take as long as 4 hours.

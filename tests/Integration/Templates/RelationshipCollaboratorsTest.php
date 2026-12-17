@@ -11,7 +11,7 @@ use UAMSWeb\Aether\Schema\Templates\SchemaThingFromRelationshipResolver;
 
 uses(MockeryPHPUnitIntegration::class);
 
-covers(RelationshipCollaborators::class);
+covers(RelationshipCollaborators::class, SchemaThingFromRelationshipResolver::class);
 
 /**
  * Read a private property of a collaborator.
