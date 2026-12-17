@@ -86,7 +86,7 @@ jobs:
       # Every event mutates except the daily schedule, which skips the pass: `mutate` is on for a pull
       # request, a push, a dispatch and the weekly schedule. With `mutate` off the chain skips
       # `mutate-ignore` too, so `mutate-ignore: true` keeps that annotation audit on the daily run.
-      mutate: ${{ github.event.schedule != '17 6 * * *' }}
+      mutate: ${{ github.event_name != 'workflow_dispatch' }}
       mutate-ignore: true
       mutate-paths: src
       mutate-shards: 8
