@@ -428,6 +428,7 @@ it('warms the published entry behind a structured homepage for the requested sit
 ]);
 
 it('only adds the configured slash variant for a matching subdirectory homepage', function (string $siteUrl, string $entryUrl, string $uri, array $expected): void {
+    config(['app.health_url' => 'https://example.test/health/']);
     $site = new StatamicSite('child', ['url' => $siteUrl]);
     $entry = schemaJsonLdWarmUrlCollectorMockHomeEntry($entryUrl);
     $entry->shouldReceive('id')->andReturn('child-home');
@@ -440,6 +441,7 @@ it('only adds the configured slash variant for a matching subdirectory homepage'
     expect($result['urls'])->toBe($expected);
 })->with([
     'separate cache keys' => ['https://example.test/health/', 'https://example.test/health', '/', ['https://example.test/health', 'https://example.test/health/']],
+    'full URL from config' => ['{{ config:app:health_url }}', 'https://example.test/health', '/', ['https://example.test/health', 'https://example.test/health/']],
     'no configured slash' => ['https://example.test/health', 'https://example.test/health', '/', ['https://example.test/health']],
     'root site' => ['https://example.test/', 'https://example.test', '/', ['https://example.test']],
     'different site path' => ['https://example.test/other/', 'https://example.test/health', '/', ['https://example.test/health']],
