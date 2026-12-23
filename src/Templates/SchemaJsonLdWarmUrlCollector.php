@@ -14,6 +14,7 @@ use Statamic\Facades\Term as TermFacade;
 use Statamic\Globals\Variables;
 use Statamic\Sites\Site as StatamicSite;
 use Statamic\Stache\Query\TermQueryBuilder;
+use Statamic\Structures\Page;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Support\HostHandles;
@@ -104,6 +105,11 @@ final class SchemaJsonLdWarmUrlCollector
                 $siteHandle
             );
 
+            // A structure page's collection is the mount. Check the entry's own collection.
+            if ($home instanceof Page) {
+                $home = $home->entry();
+            }
+
             if ($home instanceof StatamicEntry) {
                 if ($home->published() !== true) {
                     $warnings[] = \sprintf(
@@ -135,6 +141,9 @@ final class SchemaJsonLdWarmUrlCollector
                             $urlsOrdered,
                             $urlSeen
                         );
+                        if ($uri === '/' && $this->hasSeparateSlashUrl($site, $homeUrl)) {
+                            $this->pushUniqueUrl($homeUrl.'/', $urlsOrdered, $urlSeen);
+                        }
                         $homepageUri = $uri;
 
                         break;
@@ -852,6 +861,23 @@ final class SchemaJsonLdWarmUrlCollector
         }
 
         return $out;
+    }
+
+    /**
+     * Statamic strips a subsite's trailing slash, but its page cache distinguishes both paths.
+     */
+    private function hasSeparateSlashUrl(StatamicSite $site, string $homeUrl): bool
+    {
+        if (str_ends_with($homeUrl, '/') || ! \is_string(parse_url($homeUrl, PHP_URL_PATH))) {
+            return false;
+        }
+
+        $config = $site->rawConfig();
+        $configuredUrl = \is_array($config) ? ($config['url'] ?? null) : null;
+
+        return \is_string($configuredUrl)
+            && str_ends_with($configuredUrl, '/')
+            && $site->absoluteUrl() === $homeUrl;
     }
 
     /**

@@ -17,6 +17,7 @@ use Statamic\Entries\Entry as EntryModel;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
+use Statamic\Structures\Page;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -160,6 +161,26 @@ it('stores an empty summary and warns when no site matches the --site handle', f
         'site' => 'nope',
         'warm_config_snapshot' => warmJsonLdBaseSnapshot(),
     ]);
+});
+
+it('requests the main homepage and both configured subsite paths once', function (): void {
+    Site::setSites([
+        'default' => ['name' => 'Main', 'url' => '/', 'locale' => 'en_US'],
+        'health' => ['name' => 'Health', 'url' => 'https://example.test/health/', 'locale' => 'en_US'],
+    ]);
+
+    foreach (['default' => 'https://example.test', 'health' => 'https://example.test/health'] as $handle => $url) {
+        $entry = warmJsonLdHomeEntry(true, $url);
+        $entry->shouldReceive('id')->andReturn($handle.'-home');
+        EntryFacade::shouldReceive('findByUri')->once()->with('/', $handle)->andReturn((new Page)->setEntry($entry));
+    }
+    Http::fake(['*' => Http::response('ok', 200)]);
+
+    expect(Artisan::call('schema-templates:warm-json-ld-cache'))->toBe(0);
+
+    $sent = Http::recorded()->map(fn (array $pair): string => $pair[0]->url())->all();
+    expect($sent)->toBe(['https://example.test', 'https://example.test/health', 'https://example.test/health/'])
+        ->and(warmJsonLdStoredSummary()['warnings'] ?? null)->toBe([]);
 });
 
 it("merges every site's URLs, requests each once, and counts duplicates and failures", function (array $options): void {
