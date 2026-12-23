@@ -464,6 +464,20 @@ it('keeps the entry URL when the site has no usable URL setting', function (mixe
     'non-text URL' => [['url' => 42]],
 ]);
 
+it('keeps the homepage when the site URL does not resolve to a string', function (): void {
+    $url = 'https://example.test/child';
+    $site = double(StatamicSite::class);
+    $site->shouldReceive('handle')->andReturn('child');
+    $site->shouldReceive('rawConfig')->andReturn(['url' => '{{ config:app:child_url }}']);
+    $site->shouldReceive('absoluteUrl')->andReturn($url);
+    $site->shouldReceive('resolveAntlers')->once()->andReturn(['url' => null]);
+    warmServe(byUri: ['/' => warmEntry(url: $url)]);
+
+    $result = new SchemaJsonLdWarmUrlCollector(schemaJsonLdWarmUrlCollectorBaseSlice())->collectForSite($site);
+
+    expect($result['urls'])->toBe([$url]);
+});
+
 /**
  * A redirect whose destination the warmer must never request.
  */

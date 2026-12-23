@@ -872,17 +872,16 @@ final class SchemaJsonLdWarmUrlCollector
             return false;
         }
 
-        $config = $site->rawConfig();
-        $configuredUrl = \is_array($config) ? ($config['url'] ?? null) : null;
+        $configuredUrl = data_get($site->rawConfig(), 'url');
 
         if (! \is_string($configuredUrl) || $site->absoluteUrl() !== $homeUrl) {
             return false;
         }
 
         // A config reference can supply the entire URL, including the slash that url() removes.
-        $resolvedUrl = $site->resolveAntlers(['url' => $configuredUrl])['url'];
+        $resolvedUrl = data_get($site->resolveAntlers(['url' => $configuredUrl]), 'url');
 
-        return str_ends_with($resolvedUrl, '/');
+        return \is_string($resolvedUrl) && str_ends_with($resolvedUrl, '/');
     }
 
     /**
