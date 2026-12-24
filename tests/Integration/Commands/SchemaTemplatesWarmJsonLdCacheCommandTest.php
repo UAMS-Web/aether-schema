@@ -13,10 +13,13 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
 use Statamic\Contracts\Globals\GlobalSet as GlobalSetContract;
 use Statamic\Contracts\Globals\Variables as GlobalVariablesContract;
+use Statamic\Entries\Collection;
 use Statamic\Entries\Entry as EntryModel;
+use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
+use Statamic\Structures\Page;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -83,6 +86,8 @@ function warmJsonLdHomeEntry(bool $published, string $absoluteUrl): EntryModel
     $entry = double(EntryModel::class);
     $entry->shouldReceive('published')->andReturn($published);
     $entry->shouldReceive('collection')->andReturn($collection);
+    $entry->shouldReceive('private')->andReturnFalse();
+    $entry->shouldReceive('value')->with('redirect')->andReturnNull();
     $entry->shouldReceive('absoluteUrl')->andReturn($absoluteUrl);
     $entry->shouldReceive('isRedirect')->andReturnFalse();
 
@@ -161,6 +166,75 @@ it('stores an empty summary and warns when no site matches the --site handle', f
         'warm_config_snapshot' => warmJsonLdBaseSnapshot(),
     ]);
 });
+
+it('requests the main homepage and both configured subsite paths once', function (): void {
+    Site::setSites([
+        'default' => ['name' => 'Main', 'url' => '/', 'locale' => 'en_US'],
+        'health' => ['name' => 'Health', 'url' => 'https://example.test/health/', 'locale' => 'en_US'],
+    ]);
+
+    foreach (['default' => 'https://example.test', 'health' => 'https://example.test/health'] as $handle => $url) {
+        $entry = warmJsonLdHomeEntry(true, $url);
+        $entry->shouldReceive('id')->andReturn($handle.'-home');
+        EntryFacade::shouldReceive('findByUri')->once()->with('/', $handle)->andReturn((new Page)->setEntry($entry));
+    }
+    Http::fake(['*' => Http::response('ok', 200)]);
+
+    expect(Artisan::call('schema-templates:warm-json-ld-cache'))->toBe(0);
+
+    $sent = Http::recorded()->map(fn (array $pair): string => $pair[0]->url())->all();
+    expect($sent)->toBe(['https://example.test', 'https://example.test/health', 'https://example.test/health/'])
+        ->and(warmJsonLdStoredSummary()['warnings'] ?? null)->toBe([]);
+});
+
+it('requests only the public fallback when the tree homepage is unavailable', function (?string $redirect, int $days): void {
+    config([
+        'app.url' => 'https://example.test',
+        'schema_templates.json_ld_cache.warm.homepage_uri_candidates' => ['/', '/landing'],
+    ]);
+    Site::setSites([
+        'health' => ['name' => 'Health', 'url' => 'https://example.test/health/', 'locale' => 'en_US'],
+    ]);
+
+    $pages = new Collection;
+    $pages->handle('pages');
+    $pages->sites(['health']);
+    $pages->routes('/');
+    $pages->dated($days !== 0);
+    $pages->futureDateBehavior($days > 0 ? 'private' : 'public');
+    $pages->pastDateBehavior($days < 0 ? 'private' : 'public');
+    CollectionFacade::partialMock()->shouldReceive('findByHandle')->with('pages')->andReturn($pages);
+
+    $home = new EntryModel;
+    $home->id('health-home');
+    $home->locale('health');
+    $home->collection($pages);
+    $home->published(true);
+    if ($redirect !== null) {
+        $home->set('redirect', $redirect);
+    } else {
+        $home->date(now()->addDays($days));
+    }
+
+    $fallback = 'https://example.test/health/landing';
+    EntryFacade::shouldReceive('find')->with('deleted-page')->andReturnNull();
+    EntryFacade::shouldReceive('findByUri')->with('/', 'health')->andReturn((new Page)->setEntry($home));
+    EntryFacade::shouldReceive('findByUri')->with('/landing', 'health')->andReturn(warmJsonLdHomeEntry(true, $fallback));
+    Http::fake(['*' => Http::response('ok', 200)]);
+
+    expect(Artisan::call('schema-templates:warm-json-ld-cache'))->toBe(0);
+    $sent = Http::recorded()->map(fn (array $pair): string => $pair[0]->url())->all();
+    $reason = $redirect === null ? 'is private' : 'has a redirect rule';
+    expect($sent)->toBe([$fallback])
+        ->and(warmJsonLdStoredSummary()['warnings'] ?? null)->toBe([
+            '[health] Home candidate uri "\/" for site health '.$reason.'.',
+        ]);
+})->with([
+    'deleted redirect target' => ['entry::deleted-page', 0],
+    'explicit 404' => ['404', 0],
+    'scheduled homepage' => [null, 1],
+    'expired homepage' => [null, -1],
+]);
 
 it("merges every site's URLs, requests each once, and counts duplicates and failures", function (array $options): void {
     warmJsonLdSites(['alpha', 'beta', 'gamma', 'delta', 'epsilon']);

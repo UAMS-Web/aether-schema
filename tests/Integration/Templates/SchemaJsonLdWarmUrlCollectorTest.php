@@ -12,6 +12,7 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Facades\Term as TermFacade;
 use Statamic\Sites\Site as StatamicSite;
+use Statamic\Structures\Page;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdWarmUrlCollector;
@@ -53,6 +54,8 @@ function schemaJsonLdWarmUrlCollectorMockHomeEntry(
     $entry = double(EntryModel::class);
     $entry->shouldReceive('published')->andReturn(true);
     $entry->shouldReceive('collection')->andReturn($collection);
+    $entry->shouldReceive('private')->andReturnFalse();
+    $entry->shouldReceive('value')->with('redirect')->andReturnNull();
     $entry->shouldReceive('absoluteUrl')->andReturn($absoluteUrl);
     $entry->shouldReceive('isRedirect')->andReturnFalse();
 
@@ -297,6 +300,8 @@ function warmEntry(bool $published = true, mixed $url = null, ?string $collectio
     $entry = double(EntryModel::class);
     $entry->shouldReceive('published')->andReturn($published);
     $entry->shouldReceive('collection')->andReturn($handle);
+    $entry->shouldReceive('private')->andReturnFalse();
+    $entry->shouldReceive('value')->with('redirect')->andReturnNull();
     $entry->shouldReceive('absoluteUrl')->andReturn($url);
     $entry->shouldReceive('isRedirect')->andReturnFalse();
 
@@ -409,6 +414,114 @@ function warmCollect(array $slice, string $site = 'default'): array
 
     return new SchemaJsonLdWarmUrlCollector($merged)->collectForSite(warmSite($site));
 }
+
+it('warms the published entry behind a structured homepage for the requested site', function (string $site, string $url): void {
+    $entry = schemaJsonLdWarmUrlCollectorMockHomeEntry($url);
+    $entry->shouldReceive('id')->andReturn($site.'-home');
+    $page = (new Page)->setEntry($entry);
+    EntryFacade::shouldReceive('findByUri')->once()->with('/', $site)->andReturn($page);
+
+    $result = warmCollect([], $site);
+
+    expect($result['urls'])->toBe([$url])
+        ->and($result['homepage_uri'])->toBe('/')
+        ->and($result['warnings'])->toBe([]);
+})->with([
+    'root site' => ['default', 'https://example.test/'],
+    'site in a subdirectory' => ['health', 'https://example.test/health/'],
+]);
+
+it('only adds the configured slash variant for a matching subdirectory homepage', function (string $siteUrl, string $entryUrl, string $uri, array $expected): void {
+    config(['app.health_url' => 'https://example.test/health/']);
+    $site = new StatamicSite('child', ['url' => $siteUrl]);
+    $entry = schemaJsonLdWarmUrlCollectorMockHomeEntry($entryUrl);
+    $entry->shouldReceive('id')->andReturn('child-home');
+    EntryFacade::shouldReceive('findByUri')->once()->with($uri, 'child')->andReturn((new Page)->setEntry($entry));
+
+    $slice = schemaJsonLdWarmUrlCollectorBaseSlice();
+    $slice['homepage_uri_candidates'] = [$uri];
+    $result = new SchemaJsonLdWarmUrlCollector($slice)->collectForSite($site);
+
+    expect($result['urls'])->toBe($expected);
+})->with([
+    'separate cache keys' => ['https://example.test/health/', 'https://example.test/health', '/', ['https://example.test/health', 'https://example.test/health/']],
+    'full URL from config' => ['{{ config:app:health_url }}', 'https://example.test/health', '/', ['https://example.test/health', 'https://example.test/health/']],
+    'no configured slash' => ['https://example.test/health', 'https://example.test/health', '/', ['https://example.test/health']],
+    'root site' => ['https://example.test/', 'https://example.test', '/', ['https://example.test']],
+    'different site path' => ['https://example.test/other/', 'https://example.test/health', '/', ['https://example.test/health']],
+    'alternate candidate' => ['https://example.test/health/', 'https://example.test/health', '/landing', ['https://example.test/health']],
+]);
+
+it('keeps the entry URL when the site has no usable URL setting', function (mixed $config): void {
+    $site = double(StatamicSite::class);
+    $site->shouldReceive('handle')->andReturn('child');
+    $site->shouldReceive('rawConfig')->andReturn($config);
+    $url = 'https://example.test/child';
+    warmServe(byUri: ['/' => warmEntry(url: $url)]);
+
+    $result = new SchemaJsonLdWarmUrlCollector(schemaJsonLdWarmUrlCollectorBaseSlice())->collectForSite($site);
+
+    expect($result['urls'])->toBe([$url]);
+})->with([
+    'missing URL' => [[]],
+    'malformed settings' => [false],
+    'non-text URL' => [['url' => 42]],
+]);
+
+it('keeps the homepage when the site URL does not resolve to a string', function (): void {
+    $url = 'https://example.test/child';
+    $site = double(StatamicSite::class);
+    $site->shouldReceive('handle')->andReturn('child');
+    $site->shouldReceive('rawConfig')->andReturn(['url' => '{{ config:app:child_url }}']);
+    $site->shouldReceive('absoluteUrl')->andReturn($url);
+    $site->shouldReceive('resolveAntlers')->once()->andReturn(['url' => null]);
+    warmServe(byUri: ['/' => warmEntry(url: $url)]);
+
+    $result = new SchemaJsonLdWarmUrlCollector(schemaJsonLdWarmUrlCollectorBaseSlice())->collectForSite($site);
+
+    expect($result['urls'])->toBe([$url]);
+});
+
+/**
+ * A redirect whose destination the warmer must never request.
+ */
+function warmRedirect(): EntryModel
+{
+    $redirect = double(EntryModel::class);
+    $redirect->shouldReceive('published')->andReturnTrue();
+    $redirect->shouldReceive('collection')->andReturn(tap(Mockery::mock(), fn ($mock) => $mock->shouldReceive('handle')->andReturn('pages')));
+    $redirect->shouldReceive('private')->andReturnFalse();
+    $redirect->shouldReceive('value')->with('redirect')->andReturnNull();
+    $redirect->shouldReceive('isRedirect')->andReturnTrue();
+    $redirect->shouldNotReceive('absoluteUrl');
+
+    return $redirect;
+}
+
+it('keeps looking past missing, draft, unrelated and redirecting structure entries', function (): void {
+    $redirect = warmRedirect();
+
+    EntryFacade::shouldReceive('findByUri')->once()->with('/missing', 'default')->andReturn(new Page);
+    foreach ([
+        '/draft' => warmEntry(published: false, url: 'https://example.test/draft'),
+        '/other' => warmEntry(url: 'https://example.test/other', collection: 'other'),
+        '/moved' => $redirect,
+    ] as $uri => $entry) {
+        $page = double(Page::class);
+        $page->shouldReceive('entry')->once()->andReturn($entry);
+        EntryFacade::shouldReceive('findByUri')->once()->with($uri, 'default')->andReturn($page);
+    }
+    EntryFacade::shouldReceive('findByUri')->once()->with('/', 'default')->andReturn(warmEntry(url: 'https://example.test/'));
+
+    $result = warmCollect(['homepage_uri_candidates' => ['/missing', '/draft', '/other', '/moved', '/']]);
+
+    expect($result['urls'])->toBe(['https://example.test/'])
+        ->and($result['homepage_uri'])->toBe('/')
+        ->and($result['warnings'])->toBe([
+            'Home candidate uri "\/draft" resolves to an unpublished entry for site default.',
+            'Home candidate uri "\/moved" for site default has a redirect rule.',
+        ]);
+});
 
 it('walks the homepage candidates to the first published page with a URL', function (): void {
     warmServe(byUri: [
@@ -724,11 +837,7 @@ it('sorts entries by the collections a host configures', function (string $setti
 ]);
 
 it('does not request the target of a redirecting entry', function (): void {
-    $redirect = double(EntryModel::class);
-    $redirect->shouldReceive('published')->andReturnTrue();
-    $redirect->shouldReceive('collection')->andReturn(tap(Mockery::mock(), fn ($mock) => $mock->shouldReceive('handle')->andReturn('pages')));
-    $redirect->shouldReceive('isRedirect')->andReturnTrue();
-    $redirect->shouldNotReceive('absoluteUrl');
+    $redirect = warmRedirect();
 
     warmServe(byUri: ['/moved' => $redirect], byId: ['entry-1' => $redirect], globalSets: ['settings' => ['default' => warmVariables(['field' => 'entry-1'])]]);
 
