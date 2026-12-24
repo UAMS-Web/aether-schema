@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Arr;
 use Statamic\Facades\Addon;
+use Statamic\Facades\Antlers;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\ServiceProvider;
@@ -87,6 +88,15 @@ it('does not list a tag twice when the host already lists it', function (): void
 
     expect(array_keys($tags, 'schema_country', true))->toHaveCount(1);
 });
+
+it('runs each of its content tags when Antlers parses stored content as untrusted', function (string $template): void {
+    allowedContentTagsAfterBoot(['@default']);
+
+    // An unlisted tag renders as an empty string; a listed one with nothing to resolve renders `[]`
+    expect(trim((string) Antlers::parse($template, [], false)))->toBe('[]');
+})->with([
+    'schema_subject_matter_keywords' => ['{{ schema_subject_matter_keywords mode="direct" current_field="about" direct_scope="subject_matter" }}'],
+]);
 
 it('shares one merger registry across the application', function (): void {
     expect(app(IdentifierMergerRegistry::class))->toBe(app(IdentifierMergerRegistry::class));
