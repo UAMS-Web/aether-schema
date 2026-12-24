@@ -14,6 +14,7 @@ use Statamic\Facades\Term as TermFacade;
 use Statamic\Globals\Variables;
 use Statamic\Sites\Site as StatamicSite;
 use Statamic\Stache\Query\TermQueryBuilder;
+use Statamic\Structures\Page;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Support\HostHandles;
@@ -104,6 +105,11 @@ final class SchemaJsonLdWarmUrlCollector
                 $siteHandle
             );
 
+            // A structure page's collection is the mount. Check the entry's own collection.
+            if ($home instanceof Page) {
+                $home = $home->entry();
+            }
+
             if ($home instanceof StatamicEntry) {
                 if ($home->published() !== true) {
                     $warnings[] = \sprintf(
@@ -123,8 +129,29 @@ final class SchemaJsonLdWarmUrlCollector
                     \is_string($collectionHandle)
                     && $collectionHandle === $pagesHandle
                 ) {
-                    // A redirecting home entry is not requested: its URL is the target
-                    $homeUrl = $home->isRedirect() ? null : $home->absoluteUrl();
+                    // A published entry can still be private until or after its date.
+                    if ($home->private()) {
+                        $warnings[] = \sprintf(
+                            'Home candidate uri %s for site %s is private.',
+                            \json_encode($uri, JSON_THROW_ON_ERROR),
+                            $siteHandle
+                        );
+
+                        continue;
+                    }
+
+                    // Statamic returns false from isRedirect() for missing targets and explicit 404s.
+                    if ($home->value('redirect') || $home->isRedirect()) {
+                        $warnings[] = \sprintf(
+                            'Home candidate uri %s for site %s has a redirect rule.',
+                            \json_encode($uri, JSON_THROW_ON_ERROR),
+                            $siteHandle
+                        );
+
+                        continue;
+                    }
+
+                    $homeUrl = $home->absoluteUrl();
 
                     if (
                         \is_string($homeUrl)
@@ -135,6 +162,9 @@ final class SchemaJsonLdWarmUrlCollector
                             $urlsOrdered,
                             $urlSeen
                         );
+                        if ($uri === '/' && $this->hasSeparateSlashUrl($site, $homeUrl)) {
+                            $this->pushUniqueUrl($homeUrl.'/', $urlsOrdered, $urlSeen);
+                        }
                         $homepageUri = $uri;
 
                         break;
@@ -852,6 +882,27 @@ final class SchemaJsonLdWarmUrlCollector
         }
 
         return $out;
+    }
+
+    /**
+     * Statamic strips a subsite's trailing slash, but its page cache distinguishes both paths.
+     */
+    private function hasSeparateSlashUrl(StatamicSite $site, string $homeUrl): bool
+    {
+        if (str_ends_with($homeUrl, '/') || ! \is_string(parse_url($homeUrl, PHP_URL_PATH))) {
+            return false;
+        }
+
+        $configuredUrl = data_get($site->rawConfig(), 'url');
+
+        if (! \is_string($configuredUrl) || $site->absoluteUrl() !== $homeUrl) {
+            return false;
+        }
+
+        // A config reference can supply the entire URL, including the slash that url() removes.
+        $resolvedUrl = data_get($site->resolveAntlers(['url' => $configuredUrl]), 'url');
+
+        return \is_string($resolvedUrl) && str_ends_with($resolvedUrl, '/');
     }
 
     /**

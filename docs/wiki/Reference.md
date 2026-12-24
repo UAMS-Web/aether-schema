@@ -92,6 +92,8 @@ A page that was served without current JSON-LD is kept out of Statamic's static 
 | `schema-templates:clear-json-ld-cache` | Clears the output cache, previous copies included. |
 | `schema-templates:warm-json-ld-cache` | Requests each site's homepage and the pages the `json_ld_cache.warm` settings lead to, so their JSON-LD is built. `--site=` limits it to one site. An entry that redirects is not requested. |
 
+For a homepage in the site tree, the command checks the linked entry's publication status, collection, and redirect settings. If the site's address ends in `/health/` and the homepage entry points to `/health`, the command requests both paths. Statamic can cache each path separately.
+
 Warming treats an entry of the host's `people.collection` collection, `people` when that is not set, as a person.
 
 ## Tags
