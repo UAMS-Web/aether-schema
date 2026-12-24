@@ -54,6 +54,8 @@ function schemaJsonLdWarmUrlCollectorMockHomeEntry(
     $entry = double(EntryModel::class);
     $entry->shouldReceive('published')->andReturn(true);
     $entry->shouldReceive('collection')->andReturn($collection);
+    $entry->shouldReceive('private')->andReturnFalse();
+    $entry->shouldReceive('value')->with('redirect')->andReturnNull();
     $entry->shouldReceive('absoluteUrl')->andReturn($absoluteUrl);
     $entry->shouldReceive('isRedirect')->andReturnFalse();
 
@@ -298,6 +300,8 @@ function warmEntry(bool $published = true, mixed $url = null, ?string $collectio
     $entry = double(EntryModel::class);
     $entry->shouldReceive('published')->andReturn($published);
     $entry->shouldReceive('collection')->andReturn($handle);
+    $entry->shouldReceive('private')->andReturnFalse();
+    $entry->shouldReceive('value')->with('redirect')->andReturnNull();
     $entry->shouldReceive('absoluteUrl')->andReturn($url);
     $entry->shouldReceive('isRedirect')->andReturnFalse();
 
@@ -486,6 +490,8 @@ function warmRedirect(): EntryModel
     $redirect = double(EntryModel::class);
     $redirect->shouldReceive('published')->andReturnTrue();
     $redirect->shouldReceive('collection')->andReturn(tap(Mockery::mock(), fn ($mock) => $mock->shouldReceive('handle')->andReturn('pages')));
+    $redirect->shouldReceive('private')->andReturnFalse();
+    $redirect->shouldReceive('value')->with('redirect')->andReturnNull();
     $redirect->shouldReceive('isRedirect')->andReturnTrue();
     $redirect->shouldNotReceive('absoluteUrl');
 
@@ -513,7 +519,7 @@ it('keeps looking past missing, draft, unrelated and redirecting structure entri
         ->and($result['homepage_uri'])->toBe('/')
         ->and($result['warnings'])->toBe([
             'Home candidate uri "\/draft" resolves to an unpublished entry for site default.',
-            'Home entry for site default (uri "\/moved") has no absoluteUrl.',
+            'Home candidate uri "\/moved" for site default has a redirect rule.',
         ]);
 });
 

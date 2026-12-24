@@ -129,8 +129,29 @@ final class SchemaJsonLdWarmUrlCollector
                     \is_string($collectionHandle)
                     && $collectionHandle === $pagesHandle
                 ) {
-                    // A redirecting home entry is not requested: its URL is the target
-                    $homeUrl = $home->isRedirect() ? null : $home->absoluteUrl();
+                    // A published entry can still be private until or after its date.
+                    if ($home->private()) {
+                        $warnings[] = \sprintf(
+                            'Home candidate uri %s for site %s is private.',
+                            \json_encode($uri, JSON_THROW_ON_ERROR),
+                            $siteHandle
+                        );
+
+                        continue;
+                    }
+
+                    // Statamic returns false from isRedirect() for missing targets and explicit 404s.
+                    if ($home->value('redirect') || $home->isRedirect()) {
+                        $warnings[] = \sprintf(
+                            'Home candidate uri %s for site %s has a redirect rule.',
+                            \json_encode($uri, JSON_THROW_ON_ERROR),
+                            $siteHandle
+                        );
+
+                        continue;
+                    }
+
+                    $homeUrl = $home->absoluteUrl();
 
                     if (
                         \is_string($homeUrl)
