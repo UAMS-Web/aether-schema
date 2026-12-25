@@ -77,7 +77,7 @@ class SchemaTemplateNode extends Tags
      */
     private const array SCHEMA_TEMPLATE_NODE_ROW_SCOPE_PULL_HANDLES = [
         'activity',
-        'chief_resident',
+        'chief_query',
         'organization',
         'participating_sites',
         'specialty',

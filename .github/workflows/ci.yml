@@ -78,11 +78,14 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.30.1
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.36.0
     # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
+      # Raises statamic/cms to the newest version the constraint allows and runs `composer stan` and
+      # `composer test`, so a release that breaks a fresh host fails here (UAMS-Web/aether-lms#35).
+      compatibility-highest: true
       # Every event mutates except the daily schedule, which skips the pass: `mutate` is on for a pull
       # request, a push, a dispatch and the weekly schedule. With `mutate` off the chain skips
       # `mutate-ignore` too, so `mutate-ignore: true` keeps that annotation audit on the daily run.

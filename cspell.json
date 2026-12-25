@@ -15,6 +15,33 @@
     ],
     "dictionaries": ["project-words"],
     "overrides": [
+        // Medical coding systems, speech markup names, the Auracast broadcast feature, the stored
+        // `notapplicable` option key and `codingsystem`/`codevalue` JSON-LD names, a pronunciation sample
+        // and the language label and IPA strings that the moved site tags and their tests quote
+        {
+            "filename": "{src/Tags/**,src/Modifiers/**,tests/Integration/Tags/**,tests/Unit/Modifiers/**,docs/wiki/Reference.md}",
+            "words": [
+                "auracast",
+                "brien",
+                "codevalue",
+                "codingsystem",
+                "dʒɑʃ",
+                "ichi",
+                "icpc",
+                "língua",
+                "notapplicable",
+                "sampa",
+                "siobhan",
+                "snomed",
+                "ssml",
+                "ssml's",
+                "uamsweb",
+                "wɛlʧ",
+                "ʃɪˈvɔːn"
+            ]
+        },
+        // `SchemaTrainingAccreditorJson` is the name of a site tag that stays out of the add-on
+        { "filename": "docs/DECISIONS.md", "words": ["accreditor"] },
         // Schema.org property names, listed as data
         { "filename": "config/schema_object.php", "words": ["EIDR", "funder"] },
         // `rdfs` is the RDF Schema vocabulary; "drilldown" is part of the fieldtype's method names

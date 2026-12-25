@@ -229,12 +229,12 @@ it('adds its content tags to what the host already lists', function (mixed $list
 
     expect(config('statamic.antlers.allowedContentTags'))->toBe($expected);
 })->with(function (): array {
-    $tags = ['get_schema_slot', 'get_schema_slot:*', 'schema_country', 'schema_country:*', 'schema_template_node', 'schema_template_node:*', 'schema_thing_from_relationship', 'schema_thing_from_relationship:*', 'schema_thing_refs', 'schema_thing_refs:*'];
+    $tags = ['get_schema_slot', 'get_schema_slot:*', 'schema_country', 'schema_country:*', 'schema_subject_matter_keywords', 'schema_subject_matter_keywords:*', 'schema_template_node', 'schema_template_node:*', 'schema_thing_from_relationship', 'schema_thing_from_relationship:*', 'schema_thing_refs', 'schema_thing_refs:*'];
 
     return [
         'nothing listed' => [null, ['@default', ...$tags]],
         'an explicit list without the defaults' => [['partial:*'], ['partial:*', ...$tags]],
-        'a tag already listed' => [['schema_country', 'partial:*'], ['schema_country', 'partial:*', 'get_schema_slot', 'get_schema_slot:*', 'schema_country:*', 'schema_template_node', 'schema_template_node:*', 'schema_thing_from_relationship', 'schema_thing_from_relationship:*', 'schema_thing_refs', 'schema_thing_refs:*']],
+        'a tag already listed' => [['schema_country', 'partial:*'], ['schema_country', 'partial:*', 'get_schema_slot', 'get_schema_slot:*', 'schema_country:*', 'schema_subject_matter_keywords', 'schema_subject_matter_keywords:*', 'schema_template_node', 'schema_template_node:*', 'schema_thing_from_relationship', 'schema_thing_from_relationship:*', 'schema_thing_refs', 'schema_thing_refs:*']],
         'a single string' => ['partial:*', ['partial:*', ...$tags]],
     ];
 });
