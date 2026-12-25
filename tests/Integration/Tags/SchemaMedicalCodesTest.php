@@ -163,9 +163,10 @@ it('writes slashes and non-ASCII text unescaped and substitutes invalid UTF-8', 
 });
 
 it('unwraps a Value over the rows and over a field when called directly', function (): void {
-    $raw = medicalCodesDirect(new Value([
+    // The tag's parameters unwrap one Value level, so the tag itself meets the second
+    $raw = medicalCodesDirect(new Value(new Value([
         ['codevalue' => new Value('E11')],
-    ]));
+    ])));
 
     expect(json_decode($raw, true))->toBe([['@type' => 'MedicalCode', 'codeValue' => 'E11']]);
 });

@@ -122,6 +122,18 @@ it('empty text value outputs empty string', function (): void {
     expect($output)->toBe('');
 });
 
+it('a single pairs row with blank text outputs an empty string', function (): void {
+    // Parse the tag with one associative pairs row whose surface text is blank
+    $output = (string) Antlers::parse(
+        '{{ schema_pronounceable_text :pairs="pairs" in_language="en" }}',
+        ['pairs' => ['text' => '   ', 'phonetic_text' => 'x']],
+        true
+    );
+
+    // Assert the template produced nothing
+    expect($output)->toBe('');
+});
+
 it('no phonetic or markup emits json string', function (): void {
     // Parse the tag without phonetic or markup (in_language ignored for Text)
     $output = (string) Antlers::parse(
