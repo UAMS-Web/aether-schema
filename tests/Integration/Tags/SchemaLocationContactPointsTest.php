@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Statamic\Facades\Antlers;
 use Statamic\Facades\GlobalSet;
+use Statamic\Facades\Site;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
-use Statamic\Globals\Variables;
 use UAMSWeb\Aether\Schema\Tags\SchemaLocationContactPoints;
 
 /**
@@ -408,25 +408,19 @@ it('returns empty output when a value cannot be JSON-encoded', function (): void
 });
 
 // globalPhone(): the live global read: the AC fallback resolves from the
-// Find-a-Doc global's default origin when no override is given. Mutated in
-// memory and restored so no content is persisted (mirrors SchemaJsonLdLocationTest).
+// Find-a-Doc global's default origin when no override is given.
 it('reads the AC fallback from the Find-a-Doc global when no override is given', function (): void {
-    /** @var Statamic\Globals\GlobalSet $globalSet */
-    $globalSet = GlobalSet::findByHandle('uams_fad_settings');
-    /** @var Variables $variables */
-    $variables = $globalSet->inDefaultSite();
-    $original = $variables->get('location_ac_appointments_primary');
+    // An unsaved global set, so no content is persisted and no host content is needed.
+    $globalSet = GlobalSet::make('uams_fad_settings');
+    $globalSet->addLocalization(
+        $globalSet->makeLocalization(Site::default()->handle())->data(['location_ac_appointments_primary' => '501-555-7777'])
+    );
+    GlobalSet::shouldReceive('findByHandle')->with('uams_fad_settings')->andReturn($globalSet);
 
-    try {
-        $variables->set('location_ac_appointments_primary', '501-555-7777');
+    /** @var list<array<string, mixed>> $points */
+    $points = renderContactPoints(['ac_enabled' => true]);
 
-        /** @var list<array<string, mixed>> $points */
-        $points = renderContactPoints(['ac_enabled' => true]);
-
-        expect($points[0]['telephone'])->toBe('501-555-7777');
-    } finally {
-        $variables->set('location_ac_appointments_primary', $original);
-    }
+    expect($points[0]['telephone'])->toBe('501-555-7777');
 });
 
 // globalPhone(): the `?->inDefaultSite()` null-safe and the `instanceof` guard:
