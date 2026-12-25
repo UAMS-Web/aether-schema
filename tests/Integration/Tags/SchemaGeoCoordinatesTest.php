@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaGeoCoordinates;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Value;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaGeoCoordinates;
 
 /**
  * Unit tests for the `schema_geo_coordinates` Antlers tag.

@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaPronouns;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Value;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaPronouns;
 
 /**
  * Unit tests for the `schema_pronouns` Antlers tag (UAMSWeb\Aether\Schema\Tags\SchemaPronouns).

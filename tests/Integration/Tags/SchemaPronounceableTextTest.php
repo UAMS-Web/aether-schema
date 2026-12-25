@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaPronounceableText;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaPronounceableText;
 
 /**
  * Unit tests for the `schema_pronounceable_text` Antlers tag.

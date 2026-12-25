@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaLocationIdentifiers;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
 use Statamic\Tags\Parameters;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaLocationIdentifiers;
 
 /**
  * Unit tests for the `schema_location_identifiers` Antlers tag.

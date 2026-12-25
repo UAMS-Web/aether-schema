@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Modifiers\DigitalSourceTypeValueSchema;
 use Statamic\Fields\Value;
+use UAMSWeb\Aether\Schema\Modifiers\DigitalSourceTypeValueSchema;
 
 /**
  * Behavior of the `digital_source_type_value_schema` Antlers modifier

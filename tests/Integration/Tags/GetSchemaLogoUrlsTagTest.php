@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\GetSchemaLogoUrls;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Assets\Asset;
 use Statamic\Contracts\Assets\Asset as AssetContract;
@@ -10,6 +9,7 @@ use Statamic\Contracts\Globals\GlobalSet as GlobalSetContract;
 use Statamic\Contracts\Globals\Variables as GlobalVariablesContract;
 use Statamic\Facades\Asset as AssetFacade;
 use Statamic\Facades\GlobalSet;
+use UAMSWeb\Aether\Schema\Tags\GetSchemaLogoUrls;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -65,6 +65,7 @@ function schemaLogoGlobal(array $values): GlobalSetContract
         $vars->shouldReceive('get')->with($key)->andReturn($values[$key] ?? null);
     }
 
+    /** @var GlobalSetContract $set */
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('inCurrentSite')->andReturn($vars);
     GlobalSet::shouldReceive('findByHandle')->with('uams_multisite_settings')->andReturn($set);
@@ -89,6 +90,7 @@ function schemaLogoAssets(array $assets): void
  */
 function schemaLogoAsset(mixed $absoluteUrl, string $url = '/relative.svg'): Asset
 {
+    /** @var Asset $asset */
     $asset = Mockery::mock(Asset::class);
     $asset->shouldReceive('absoluteUrl')->andReturn($absoluteUrl);
     $asset->shouldReceive('url')->andReturn($url);

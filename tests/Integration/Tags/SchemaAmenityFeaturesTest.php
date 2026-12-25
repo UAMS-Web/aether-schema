@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaAmenityFeatures;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Tags\Parameters;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaAmenityFeatures;
 
 /**
  * Unit tests for the `schema_amenity_features` Antlers tag.

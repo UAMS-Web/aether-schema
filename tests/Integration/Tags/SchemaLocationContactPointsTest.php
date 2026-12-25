@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaLocationContactPoints;
 use Statamic\Facades\Antlers;
 use Statamic\Facades\GlobalSet;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
 use Statamic\Globals\Variables;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaLocationContactPoints;
 
 /**
  * Unit tests for the `schema_location_contact_points` Antlers tag.

@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaMedicalCodes;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaMedicalCodes;
 
 covers(SchemaMedicalCodes::class);
 

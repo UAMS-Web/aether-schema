@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\Schema\Tags\SchemaLanguage;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Value;
 use Statamic\Tags\Parameters;
-
+use UAMSWeb\Aether\Schema\Tags\SchemaLanguage;
 
 /**
  * Unit tests for the `schema_language` Antlers tag (`SchemaLanguage`).
