@@ -334,6 +334,32 @@ it('keeps all builds up to the limit and treats unusable entries as zero millise
     expect(array_column($top, 'mode'))->toBe(['a', 'new', 'd', 'z', 'c']);
 });
 
+it('records each full build in milliseconds rounded to two decimals', function (): void {
+    Config::set('schema_templates.json_ld_compose_profile.top_n', 50);
+    thingHelpersSetProfileBag([]);
+
+    // Elapsed times of about 12 to 14ms carry sub-microsecond digits. A third decimal is zero for
+    // one build in ten, so twenty builds leave a precision of 3 unnoticed in about 1 run in 10^20.
+    foreach (range(0, 19) as $i) {
+        thingHelpersCall('recordProfileFullBuildSample', 'new', 'tpl', null, [], microtime(true) - 0.012 - ($i * 0.000137));
+    }
+
+    /** @var list<array<string, mixed>> $top */
+    $top = thingHelpersProfileBag()['relationship_full_build_top'];
+    $milliseconds = array_column($top, 'ms');
+
+    expect($milliseconds)->toHaveCount(20);
+
+    foreach ($milliseconds as $ms) {
+        expect($ms)->toBeFloat();
+
+        // A non-float reads as -1.0, which the assertions below reject
+        $value = \is_float($ms) ? $ms : -1.0;
+        expect($value)->toBe(round($value, 2))
+            ->and($value)->toBeGreaterThan(11.0);
+    }
+});
+
 it('reads a non-scalar or missing top limit as ten', function (): void {
     Config::set('schema_templates.json_ld_compose_profile.top_n', ['x']);
     $top = array_map(fn (int $i): array => ['ms' => 1000.0 + $i, 'mode' => 'm'.$i], range(1, 12));

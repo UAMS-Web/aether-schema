@@ -16,7 +16,7 @@
     "dictionaries": ["project-words"],
     "overrides": [
         // Medical coding systems, speech markup names, the Auracast broadcast feature, the stored
-        // `notapplicable` option key and `codingsystem`/`codevalue` JSON-LD names, a pronunciation sample
+        // `notapplicable` option key, the schema.org `medicalspecialty` property name and `codingsystem`/`codevalue` JSON-LD names, a pronunciation sample
         // and the language label and IPA strings that the moved site tags and their tests quote
         {
             "filename": "{src/Tags/**,src/Modifiers/**,tests/Integration/Tags/**,tests/Unit/Modifiers/**,docs/wiki/Reference.md}",
@@ -29,6 +29,7 @@
                 "ichi",
                 "icpc",
                 "língua",
+                "medicalspecialty",
                 "notapplicable",
                 "sampa",
                 "siobhan",
