@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Mockery\MockInterface;
+use Statamic\Contracts\Globals\GlobalSet as GlobalSetContract;
 use Statamic\Facades\Antlers;
 use Statamic\Facades\GlobalSet;
 use Statamic\Fields\LabeledValue;
@@ -414,15 +416,9 @@ it('reads the AC fallback from the Find-a-Doc global when no override is given',
     // host content is needed.
     $variables = new Variables;
     $variables->set('location_ac_appointments_primary', '501-555-7777');
-    $globalSet = new class($variables)
-    {
-        public function __construct(private readonly Variables $variables) {}
-
-        public function inDefaultSite(): Variables
-        {
-            return $this->variables;
-        }
-    };
+    /** @var GlobalSetContract&MockInterface $globalSet */
+    $globalSet = Mockery::mock(GlobalSetContract::class);
+    $globalSet->shouldReceive('inDefaultSite')->andReturn($variables);
     GlobalSet::shouldReceive('findByHandle')->with('uams_fad_settings')->andReturn($globalSet);
 
     /** @var list<array<string, mixed>> $points */
