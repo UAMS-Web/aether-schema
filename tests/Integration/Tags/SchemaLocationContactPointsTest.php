@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Statamic\Facades\Antlers;
 use Statamic\Facades\GlobalSet;
-use Statamic\Facades\Site;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
+use Statamic\Globals\GlobalSet as GlobalSetModel;
 use UAMSWeb\Aether\Schema\Tags\SchemaLocationContactPoints;
 
 /**
@@ -411,9 +411,9 @@ it('returns empty output when a value cannot be JSON-encoded', function (): void
 // Find-a-Doc global's default origin when no override is given.
 it('reads the AC fallback from the Find-a-Doc global when no override is given', function (): void {
     // An unsaved global set, so no content is persisted and no host content is needed.
-    $globalSet = GlobalSet::make('uams_fad_settings');
+    $globalSet = (new GlobalSetModel)->handle('uams_fad_settings');
     $globalSet->addLocalization(
-        $globalSet->makeLocalization(Site::default()->handle())->data(['location_ac_appointments_primary' => '501-555-7777'])
+        $globalSet->makeLocalization('default')->data(['location_ac_appointments_primary' => '501-555-7777'])
     );
     GlobalSet::shouldReceive('findByHandle')->with('uams_fad_settings')->andReturn($globalSet);
 
