@@ -472,7 +472,7 @@ it('pulls each row-scope handle that the live scope can read but does not list',
     )['context'];
 
     expect($context)->toBe([$handle => 'Row value']);
-})->with(['activity', 'chief_resident', 'organization', 'participating_sites', 'specialty', 'type']);
+})->with(['activity', 'chief_query', 'organization', 'participating_sites', 'specialty', 'type']);
 
 it('replaces a listed row-scope handle only when its listed value is empty', function (mixed $listed, mixed $expected): void {
     $context = schemaTemplateNodeCall(
