@@ -152,7 +152,7 @@ it('splits new and returning appointment numbers when both are present', functio
     expect(array_column($points, 'telephone'))->toBe(['501-555-1000', '501-555-2000']);
 });
 
-it('emits Arkansas Children\'s appointment numbers from the location override', function (): void {
+it("emits Arkansas Children's appointment numbers from the location override", function (): void {
     /** @var list<array<string, mixed>> $points */
     $points = renderContactPoints([
         'ac_enabled' => true,

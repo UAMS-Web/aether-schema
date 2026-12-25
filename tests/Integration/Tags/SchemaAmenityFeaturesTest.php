@@ -185,6 +185,6 @@ it('unwraps a Statamic Value before reading the toggle', function (): void {
 
 it('emits the schema.org LocationFeatureSpecification URI as the @type', function (): void {
     // FEATURE_TYPE is a plain constant; this pins its value.
-    expect((new ReflectionClassConstant(SchemaAmenityFeatures::class, 'FEATURE_TYPE'))->getValue())
+    expect(new ReflectionClassConstant(SchemaAmenityFeatures::class, 'FEATURE_TYPE')->getValue())
         ->toBe('https://schema.org/LocationFeatureSpecification');
 });

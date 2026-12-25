@@ -17,7 +17,7 @@ use UAMSWeb\Aether\Schema\Tags\SchemaLanguage;
  *
  * @command  vendor/bin/pest tests/Integration/Tags/SchemaLanguageTest.php
  */
-it('outputs a language array for bcp47 comma-separated codes', function () {
+it('outputs a language array for bcp47 comma-separated codes', function (): void {
     // Parse the tag with two known BCP 47 codes
     $output = (string) Antlers::parse(
         '{{ schema_language codes="en, es" standard="bcp47" }}',
@@ -37,7 +37,7 @@ it('outputs a language array for bcp47 comma-separated codes', function () {
     expect(data_get($decoded, '1.alternateName'))->toBe('es');
 });
 
-it('outputs a single object for a single bcp47 code', function () {
+it('outputs a single object for a single bcp47 code', function (): void {
     // Parse the tag with one BCP 47 code
     $output = (string) Antlers::parse(
         '{{ schema_language codes="en" standard="bcp47" }}',
@@ -54,7 +54,7 @@ it('outputs a single object for a single bcp47 code', function () {
     expect(data_get($decoded, 'alternateName'))->toBe('en');
 });
 
-it('outputs a json string for an unknown bcp47 code', function () {
+it('outputs a json string for an unknown bcp47 code', function (): void {
     // Parse the tag with a code that has no enum case
     $output = (string) Antlers::parse(
         '{{ schema_language codes="__no_such_bcp47__" standard="bcp47" }}',
@@ -69,7 +69,7 @@ it('outputs a json string for an unknown bcp47 code', function () {
     expect($decoded)->toBe('__no_such_bcp47__');
 });
 
-it('emits language objects and a text string for mixed known and unknown bcp47 codes', function () {
+it('emits language objects and a text string for mixed known and unknown bcp47 codes', function (): void {
     // Parse the tag with one valid and one invalid code
     $output = (string) Antlers::parse(
         '{{ schema_language codes="en,__bad__,es" standard="bcp47" }}',
@@ -87,7 +87,7 @@ it('emits language objects and a text string for mixed known and unknown bcp47 c
     expect(data_get($decoded, '2.@type'))->toBe('Language');
 });
 
-it('splits codes using a custom delimiter', function () {
+it('splits codes using a custom delimiter', function (): void {
     // Parse the tag with pipe-separated codes
     $output = (string) Antlers::parse(
         '{{ schema_language codes="en|es" delimiter="|" standard="bcp47" }}',
@@ -102,7 +102,7 @@ it('splits codes using a custom delimiter', function () {
     expect($decoded)->toHaveCount(2);
 });
 
-it('accepts a bound array codes parameter', function () {
+it('accepts a bound array codes parameter', function (): void {
     // Parse the tag with a bound array of codes
     $output = (string) Antlers::parse(
         '{{ schema_language :codes="langs" standard="bcp47" }}',
@@ -119,7 +119,7 @@ it('accepts a bound array codes parameter', function () {
     expect($decoded)->toHaveCount(2);
 });
 
-it('uses the language enum for the iso639 standard', function () {
+it('uses the language enum for the iso639 standard', function (): void {
     // Parse the tag with ISO 639-3 style codes
     $output = (string) Antlers::parse(
         '{{ schema_language codes="eng,fra" standard="iso639" }}',
@@ -137,7 +137,7 @@ it('uses the language enum for the iso639 standard', function () {
     expect(data_get($decoded, '0.@type'))->toBe('Language');
 });
 
-it('matches tag output via the json ld for single language code helper', function () {
+it('matches tag output via the json ld for single language code helper', function (): void {
     // Build Language JSON-LD via the static helper for `en`
     $fromHelper = SchemaLanguage::jsonLdForSingleLanguageCode('en', 'bcp47');
 
@@ -158,7 +158,7 @@ it('matches tag output via the json ld for single language code helper', functio
     expect(SchemaLanguage::jsonLdForSingleLanguageCode('   ', 'bcp47'))->toBe('');
 });
 
-it('memoizes the json ld for single language code helper per request', function () {
+it('memoizes the json ld for single language code helper per request', function (): void {
     // Resolve the same BCP 47 code twice in one request
     $first = SchemaLanguage::jsonLdForSingleLanguageCode(
         'en',
@@ -299,7 +299,7 @@ it('keys the single-code memo by trimmed code and standard', function (): void {
     expect(SchemaLanguage::jsonLdForSingleLanguageCode('es', 'bcp47'))
         ->toBe(['@type' => 'Language', 'name' => 'Spanish, Castilian', 'alternateName' => 'es']);
 
-    $attrName = (new ReflectionClass(SchemaLanguage::class))->getConstant('REQUEST_LANGUAGE_JSONLD_CACHE_ATTRIBUTE');
+    $attrName = new ReflectionClass(SchemaLanguage::class)->getConstant('REQUEST_LANGUAGE_JSONLD_CACHE_ATTRIBUTE');
     $bag = request()->attributes->get(\is_string($attrName) ? $attrName : '');
 
     // Code and standard are joined by the record-separator byte

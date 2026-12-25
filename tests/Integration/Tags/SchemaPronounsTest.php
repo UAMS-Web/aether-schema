@@ -11,7 +11,7 @@ use UAMSWeb\Aether\Schema\Tags\SchemaPronouns;
  *
  * @command  vendor/bin/pest tests/Integration/Tags/SchemaPronounsTest.php
  */
-it('emits property value array for all slots', function () {
+it('emits property value array for all slots', function (): void {
     // Parse the tag with every pronoun slot populated.
     $output = (string) Antlers::parse(
         '{{ schema_pronouns name="he/him" description="English third-person singular masculine pronouns" nominative="he" accusative="him" dependent_possessive="his" independent_possessive="his" reflexive="himself" }}',
@@ -48,7 +48,7 @@ it('emits property value array for all slots', function () {
     expect(data_get($decoded, '5.propertyID'))->toBe('https://www.wikidata.org/wiki/Q953129');
 });
 
-it('returns plain name when only name is set', function () {
+it('returns plain name when only name is set', function (): void {
     // Parse the tag with only name populated.
     $output = (string) Antlers::parse(
         '{{ schema_pronouns name="he/him" }}',
@@ -61,7 +61,7 @@ it('returns plain name when only name is set', function () {
     expect(json_decode($output, true))->toBeNull();
 });
 
-it('outputs empty string when no pronoun slots are set', function () {
+it('outputs empty string when no pronoun slots are set', function (): void {
     // Parse the tag with name and description only.
     $output = (string) Antlers::parse(
         '{{ schema_pronouns name="he/him" description="English masculine" }}',
@@ -73,7 +73,7 @@ it('outputs empty string when no pronoun slots are set', function () {
     expect($output)->toBe('');
 });
 
-it('includes only non-empty pronoun slots', function () {
+it('includes only non-empty pronoun slots', function (): void {
     // Parse the tag with a single pronoun slot.
     $output = (string) Antlers::parse(
         '{{ schema_pronouns name="they/them" nominative="they" }}',
@@ -93,7 +93,7 @@ it('includes only non-empty pronoun slots', function () {
     expect(data_get($decoded, '1.description'))->toBe('Nominative case (subject form)');
 });
 
-it('outputs empty string when name is empty', function () {
+it('outputs empty string when name is empty', function (): void {
     // Parse the tag with an empty name.
     $output = (string) Antlers::parse(
         '{{ schema_pronouns name="" description="x" nominative="a" }}',
@@ -105,7 +105,7 @@ it('outputs empty string when name is empty', function () {
     expect($output)->toBe('');
 });
 
-it('passes surface forms through without extra encoding', function () {
+it('passes surface forms through without extra encoding', function (): void {
     // Parse the tag with markup in the nominative slot only.
     $output = (string) Antlers::parse(
         '{{ schema_pronouns name="x" nominative="<em>they</em>" }}',

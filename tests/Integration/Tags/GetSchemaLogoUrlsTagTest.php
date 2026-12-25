@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use Statamic\Assets\Asset;
 use Statamic\Contracts\Assets\Asset as AssetContract;
 use Statamic\Contracts\Globals\GlobalSet as GlobalSetContract;
@@ -18,7 +19,7 @@ uses(MockeryPHPUnitIntegration::class);
  *
  * @command  vendor/bin/pest tests/Integration/Tags/GetSchemaLogoUrlsTagTest.php
  */
-it('returns an empty json array when the global is missing', function () {
+it('returns an empty json array when the global is missing', function (): void {
     GlobalSet::shouldReceive('findByHandle')
         ->once()
         ->with('uams_multisite_settings')
@@ -31,7 +32,7 @@ it('returns an empty json array when the global is missing', function () {
     expect($tag->index())->toBe('[]');
 });
 
-it('returns empty json when the subject is not a string', function () {
+it('returns empty json when the subject is not a string', function (): void {
     $vars = Mockery::mock(GlobalVariablesContract::class);
     $vars->shouldReceive('get')
         ->with('subject')
@@ -65,7 +66,7 @@ function schemaLogoGlobal(array $values): GlobalSetContract
         $vars->shouldReceive('get')->with($key)->andReturn($values[$key] ?? null);
     }
 
-    /** @var GlobalSetContract $set */
+    /** @var GlobalSetContract&MockInterface $set */
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('inCurrentSite')->andReturn($vars);
     GlobalSet::shouldReceive('findByHandle')->with('uams_multisite_settings')->andReturn($set);
@@ -90,7 +91,7 @@ function schemaLogoAssets(array $assets): void
  */
 function schemaLogoAsset(mixed $absoluteUrl, string $url = '/relative.svg'): Asset
 {
-    /** @var Asset $asset */
+    /** @var Asset&MockInterface $asset */
     $asset = Mockery::mock(Asset::class);
     $asset->shouldReceive('absoluteUrl')->andReturn($absoluteUrl);
     $asset->shouldReceive('url')->andReturn($url);
@@ -112,7 +113,7 @@ function schemaLogoUrls(array $parameters = []): string
     return $tag->index();
 }
 
-it('reads the named site, and the current site for an empty or non-string one', function () {
+it('reads the named site, and the current site for an empty or non-string one', function (): void {
     $vars = Mockery::mock(GlobalVariablesContract::class);
     $vars->shouldReceive('get')->andReturnNull();
     $set = Mockery::mock(GlobalSetContract::class);
@@ -125,7 +126,7 @@ it('reads the named site, and the current site for an empty or non-string one', 
         ->and(schemaLogoUrls(['site' => 5]))->toBe('[]');
 });
 
-it('returns an empty json array when the site has no variables', function () {
+it('returns an empty json array when the site has no variables', function (): void {
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('in')->with('nowhere')->andReturnNull();
     GlobalSet::shouldReceive('findByHandle')->andReturn($set);
@@ -133,7 +134,7 @@ it('returns an empty json array when the site has no variables', function () {
     expect(schemaLogoUrls(['site' => 'nowhere']))->toBe('[]');
 });
 
-it('collects header and footer logos for the root subject, flattening nested groups', function () {
+it('collects header and footer logos for the root subject, flattening nested groups', function (): void {
     schemaLogoGlobal([
         'subject' => 'root',
         'global_header_logo' => ['horizontal' => ['color' => 'header.svg', 'white' => ''], 'stacked' => 5],
@@ -147,7 +148,7 @@ it('collects header and footer logos for the root subject, flattening nested gro
     expect(schemaLogoUrls())->toBe('["https://cdn.test/header.svg","https://cdn.test/footer.svg"]');
 });
 
-it('skips a root logo group that is not an array', function (string $missing, string $kept) {
+it('skips a root logo group that is not an array', function (string $missing, string $kept): void {
     schemaLogoGlobal([
         'subject' => 'root',
         'global_'.$missing.'_logo' => 'not-a-group',
@@ -161,7 +162,7 @@ it('skips a root logo group that is not an array', function (string $missing, st
     'footer missing' => ['footer', 'header'],
 ]);
 
-it('collects only the footer logo for an entity subject', function (string $subject) {
+it('collects only the footer logo for an entity subject', function (string $subject): void {
     schemaLogoGlobal([
         'subject' => $subject,
         'global_header_logo' => ['color' => 'header.svg'],
@@ -175,14 +176,14 @@ it('collects only the footer logo for an entity subject', function (string $subj
     expect(schemaLogoUrls())->toBe('["https://cdn.test/footer.svg"]');
 })->with(['major_entity', 'sub_entity']);
 
-it('collects nothing for an entity subject whose footer logo is not a group', function () {
+it('collects nothing for an entity subject whose footer logo is not a group', function (): void {
     schemaLogoGlobal(['subject' => 'sub_entity', 'global_footer_logo' => 'footer.svg']);
     AssetFacade::shouldReceive('find')->never();
 
     expect(schemaLogoUrls())->toBe('[]');
 });
 
-it('collects nothing for any other subject', function () {
+it('collects nothing for any other subject', function (): void {
     schemaLogoGlobal([
         'subject' => 'department',
         'global_header_logo' => ['color' => 'header.svg'],
@@ -193,7 +194,7 @@ it('collects nothing for any other subject', function () {
     expect(schemaLogoUrls())->toBe('[]');
 });
 
-it('looks each path up in the logos container and drops paths with no asset', function () {
+it('looks each path up in the logos container and drops paths with no asset', function (): void {
     schemaLogoGlobal(['subject' => 'root', 'global_header_logo' => ['a' => 'gone.svg', 'b' => 'here.svg']]);
     AssetFacade::shouldReceive('find')->with('logos::gone.svg')->once()->andReturnNull();
     AssetFacade::shouldReceive('find')->with('logos::here.svg')->once()->andReturn(schemaLogoAsset('https://cdn.test/here.svg'));
@@ -201,7 +202,7 @@ it('looks each path up in the logos container and drops paths with no asset', fu
     expect(schemaLogoUrls())->toBe('["https://cdn.test/here.svg"]');
 });
 
-it('never looks up an empty path, at any depth of a logo group', function () {
+it('never looks up an empty path, at any depth of a logo group', function (): void {
     schemaLogoGlobal([
         'subject' => 'root',
         'global_header_logo' => ['a' => '', 'nested' => ['b' => '', 'c' => 'here.svg']],
@@ -212,14 +213,14 @@ it('never looks up an empty path, at any depth of a logo group', function () {
     expect(schemaLogoUrls())->toBe('["https://cdn.test/here.svg"]');
 });
 
-it('falls back to the relative url when there is no absolute one', function (mixed $asset) {
+it('falls back to the relative url when there is no absolute one', function (mixed $asset): void {
     schemaLogoGlobal(['subject' => 'root', 'global_header_logo' => ['a' => 'logo.svg']]);
     schemaLogoAssets(['logo.svg' => $asset]);
 
     expect(schemaLogoUrls())->toBe('["/relative.svg"]');
 })->with([
-    'empty absolute url' => [fn () => schemaLogoAsset('')],
-    'non-string absolute url' => [fn () => schemaLogoAsset(null)],
+    'empty absolute url' => [fn (): Asset => schemaLogoAsset('')],
+    'non-string absolute url' => [fn (): Asset => schemaLogoAsset(null)],
     'asset contract, not the concrete class' => [function () {
         $asset = Mockery::mock(AssetContract::class);
         $asset->shouldReceive('url')->andReturn('/relative.svg');
@@ -228,7 +229,7 @@ it('falls back to the relative url when there is no absolute one', function (mix
     }],
 ]);
 
-it('drops an asset whose urls are both empty', function () {
+it('drops an asset whose urls are both empty', function (): void {
     schemaLogoGlobal(['subject' => 'root', 'global_header_logo' => ['a' => 'blank.svg', 'b' => 'ok.svg']]);
     schemaLogoAssets([
         'blank.svg' => schemaLogoAsset('', ''),
@@ -238,7 +239,7 @@ it('drops an asset whose urls are both empty', function () {
     expect(schemaLogoUrls())->toBe('["https://cdn.test/ok.svg"]');
 });
 
-it('removes duplicate urls and keeps the output a json list', function () {
+it('removes duplicate urls and keeps the output a json list', function (): void {
     // The duplicate sits between two distinct URLs, so dropping it leaves a gap in
     // the keys that would encode as a JSON object without the reindex.
     schemaLogoGlobal([
@@ -255,14 +256,14 @@ it('removes duplicate urls and keeps the output a json list', function () {
     expect(schemaLogoUrls())->toBe('["https://cdn.test/one.svg","https://cdn.test/two.svg"]');
 });
 
-it('keeps non-ASCII characters unescaped in the json', function () {
+it('keeps non-ASCII characters unescaped in the json', function (): void {
     schemaLogoGlobal(['subject' => 'root', 'global_header_logo' => ['a' => 'logo.svg']]);
     schemaLogoAssets(['logo.svg' => schemaLogoAsset('https://cdn.test/é.svg')]);
 
     expect(schemaLogoUrls())->toBe('["https://cdn.test/é.svg"]');
 });
 
-it('returns an empty json array when the urls cannot be encoded', function () {
+it('returns an empty json array when the urls cannot be encoded', function (): void {
     schemaLogoGlobal(['subject' => 'root', 'global_header_logo' => ['a' => 'logo.svg']]);
     schemaLogoAssets(['logo.svg' => schemaLogoAsset("https://cdn.test/\xB1.svg")]);
 

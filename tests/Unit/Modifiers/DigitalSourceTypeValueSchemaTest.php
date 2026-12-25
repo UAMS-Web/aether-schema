@@ -15,7 +15,7 @@ use UAMSWeb\Aether\Schema\Modifiers\DigitalSourceTypeValueSchema;
  *
  * @command  vendor/bin/pest tests/Unit/Modifiers/DigitalSourceTypeValueSchemaTest.php
  */
-it('resolves the schema.org URL from a group payload', function (mixed $value, string $expected) {
+it('resolves the schema.org URL from a group payload', function (mixed $value, string $expected): void {
     expect((new DigitalSourceTypeValueSchema)->index($value, [], []))->toBe($expected);
 })->with([
     'preset-only payload resolves to the schema URL' => [['preset' => 'humanEdits_foo'], 'https://schema.org/MinorHumanEditsDigitalSource'],
