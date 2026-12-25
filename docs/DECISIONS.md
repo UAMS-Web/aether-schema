@@ -212,3 +212,15 @@ The Control Panel files that #20 moves were identified by their references and n
 **Rejected.** Adding the ten tags to the add-on's content allow list now: the move changes where the classes live and no output, and the host keeps listing what it lists. Reproducing the site's `SchemaObjectFragmentBuilder` in the add-on for two tests: the two tests that compared a constant with its output now pin the constant's value.
 
 **Build.** UAMS-Web/aether-schema#87.
+
+## 2026-12-24: `SchemaObjectFragmentBuilder` and the five tags that call it move into the add-on (UAMS-Web/aether-schema#88)
+
+**Decision.** `SchemaObjectFragmentBuilder` moves from the site into `src/Templates`, and the tags `schema_object`, `schema_org_term_uris`, `schema_payment_methods`, `schema_place` and `schema_administrative_areas` move into `src/Tags`, with their tests. Handles are unchanged, so a template that calls one needs no edit. The builder keeps its public methods and signatures, and only the namespace changes.
+
+**Why.** The builder was the one engine class the add-on left in the site, and it is why those five tags could not move on their own. Its only import is `Statamic\Fields\Value`, so nothing ties it to the site. With it here, a host that installs the add-on gets every handle the add-on's templates use.
+
+**Stays with the site.** The site's own copies are deleted by a separate change on the site, once it requires a release carrying these. `SchemaLocationHours`, `SubsiteHubResolver` and `SchemaAssetPathIndex` stay: they depend on `aether-clinical` or the site's own models.
+
+**Rejected.** Adding the five tags to the add-on's content allow list now: the move changes where the classes live and no output, and the host keeps listing what it lists.
+
+**Build.** UAMS-Web/aether-schema#88.
