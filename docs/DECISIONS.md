@@ -200,3 +200,15 @@ The Control Panel files that #20 moves were identified by their references and n
 **Why.** The repository owner decided one floor for every repository. It is also the version this repository locks and tests, so the declared floor is one the chain runs.
 
 **Rejected.** Keeping `^6.35` and lowering to it in CI by removing `uams-web/patches-statamic-cms`: the job would test a version no site is asked to run.
+
+## 2026-12-24: Ten site tags and one modifier move into the add-on (UAMS-Web/aether-schema#87)
+
+**Decision.** The tags `get_schema_logo_urls`, `schema_amenity_features`, `schema_geo_coordinates`, `schema_language`, `schema_languages`, `schema_location_contact_points`, `schema_location_identifiers`, `schema_medical_codes`, `schema_pronounceable_text` and `schema_pronouns`, and the modifier `digital_source_type_value_schema`, move from the site into `src/Tags` and `src/Modifiers`, with their tests. Handles are unchanged, so a template that calls one needs no edit. Only the namespace changes.
+
+**Why.** Each tag builds a piece of JSON-LD that the add-on's templates call, and the modifier reads a payload the same templates pipe. A host that installs the add-on then gets every handle its templates use. Their only dependencies are classes the add-on or `aether-shared` and `aether-enums` already provide.
+
+**Stays with the site.** The site's own copies are deleted by a separate change on the site, once it requires a release carrying these. `SchemaLocationHours`, `SchemaTrainingAccreditorJson`, `FormatSchemaDate` and `SchemaServiceProvider` stay: none of the four is part of this slice.
+
+**Rejected.** Adding the ten tags to the add-on's content allow list now: the move changes where the classes live and no output, and the host keeps listing what it lists. Reproducing the site's `SchemaObjectFragmentBuilder` in the add-on for two tests: the two tests that compared a constant with its output now pin the constant's value.
+
+**Build.** UAMS-Web/aether-schema#87.
