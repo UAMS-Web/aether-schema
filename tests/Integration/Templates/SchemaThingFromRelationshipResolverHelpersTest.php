@@ -351,8 +351,10 @@ it('records each full build in milliseconds rounded to two decimals', function (
     expect($milliseconds)->toHaveCount(20);
 
     foreach ($milliseconds as $ms) {
-        expect($ms)->toBeFloat()
-            ->and($ms)->toBe(round($ms, 2))
+        expect($ms)->toBeFloat();
+
+        \assert(\is_float($ms));
+        expect($ms)->toBe(round($ms, 2))
             ->and($ms)->toBeGreaterThan(11.0);
     }
 });
