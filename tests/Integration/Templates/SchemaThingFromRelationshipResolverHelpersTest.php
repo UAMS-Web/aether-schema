@@ -353,9 +353,10 @@ it('records each full build in milliseconds rounded to two decimals', function (
     foreach ($milliseconds as $ms) {
         expect($ms)->toBeFloat();
 
-        \assert(\is_float($ms));
-        expect($ms)->toBe(round($ms, 2))
-            ->and($ms)->toBeGreaterThan(11.0);
+        // A non-float reads as -1.0, which the assertions below reject
+        $value = \is_float($ms) ? $ms : -1.0;
+        expect($value)->toBe(round($value, 2))
+            ->and($value)->toBeGreaterThan(11.0);
     }
 });
 
