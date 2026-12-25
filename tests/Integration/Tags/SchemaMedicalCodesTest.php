@@ -159,7 +159,7 @@ it('writes slashes and non-ASCII text unescaped and substitutes invalid UTF-8', 
 
     expect($raw)->toContain('"url":"https://example.org/a/b"')
         ->and($raw)->toContain('Língua')
-        ->and($raw)->toContain("\u{FFFD}");
+        ->and($raw)->toContain("\xEF\xBF\xBD");
 });
 
 it('unwraps a nested Value over the rows and over a field', function (): void {
