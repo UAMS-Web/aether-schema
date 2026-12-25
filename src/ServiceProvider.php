@@ -53,6 +53,8 @@ class ServiceProvider extends AddonServiceProvider
         'get_schema_slot:*',
         'schema_country',
         'schema_country:*',
+        'schema_subject_matter_keywords',
+        'schema_subject_matter_keywords:*',
         'schema_template_node',
         'schema_template_node:*',
         'schema_thing_from_relationship',
