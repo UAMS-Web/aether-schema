@@ -203,7 +203,7 @@ The Control Panel files that #20 moves were identified by their references and n
 
 ## 2026-12-24: Ten site tags and one modifier move into the add-on (UAMS-Web/aether-schema#87)
 
-**Decision.** The tags `get_schema_logo_urls`, `schema_amenity_features`, `schema_geo_coordinates`, `schema_language`, `schema_languages`, `schema_location_contact_points`, `schema_location_identifiers`, `schema_medical_codes`, `schema_pronounceable_text` and `schema_pronouns`, and the modifier `digital_source_type_value_schema`, move from the site into `src/Tags` and `src/Modifiers`, with their tests. Handles are unchanged, so a template that calls one needs no edit. Only the namespace changes.
+**Decision.** The tags `schema_amenity_features`, `schema_geo_coordinates`, `schema_language`, `schema_languages`, `schema_location_contact_points`, `schema_location_identifiers`, `schema_medical_codes`, `schema_pronounceable_text` and `schema_pronouns`, and the modifier `digital_source_type_value_schema`, move from the site into `src/Tags` and `src/Modifiers`, with their tests. The tag `get_schema_logo_urls` was part of this move and later left the add-on for `aether-multisite-identities` (UAMS-Web/aether-schema#116). Handles are unchanged, so a template that calls one needs no edit. Only the namespace changes.
 
 **Why.** Each tag builds a piece of JSON-LD that the add-on's templates call, and the modifier reads a payload the same templates pipe. A host that installs the add-on then gets every handle its templates use. Their only dependencies are classes the add-on or `aether-shared` and `aether-enums` already provide.
 
@@ -224,3 +224,15 @@ The Control Panel files that #20 moves were identified by their references and n
 **Rejected.** Adding the five tags to the add-on's content allow list now: the move changes where the classes live and no output, and the host keeps listing what it lists.
 
 **Build.** UAMS-Web/aether-schema#88.
+
+## 2026-12-25: `get_schema_logo_urls` leaves the add-on for `aether-multisite-identities` (UAMS-Web/aether-schema#116)
+
+**Decision.** `src/Tags/GetSchemaLogoUrls.php`, its test and its row in the wiki reference are removed. The tag is registered by `aether-multisite-identities`, and this add-on no longer ships a copy. The 2026-12-24 entry for UAMS-Web/aether-schema#87 no longer lists it among the tags this add-on keeps.
+
+**Why.** A Statamic tag is registered by its handle, so a host that installs both add-ons gets one `get_schema_logo_urls`, and which copy depends on provider order. The copies differ: this add-on's read the hard-coded global set `uams_multisite_settings` and asset container `logos`, while the one in `aether-multisite-identities` reads the set, the container and the header and footer logo fields from its own configuration. The tag reads only the identity global set, which `aether-multisite-identities` owns (UAMS-Web/aether-multisite-identities#11, shipped by UAMS-Web/aether-multisite-identities#40).
+
+**Host requirement.** A template that calls the tag needs `uams-web/aether-multisite-identities` installed. It is a documented host requirement in the wiki reference, and `composer.json` is unchanged: no code in this add-on calls the tag, and a `require` would make every host of the add-on install an identity add-on that most of them do not use.
+
+**Rejected.** A `require` on `uams-web/aether-multisite-identities`, for the reason above. A `suggest` entry: the wiki reference already names the package where a template author reads about the tag.
+
+**Build.** UAMS-Web/aether-schema#116.
