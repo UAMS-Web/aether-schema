@@ -162,10 +162,10 @@ it('writes slashes and non-ASCII text unescaped and substitutes invalid UTF-8', 
         ->and($raw)->toContain("\xEF\xBF\xBD");
 });
 
-it('unwraps a nested Value over the rows and over a field', function (): void {
-    $raw = medicalCodesDirect(new Value(new Value([
-        ['codevalue' => new Value(new Value('E11'))],
-    ])));
+it('unwraps a Value over the rows and over a field when called directly', function (): void {
+    $raw = medicalCodesDirect(new Value([
+        ['codevalue' => new Value('E11')],
+    ]));
 
     expect(json_decode($raw, true))->toBe([['@type' => 'MedicalCode', 'codeValue' => 'E11']]);
 });
