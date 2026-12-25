@@ -7,7 +7,7 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Fields\Values;
-use Statamic\Globals\GlobalSet as GlobalSetModel;
+use Statamic\Globals\Variables;
 use UAMSWeb\Aether\Schema\Tags\SchemaLocationContactPoints;
 
 /**
@@ -410,12 +410,19 @@ it('returns empty output when a value cannot be JSON-encoded', function (): void
 // globalPhone(): the live global read: the AC fallback resolves from the
 // Find-a-Doc global's default origin when no override is given.
 it('reads the AC fallback from the Find-a-Doc global when no override is given', function (): void {
-    // An unsaved global set, so no content is persisted and no host content is needed.
-    $globalSet = new GlobalSetModel;
-    $globalSet->handle('uams_fad_settings');
-    $globalSet->addLocalization(
-        $globalSet->makeLocalization('default')->data(['location_ac_appointments_primary' => '501-555-7777'])
-    );
+    // An in-memory localization behind a stand-in global set, so no content is persisted and no
+    // host content is needed.
+    $variables = new Variables;
+    $variables->set('location_ac_appointments_primary', '501-555-7777');
+    $globalSet = new class($variables)
+    {
+        public function __construct(private readonly Variables $variables) {}
+
+        public function inDefaultSite(): Variables
+        {
+            return $this->variables;
+        }
+    };
     GlobalSet::shouldReceive('findByHandle')->with('uams_fad_settings')->andReturn($globalSet);
 
     /** @var list<array<string, mixed>> $points */
