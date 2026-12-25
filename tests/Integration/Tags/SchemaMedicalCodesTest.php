@@ -139,3 +139,41 @@ it('reads augmented rows: a Value over Values sets with a LabeledValue coding sy
     expect(decodeMedicalCodes(new Value([$set], 'schema_code')))
         ->toBe([['@type' => 'MedicalCode', 'codingSystem' => 'ICPC-3', 'codeValue' => 'KF', 'name' => 'Hypertension']]);
 });
+
+/**
+ * Run the tag directly with the given `codes` and return its raw output.
+ */
+function medicalCodesDirect(mixed $codes): string
+{
+    $tag = app(SchemaMedicalCodes::class);
+    $tag->setContext([]);
+    $tag->setParameters(['codes' => $codes]);
+
+    return $tag->index();
+}
+
+it('writes slashes and non-ASCII text unescaped and substitutes invalid UTF-8', function (): void {
+    $raw = medicalCodesDirect([
+        ['codevalue' => 'E11', 'name' => "Língua \xB1 x", 'url' => 'https://example.org/a/b'],
+    ]);
+
+    expect($raw)->toContain('"url":"https://example.org/a/b"')
+        ->and($raw)->toContain('Língua')
+        ->and($raw)->toContain("\u{FFFD}");
+});
+
+it('unwraps a nested Value over the rows and over a field', function (): void {
+    $raw = medicalCodesDirect(new Value(new Value([
+        ['codevalue' => new Value(new Value('E11'))],
+    ])));
+
+    expect(json_decode($raw, true))->toBe([['@type' => 'MedicalCode', 'codeValue' => 'E11']]);
+});
+
+it('omits a field whose value is not a scalar and keeps a number as text', function (): void {
+    $raw = medicalCodesDirect([
+        ['codevalue' => 12345, 'name' => ['not', 'a', 'scalar']],
+    ]);
+
+    expect(json_decode($raw, true))->toBe([['@type' => 'MedicalCode', 'codeValue' => '12345']]);
+});

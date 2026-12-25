@@ -47,6 +47,8 @@ class SchemaMedicalCodes extends Tags
      * @var array<string, string>
      */
     private const array CODING_SYSTEM_NAMES = [
+        // The name equals the stored key, and an unlisted key is emitted as stored, so removing this entry gives the same output
+        // @pest-mutate-ignore: RemoveArrayItem
         'DiseasesDB' => 'DiseasesDB',
         'ICD-10-CM-code' => 'ICD-10-CM',
         'ICD-10-PCS-code' => 'ICD-10-PCS',
@@ -129,6 +131,8 @@ class SchemaMedicalCodes extends Tags
 
         // Drop rows switched off in the editor; augmentation already drops them, a raw
         // array does not
+        // The caller only iterates the rows, so their keys do not change the output
+        // @pest-mutate-ignore: UnwrapArrayValues
         return array_values(array_filter(
             $raw,
             static fn (mixed $row): bool => ! \is_array($row) || ($row['enabled'] ?? true) !== false
@@ -144,8 +148,11 @@ class SchemaMedicalCodes extends Tags
     private function nodeFromRow(mixed $row): ?array
     {
         // Only a set or an array carries the row fields
+        // Any other row reads as no field below and is skipped by the empty-properties check, so this guard gives the same output
+        // @pest-mutate-ignore: InstanceOfToTrue
         if (! $row instanceof Values && ! \is_array($row)) {
             // Skip a row of any other shape
+            // @pest-mutate-ignore: RemoveEarlyReturn
             return null;
         }
 
