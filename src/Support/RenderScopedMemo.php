@@ -62,9 +62,12 @@ final class RenderScopedMemo
      *
      * A null result is stored too, so an identifier that does not exist is looked up once.
      *
+     * @template TValue
+     *
      * @param  string  $bucket  Names what is memoized, so two kinds of key never collide
      * @param  string  $key  Identifier within the bucket
-     * @param  Closure(): mixed  $factory  Builds the value on a miss
+     * @param  Closure(): TValue  $factory  Builds the value on a miss
+     * @return TValue
      */
     public static function remember(string $bucket, string $key, Closure $factory): mixed
     {
@@ -89,9 +92,12 @@ final class RenderScopedMemo
      * The object itself is the key, so an object that is freed can never be mistaken for a
      * later one that reuses its identifier.
      *
+     * @template TValue
+     *
      * @param  object  $subject  The object the value is derived from
      * @param  string  $bucket  Names what is memoized, so two derivations of one object never collide
-     * @param  Closure(): mixed  $factory  Builds the value on a miss
+     * @param  Closure(): TValue  $factory  Builds the value on a miss
+     * @return TValue
      */
     public static function rememberFor(object $subject, string $bucket, Closure $factory): mixed
     {

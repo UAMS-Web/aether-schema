@@ -48,13 +48,12 @@ class EffectiveSchemaResolver
         }
 
         $memoKey = (string) $rawId.'|'.implode(',', $visitedIds);
-        $effective = RenderScopedMemo::remember(
+
+        return RenderScopedMemo::remember(
             'effective_schema',
             $memoKey,
             fn (): ?array => $this->resolveEffectiveSchema($entry, $visitedIds)
         );
-
-        return \is_array($effective) ? $effective : null;
     }
 
     /**

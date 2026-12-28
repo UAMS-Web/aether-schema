@@ -77,7 +77,11 @@ function renderMemoResolver(array $parents): EffectiveSchemaResolver&MockInterfa
         ->makePartial()
         ->shouldAllowMockingProtectedMethods();
     $resolver->shouldReceive('getStructureParentId')
-        ->andReturnUsing(fn (EntryModel $entry): ?string => $parents[(string) $entry->id()] ?? null);
+        ->andReturnUsing(function (EntryModel $entry) use ($parents): ?string {
+            $id = $entry->id();
+
+            return \is_string($id) ? ($parents[$id] ?? null) : null;
+        });
 
     return $resolver;
 }
@@ -287,7 +291,7 @@ it('augments a terms value again outside a render', function (): void {
 it('augments a terms value again in the next render', function (): void {
     [$primary, $value] = renderMemoPrimaryTerm(2);
 
-    foreach ([1, 2] as $ignored) {
+    for ($pass = 0; $pass < 2; $pass++) {
         $render = RenderScopedMemo::begin();
         $primary->injectSchemaPrimaryRelatedTaxonomyTermFromAntlersOverlay(['activity' => $value], ['activity' => 'x']);
         RenderScopedMemo::end($render);
@@ -326,9 +330,11 @@ function renderMemoCompose(Closure $buildNode): string
 
 it('keeps reads for the length of one compose and no longer', function (): void {
     $runs = 0;
-    $read = function () use (&$runs): int {
-        return RenderScopedMemo::remember('bucket', 'key', function () use (&$runs): int {
-            return ++$runs;
+    $read = function () use (&$runs): string {
+        return RenderScopedMemo::remember('bucket', 'key', function () use (&$runs): string {
+            $runs++;
+
+            return 'built';
         });
     };
 
@@ -350,9 +356,11 @@ it('keeps reads for the length of one compose and no longer', function (): void 
 
 it('ends the render scope when a compose fails', function (): void {
     $runs = 0;
-    $read = function () use (&$runs): int {
-        return RenderScopedMemo::remember('bucket', 'key', function () use (&$runs): int {
-            return ++$runs;
+    $read = function () use (&$runs): string {
+        return RenderScopedMemo::remember('bucket', 'key', function () use (&$runs): string {
+            $runs++;
+
+            return 'built';
         });
     };
 
