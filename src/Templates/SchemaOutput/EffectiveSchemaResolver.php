@@ -10,6 +10,7 @@ use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Fields\Value;
 use Statamic\Structures\Page;
 use UAMSWeb\Aether\Enums\SchemaType;
+use UAMSWeb\Aether\Schema\Support\RenderScopedMemo;
 use UAMSWeb\Aether\Schema\Templates\SchemaPropertyValidator;
 
 /**
@@ -35,6 +36,34 @@ class EffectiveSchemaResolver
      * @return array{type: mixed, properties: array<string, mixed>}|null Effective schema or null if invalid
      */
     public function getEffectiveSchema(EntryModel $entry, array $visitedIds = []): ?array
+    {
+        // A compose resolves the same entry, and each ancestor above it, once per
+        // property that reads them. The result depends only on the entry and the
+        // chain already walked, so both are the key (each localization has its own id).
+        $rawId = $entry->id();
+
+        // An entry with no id has nothing to tell it from another, so it is never memoized
+        if (! \is_scalar($rawId) || (string) $rawId === '') {
+            return $this->resolveEffectiveSchema($entry, $visitedIds);
+        }
+
+        $memoKey = (string) $rawId.'|'.implode(',', $visitedIds);
+        $effective = RenderScopedMemo::remember(
+            'effective_schema',
+            $memoKey,
+            fn (): ?array => $this->resolveEffectiveSchema($entry, $visitedIds)
+        );
+
+        return \is_array($effective) ? $effective : null;
+    }
+
+    /**
+     * Resolve the effective schema without memoization.
+     *
+     * @param  array<int, string>  $visitedIds  Entry ids already visited (cycle detection)
+     * @return array{type: mixed, properties: array<string, mixed>}|null
+     */
+    private function resolveEffectiveSchema(EntryModel $entry, array $visitedIds): ?array
     {
         $rawEntryId = $entry->id();
         $entryId = \is_scalar($rawEntryId) ? (string) $rawEntryId : '';

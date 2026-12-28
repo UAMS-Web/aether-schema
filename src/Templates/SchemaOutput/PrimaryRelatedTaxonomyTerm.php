@@ -9,6 +9,7 @@ use Illuminate\Support\Fluent;
 use Statamic\Fields\Value;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
+use UAMSWeb\Aether\Schema\Support\RenderScopedMemo;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 
 /**
@@ -153,7 +154,13 @@ class PrimaryRelatedTaxonomyTerm
         mixed $value
     ): ?TaxonomyTerm {
         if ($value instanceof Value) {
-            $value = $value->value();
+            // Augmenting a terms value reads each term from the Stache, and the same
+            // Value is offered once per property that reads the overlay
+            $value = RenderScopedMemo::rememberFor(
+                $value,
+                'augmented_value',
+                fn (): mixed => $value->value()
+            );
         }
 
         if ($value instanceof TaxonomyTerm) {
