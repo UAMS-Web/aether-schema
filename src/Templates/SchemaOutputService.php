@@ -24,6 +24,7 @@ use Statamic\Statamic;
 use Statamic\Structures\Page;
 use Statamic\Taxonomies\LocalizedTerm;
 use UAMSWeb\Aether\Schema\Support\AudioSeries;
+use UAMSWeb\Aether\Schema\Support\RenderScopedMemo;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutput\SchemaOutputCollaborators;
 
 /**
@@ -432,6 +433,7 @@ class SchemaOutputService
 
         $this->jsonLdCompositionProfiler->reset();
         $fieldCacheRequest = SchemaFieldRepository::beginRender();
+        $renderMemoRequest = RenderScopedMemo::begin();
         $checkpointRequest = $checkpoint instanceof Closure && app()->bound('request') ? request() : null;
         $previousCheckpoint = $checkpointRequest?->attributes->get(self::REBUILD_CHECKPOINT_ATTRIBUTE);
         $checkpointRequest?->attributes->set(self::REBUILD_CHECKPOINT_ATTRIBUTE, $checkpoint);
@@ -663,6 +665,7 @@ class SchemaOutputService
                 }
             }
             SchemaFieldRepository::endRender($fieldCacheRequest);
+            RenderScopedMemo::end($renderMemoRequest);
             $this->jsonLdCompositionProfiler->finalize(
                 $this->parts()->progress->elapsedMsSince($composeWallStart)
             );

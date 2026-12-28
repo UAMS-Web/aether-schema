@@ -13,6 +13,7 @@ use Statamic\Query\Builder;
 use Statamic\Statamic;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
+use UAMSWeb\Aether\Schema\Support\RenderScopedMemo;
 use UAMSWeb\Aether\Schema\Support\RequestAttributeMemo;
 
 /**
@@ -279,6 +280,23 @@ class TermSlugHydrator
      * scopes.
      */
     private function resolveTaxonomyTermForPlainOrQualifiedReference(
+        string $raw
+    ): LocalizedTerm|TaxonomyTerm|null {
+        // One compose resolves the same stored reference for every property and instance
+        // that reads it, and each lookup is a Stache query
+        $term = RenderScopedMemo::remember(
+            'term_reference',
+            $raw,
+            fn (): LocalizedTerm|TaxonomyTerm|null => $this->lookUpTaxonomyTermForPlainOrQualifiedReference($raw)
+        );
+
+        return $term instanceof LocalizedTerm || $term instanceof TaxonomyTerm ? $term : null;
+    }
+
+    /**
+     * Look one stored reference up in the Stache, without memoization.
+     */
+    private function lookUpTaxonomyTermForPlainOrQualifiedReference(
         string $raw
     ): LocalizedTerm|TaxonomyTerm|null {
         if (str_contains($raw, '::')) {
