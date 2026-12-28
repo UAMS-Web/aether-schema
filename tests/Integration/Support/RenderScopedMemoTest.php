@@ -11,6 +11,7 @@ covers(RenderScopedMemo::class);
  * A factory that counts how often it runs and answers the given value.
  *
  * @param  int  $runs  Incremented on every call, by reference
+ * @return Closure(): mixed
  */
 function renderScopedMemoFactory(int &$runs, mixed $answer): Closure
 {

@@ -284,13 +284,11 @@ class TermSlugHydrator
     ): LocalizedTerm|TaxonomyTerm|null {
         // One compose resolves the same stored reference for every property and instance
         // that reads it, and each lookup is a Stache query
-        $term = RenderScopedMemo::remember(
+        return RenderScopedMemo::remember(
             'term_reference',
             $raw,
             fn (): LocalizedTerm|TaxonomyTerm|null => $this->lookUpTaxonomyTermForPlainOrQualifiedReference($raw)
         );
-
-        return $term instanceof LocalizedTerm || $term instanceof TaxonomyTerm ? $term : null;
     }
 
     /**
