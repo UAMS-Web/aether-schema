@@ -37,6 +37,7 @@ covers(
     EffectiveSchemaResolver::class,
     PrimaryRelatedTaxonomyTerm::class,
     TermSlugHydrator::class,
+    SchemaOutputService::class,
 );
 
 /**
@@ -157,6 +158,67 @@ it('never merges two entries that have no id', function (): void {
 
     expect($first['properties'] ?? null)->toBe(['name' => 'one'])
         ->and($second['properties'] ?? null)->toBe(['name' => 'two']);
+});
+
+it('never merges two entries whose id says nothing', function (mixed $id): void {
+    $entries = array_map(function (string $name) use ($id): EntryModel&MockInterface {
+        /** @var EntryModel&MockInterface $entry */
+        $entry = Mockery::mock(EntryModel::class);
+        $entry->shouldReceive('id')->andReturn($id);
+        $entry->shouldReceive('get')->with('schema')->andReturn(['type' => 'Thing', 'properties' => ['name' => $name]]);
+        $entry->shouldReceive('get')->with('inherit_from')->andReturn(null);
+
+        return $entry;
+    }, ['one', 'two']);
+    $resolver = renderMemoResolver([]);
+
+    $render = RenderScopedMemo::begin();
+    $names = array_map(fn (EntryModel $entry): mixed => $resolver->getEffectiveSchema($entry)['properties']['name'] ?? null, $entries);
+    RenderScopedMemo::end($render);
+
+    expect($names)->toBe(['one', 'two']);
+})->with([
+    'an empty string' => [''],
+    'false' => [false],
+]);
+
+it('keeps apart an id and chain that join to the same text as another pair', function (): void {
+    $resolver = renderMemoResolver([]);
+
+    $render = RenderScopedMemo::begin();
+    $resolver->getEffectiveSchema(renderMemoEntry('ab', ['type' => 'Thing', 'properties' => ['name' => 'ab']]));
+    $second = $resolver->getEffectiveSchema(renderMemoEntry('a', ['type' => 'Thing', 'properties' => ['name' => 'a']]), ['b']);
+    RenderScopedMemo::end($render);
+
+    expect($second['properties'] ?? null)->toBe(['name' => 'a']);
+});
+
+it('resolves an entry again for a chain it has not been walked from', function (): void {
+    /** @var EntryModel&MockInterface $entry */
+    $entry = Mockery::mock(EntryModel::class);
+    $entry->shouldReceive('id')->andReturn('e-1');
+    $entry->shouldReceive('get')->with('schema')->twice()->andReturn(['type' => 'Thing', 'properties' => ['name' => 'X']]);
+    $entry->shouldReceive('get')->with('inherit_from')->andReturn(null);
+    $resolver = renderMemoResolver([]);
+
+    $render = RenderScopedMemo::begin();
+    $resolver->getEffectiveSchema($entry);
+    $resolver->getEffectiveSchema($entry, ['another']);
+    RenderScopedMemo::end($render);
+});
+
+it('closes its memo scope when a compose ends', function (): void {
+    new SchemaOutputMethod(SchemaOutputService::class, 'composeJsonLdOutputScriptTagForResolvedSlots')
+        ->invoke(app(SchemaOutputService::class), Mockery::mock(EntryContract::class)->shouldIgnoreMissing(), null, null, null, null);
+
+    $runs = 0;
+    $factory = function () use (&$runs): int {
+        return ++$runs;
+    };
+    RenderScopedMemo::remember('bucket', 'key', $factory);
+    RenderScopedMemo::remember('bucket', 'key', $factory);
+
+    expect($runs)->toBe(2);
 });
 
 it('looks up the context entity of a template once per render', function (): void {
