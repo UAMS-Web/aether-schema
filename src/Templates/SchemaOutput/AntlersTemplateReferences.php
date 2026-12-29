@@ -8,6 +8,7 @@ use Statamic\Entries\Entry as EntryModel;
 use Statamic\Facades\Data;
 use Statamic\Facades\Parse;
 use Statamic\Fields\Field;
+use UAMSWeb\Aether\Schema\Support\RenderScopedMemo;
 use UAMSWeb\Aether\Schema\Support\RequestAttributeMemo;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 
@@ -253,7 +254,12 @@ class AntlersTemplateReferences
         $contextEntity = null;
         $contextEntityId = data_get($context, 'id');
         if (\is_string($contextEntityId) && $contextEntityId !== '') {
-            $contextEntity = Data::find($contextEntityId);
+            // Every template parse of one compose asks for the same context entity
+            $contextEntity = RenderScopedMemo::remember(
+                'context_entity',
+                $contextEntityId,
+                fn (): mixed => Data::find($contextEntityId)
+            );
         }
 
         // Add placeholders only for variables missing from explicit context.
