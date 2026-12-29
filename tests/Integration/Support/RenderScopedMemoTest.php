@@ -159,17 +159,20 @@ it('forgets what it kept for an object when the render ends', function (): void 
         ->and($runs)->toBe(2);
 });
 
-it('keeps apart a bucket and key that join to the same text as another pair', function (): void {
+it('keeps apart a bucket and key that join to the same text as another pair', function (string $otherBucket, string $otherKey): void {
     $runs = 0;
     $render = RenderScopedMemo::begin();
 
     $first = RenderScopedMemo::remember('ab', 'c', renderScopedMemoFactory($runs, 'first'));
-    $second = RenderScopedMemo::remember('a', 'bc', renderScopedMemoFactory($runs, 'second'));
+    $second = RenderScopedMemo::remember($otherBucket, $otherKey, renderScopedMemoFactory($runs, 'second'));
 
     RenderScopedMemo::end($render);
 
     expect([$first, $second])->toBe(['first', 'second']);
-});
+})->with([
+    'bucket then key' => ['a', 'bc'],
+    'key then bucket' => ['b', 'ca'],
+]);
 
 it('never puts a per-object bucket in the slot of a keyed value', function (string $bucket, string $key, string $objectBucket): void {
     $runs = 0;
