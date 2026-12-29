@@ -9621,16 +9621,16 @@
         },
         {
             "name": "uams-web/aether-fieldtypes",
-            "version": "v0.9.1",
+            "version": "v0.9.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
-                "reference": "29cfde458ca7f65b3c50e77234132c1b519b5e81"
+                "reference": "54cbdbd90722308934ddf891a29f9a7678806ade"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/29cfde458ca7f65b3c50e77234132c1b519b5e81",
-                "reference": "29cfde458ca7f65b3c50e77234132c1b519b5e81",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/54cbdbd90722308934ddf891a29f9a7678806ade",
+                "reference": "54cbdbd90722308934ddf891a29f9a7678806ade",
                 "shasum": ""
             },
             "require": {
@@ -9652,7 +9652,7 @@
                 "rector/rector": "^2.7",
                 "uams-web/aether-form-settings": ">=0.7.0 <1.0",
                 "uams-web/patches-orchestra-testbench-core": "1.3.0",
-                "uams-web/patches-pest-plugin-mutate": "1.6.5"
+                "uams-web/patches-pest-plugin-mutate": "1.7.0"
             },
             "suggest": {
                 "uams-web/aether-form-settings": "Evaluates the field conditions the Replicator rules read through FieldRequiredHelper",
@@ -9700,7 +9700,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
                 "source": "https://github.com/UAMS-Web/aether-fieldtypes"
             },
-            "time": "2026-12-27T02:44:25+00:00"
+            "time": "2026-12-28T14:35:34+00:00",
+            "published-time": "2026-12-28T14:41:53+00:00"
         },
         {
             "name": "uams-web/aether-geography",
@@ -15021,5 +15022,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
