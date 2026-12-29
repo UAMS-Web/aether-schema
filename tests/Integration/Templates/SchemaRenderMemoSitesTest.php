@@ -182,16 +182,19 @@ it('never merges two entries whose id says nothing', function (mixed $id): void 
     'false' => [false],
 ]);
 
-it('keeps apart an id and chain that join to the same text as another pair', function (): void {
+it('keeps apart an id and chain that join to the same text as another pair', function (string $id, string $walked): void {
     $resolver = renderMemoResolver([]);
 
     $render = RenderScopedMemo::begin();
     $resolver->getEffectiveSchema(renderMemoEntry('ab', ['type' => 'Thing', 'properties' => ['name' => 'ab']]));
-    $second = $resolver->getEffectiveSchema(renderMemoEntry('a', ['type' => 'Thing', 'properties' => ['name' => 'a']]), ['b']);
+    $second = $resolver->getEffectiveSchema(renderMemoEntry($id, ['type' => 'Thing', 'properties' => ['name' => $id]]), [$walked]);
     RenderScopedMemo::end($render);
 
-    expect($second['properties'] ?? null)->toBe(['name' => 'a']);
-});
+    expect($second['properties'] ?? null)->toBe(['name' => $id]);
+})->with([
+    'id then chain' => ['a', 'b'],
+    'chain then id' => ['b', 'a'],
+]);
 
 it('resolves an entry again for a chain it has not been walked from', function (): void {
     /** @var EntryModel&MockInterface $entry */
