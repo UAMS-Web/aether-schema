@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Antlers;
+use Statamic\Fields\Field;
 use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Value;
 use Statamic\Tags\Parameters;
@@ -278,4 +279,104 @@ it('reads the fallback only when the primary source resolves no name', function 
         ->toBe('[{"@type":"https://schema.org/AdministrativeArea","name":"Central Arkansas"}]')
         ->and(areasFromParams(['areas' => ['Pine Bluff'], 'fallback' => ['Central Arkansas']]))
         ->toBe('[{"@type":"https://schema.org/AdministrativeArea","name":"Pine Bluff"}]');
+});
+
+/**
+ * Augment service-area grid rows through a real `grid` field with the
+ * location blueprint's three columns, as the location template receives them
+ * since UAMS-Web/aether-clinical#314.
+ *
+ * @param  list<array<string, mixed>>  $rows  The stored grid rows
+ */
+function augmentedServiceAreaRows(array $rows): mixed
+{
+    $field = new Field('service_areas', [
+        'type' => 'grid',
+        'fields' => [
+            ['handle' => 'name', 'field' => ['type' => 'text']],
+            ['handle' => 'place_id', 'field' => ['type' => 'text']],
+            ['handle' => 'place_id_checked', 'field' => ['type' => 'date']],
+        ],
+    ]);
+
+    $stored = mustBe(Field::class, $field->setValue($rows), 'the service_areas field with its rows');
+
+    return mustBe(Field::class, $stored->augment(), 'the augmented service_areas field')->value();
+}
+
+/**
+ * A stored service-area grid row.
+ *
+ * @return array{id: string, name: string, place_id: string, place_id_checked: string}
+ */
+function serviceAreaRow(string $name, string $placeId): array
+{
+    return ['id' => md5($name.$placeId), 'name' => $name, 'place_id' => $placeId, 'place_id_checked' => '2026-12-01'];
+}
+
+it('emits one node per augmented grid row, named from name, in the order entered', function (): void {
+    $rows = augmentedServiceAreaRows([
+        serviceAreaRow('Pine Bluff', 'ChIJ-place-pine-bluff'),
+        serviceAreaRow('Jefferson County', 'ChIJ-place-jefferson'),
+        serviceAreaRow('Stuttgart', 'ChIJ-place-stuttgart'),
+    ]);
+
+    $output = renderServedAreas($rows, areaTerm('Southeast Arkansas'));
+
+    expect(json_decode($output, true))->toBe(areaNodes(['Pine Bluff', 'Jefferson County', 'Stuttgart']))
+        ->and($output)->not->toContain('ChIJ')
+        ->and($output)->not->toContain('2026-12-01')
+        ->and($output)->not->toContain('place_id');
+});
+
+it('reads the name of a raw grid row', function (): void {
+    expect(renderAreas([serviceAreaRow('Pine Bluff', 'ChIJ-place-pine-bluff'), serviceAreaRow('Stuttgart', 'ChIJ-place-stuttgart')]))
+        ->toBe(areaNodes(['Pine Bluff', 'Stuttgart']));
+});
+
+/**
+ * A stored service-area grid row with no usable name: the name given, or no
+ * `name` column at all when null.
+ *
+ * @return array<string, mixed>
+ */
+function emptyNameServiceAreaRow(?string $name): array
+{
+    $row = ['id' => 'empty-'.($name ?? 'none'), 'place_id' => 'ChIJ-place-empty', 'place_id_checked' => '2026-12-01'];
+
+    // Leave the name column out entirely when no name is given
+    if ($name !== null) {
+        $row['name'] = $name;
+    }
+
+    return $row;
+}
+
+it('skips a grid row with an empty name', function (?string $name): void {
+    $rows = augmentedServiceAreaRows([serviceAreaRow('Pine Bluff', 'ChIJ-place-pine-bluff'), emptyNameServiceAreaRow($name)]);
+
+    $output = renderServedAreas($rows, areaTerm('Southeast Arkansas'));
+
+    expect(json_decode($output, true))->toBe(areaNodes(['Pine Bluff']))
+        ->and($output)->not->toContain('ChIJ-place-empty');
+})->with([
+    'empty string' => [''],
+    'whitespace' => ['   '],
+    'no name column' => [null],
+]);
+
+it('falls back to the region when every grid row has an empty name', function (): void {
+    $rows = augmentedServiceAreaRows([['id' => 'e1', 'name' => '', 'place_id' => 'ChIJ-place-empty', 'place_id_checked' => '2026-12-01']]);
+
+    expect(json_decode(renderServedAreas($rows, areaTerm('Central Arkansas')), true))->toBe(areaNodes(['Central Arkansas']));
+});
+
+it('reads a plain string saved before the grid beside a grid row', function (): void {
+    expect(renderAreas(['Pine Bluff', serviceAreaRow('Stuttgart', 'ChIJ-place-stuttgart')]))
+        ->toBe(areaNodes(['Pine Bluff', 'Stuttgart']));
+});
+
+it('prefers title, label and value over name in a row that carries both', function (): void {
+    expect(renderAreas([['title' => 'From Title', 'name' => 'From Name'], ['value' => 'From Value', 'name' => 'Other Name']]))
+        ->toBe(areaNodes(['From Title', 'From Value']));
 });

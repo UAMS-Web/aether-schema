@@ -236,3 +236,17 @@ The Control Panel files that #20 moves were identified by their references and n
 **Rejected.** A `require` on `uams-web/aether-multisite-identities`, for the reason above. A `suggest` entry: the wiki reference already names the package where a template author reads about the tag.
 
 **Build.** UAMS-Web/aether-schema#116.
+
+## 2026-12-31: The moved tags and the modifier are allowed in content (UAMS-Web/aether-schema#152)
+
+**Decision.** `ServiceProvider` adds the fourteen tags that UAMS-Web/aether-schema#87 and UAMS-Web/aether-schema#88 moved here, and the alias `schema_object_tag`, to Statamic's content tag allow list, and `digital_source_type_value_schema` to its content modifier allow list. `schema_ld_json` stays off the list: a layout prints it, and it is the tag that parses the templates. This replaces the choice in both 2026-12-24 entries to leave the lists alone.
+
+**Why.** Those entries said that the move changes no output. It does. Statamic's `@default` entry covers a tag only while its class is in the host's `App\Tags` namespace, so each tag stopped printing in schema templates once this add-on registered it, with only a log warning. The host's list never named the tags, because it did not have to.
+
+**What this opens.** Nothing content could not already do: each name was callable from content while its class was in the site. The tags build data from their parameters. None takes a file path, a view, a class name or code from content. `schema_location_contact_points` also reads one fixed global set.
+
+**Rejected.** Asking each host to list the names in its own configuration: the add-on knows its tags, and a host that misses one gets no error.
+
+**Guard.** `tests/Integration/ContentAllowListTest.php` reads the classes in `src/Tags` and `src/Modifiers` and fails when one is neither allowed nor named there as kept out.
+
+**Build.** UAMS-Web/aether-schema#152.

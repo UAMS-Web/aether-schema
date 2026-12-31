@@ -229,12 +229,34 @@ it('adds its content tags to what the host already lists', function (mixed $list
 
     expect(config('statamic.antlers.allowedContentTags'))->toBe($expected);
 })->with(function (): array {
-    $tags = ['get_schema_slot', 'get_schema_slot:*', 'schema_country', 'schema_country:*', 'schema_subject_matter_keywords', 'schema_subject_matter_keywords:*', 'schema_template_node', 'schema_template_node:*', 'schema_thing_from_relationship', 'schema_thing_from_relationship:*', 'schema_thing_refs', 'schema_thing_refs:*'];
+    $tags = [
+        'get_schema_slot', 'get_schema_slot:*',
+        'schema_administrative_areas', 'schema_administrative_areas:*',
+        'schema_amenity_features', 'schema_amenity_features:*',
+        'schema_country', 'schema_country:*',
+        'schema_geo_coordinates', 'schema_geo_coordinates:*',
+        'schema_language', 'schema_language:*',
+        'schema_languages', 'schema_languages:*',
+        'schema_location_contact_points', 'schema_location_contact_points:*',
+        'schema_location_identifiers', 'schema_location_identifiers:*',
+        'schema_medical_codes', 'schema_medical_codes:*',
+        'schema_object', 'schema_object:*',
+        'schema_object_tag', 'schema_object_tag:*',
+        'schema_org_term_uris', 'schema_org_term_uris:*',
+        'schema_payment_methods', 'schema_payment_methods:*',
+        'schema_place', 'schema_place:*',
+        'schema_pronounceable_text', 'schema_pronounceable_text:*',
+        'schema_pronouns', 'schema_pronouns:*',
+        'schema_subject_matter_keywords', 'schema_subject_matter_keywords:*',
+        'schema_template_node', 'schema_template_node:*',
+        'schema_thing_from_relationship', 'schema_thing_from_relationship:*',
+        'schema_thing_refs', 'schema_thing_refs:*',
+    ];
 
     return [
         'nothing listed' => [null, ['@default', ...$tags]],
         'an explicit list without the defaults' => [['partial:*'], ['partial:*', ...$tags]],
-        'a tag already listed' => [['schema_country', 'partial:*'], ['schema_country', 'partial:*', 'get_schema_slot', 'get_schema_slot:*', 'schema_country:*', 'schema_subject_matter_keywords', 'schema_subject_matter_keywords:*', 'schema_template_node', 'schema_template_node:*', 'schema_thing_from_relationship', 'schema_thing_from_relationship:*', 'schema_thing_refs', 'schema_thing_refs:*']],
+        'a tag already listed' => [['schema_country', 'partial:*'], ['schema_country', 'partial:*', ...array_values(array_diff($tags, ['schema_country']))]],
         'a single string' => ['partial:*', ['partial:*', ...$tags]],
     ];
 });
