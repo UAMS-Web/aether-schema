@@ -272,9 +272,10 @@ class SchemaOutputService
 
         // Collect what the page says about itself, for the nodes of its slots
         $pageContext = $this->pageAntlersContext($tagParams['page_url'] ?? '');
-        $mainContentContext = $pageContext + [
-            self::ANTLERS_SCHEMA_TEMPLATE_TYPE_OVERRIDE => explode('|', $tagParams['main_content_type'] ?? ''),
-        ];
+        $mainContentContext = $pageContext;
+        if (isset($tagParams['main_content_type'])) {
+            $mainContentContext[self::ANTLERS_SCHEMA_TEMPLATE_TYPE_OVERRIDE] = explode('|', $tagParams['main_content_type']);
+        }
 
         // Read the cache enabled configuration: the master switch and the
         // output-cache switch must both be on.
