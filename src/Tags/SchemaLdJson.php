@@ -18,6 +18,10 @@ use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
  * cascade (site → section → blueprint → entry), and if enabled outputs
  * <script type="application/ld+json">...schema...</script>. Optional parameters
  * override the cascade for each slot with a schema_objects entry id.
+ *
+ * A page that shows an entry at an address other than the entry's own passes that
+ * address as `page_url`, and may name the types of the main content node:
+ * {{ schema_ld_json :page_url="permalink" main_content_type="Person|IndividualPhysician" }}
  */
 class SchemaLdJson extends Tags
 {
@@ -33,8 +37,10 @@ class SchemaLdJson extends Tags
         $websiteParam = $params->get('website');
         $webpageParam = $params->get('webpage');
         $mainContentParam = $params->get('main_content');
+        $pageUrlParam = $params->get('page_url');
+        $mainContentTypeParam = $params->get('main_content_type');
 
-        /** @var array{subject?: string, website?: string, webpage?: string, main_content?: string} $tagParams */
+        /** @var array{subject?: string, website?: string, webpage?: string, main_content?: string, page_url?: string, main_content_type?: string} $tagParams */
         $tagParams = [];
 
         if (is_string($subjectParam)) {
@@ -51,6 +57,14 @@ class SchemaLdJson extends Tags
 
         if (is_string($mainContentParam)) {
             $tagParams['main_content'] = $mainContentParam;
+        }
+
+        if (is_string($pageUrlParam)) {
+            $tagParams['page_url'] = $pageUrlParam;
+        }
+
+        if (is_string($mainContentTypeParam)) {
+            $tagParams['main_content_type'] = $mainContentTypeParam;
         }
 
         return app(SchemaOutputService::class)->outputForCurrentContext($tagParams);

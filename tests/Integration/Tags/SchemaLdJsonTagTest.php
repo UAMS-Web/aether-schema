@@ -28,6 +28,8 @@ it('index delegates to schema output service with string slot overrides', functi
         'website' => 'w1',
         'webpage' => 'p1',
         'main_content' => 'm1',
+        'page_url' => 'http://localhost/provider/spock',
+        'main_content_type' => 'Person|IndividualPhysician',
     ];
 
     /** @var SchemaOutputService&MockInterface $mock */
@@ -45,6 +47,8 @@ it('index delegates to schema output service with string slot overrides', functi
         'website' => 'w1',
         'webpage' => 'p1',
         'main_content' => 'm1',
+        'page_url' => 'http://localhost/provider/spock',
+        'main_content_type' => 'Person|IndividualPhysician',
     ]);
 
     expect($tag->index())->toBe('<script type="application/ld+json">{}</script>');
@@ -66,6 +70,8 @@ it('omits non-string slot parameters from the service payload', function (): voi
         'website' => ['w1'],
         'webpage' => null,
         'main_content' => false,
+        'page_url' => null,
+        'main_content_type' => ['Person'],
     ]);
 
     expect($tag->index())->toBe('');

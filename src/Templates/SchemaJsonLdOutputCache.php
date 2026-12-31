@@ -448,7 +448,7 @@ final class SchemaJsonLdOutputCache
      * real string id.
      *
      * @param  EntryContract|Term  $contextEntity  Route-bound entry or term providing locale and id
-     * @param  array{subject?: mixed, website?: mixed, webpage?: mixed, main_content?: mixed}  $tagParams  Raw tag overrides from the template
+     * @param  array{subject?: mixed, website?: mixed, webpage?: mixed, main_content?: mixed, page_url?: mixed, main_content_type?: mixed}  $tagParams  Raw tag overrides from the template
      * @param  string|null  $subjectEntryId  Normalized subject slot entry id
      * @param  string|null  $websiteEntryId  Normalized website slot entry id
      * @param  string|null  $webpageEntryId  Normalized webpage slot entry id
@@ -522,7 +522,7 @@ final class SchemaJsonLdOutputCache
     /**
      * Hash normalized tag override parameters so distinct CP overrides do not collide.
      *
-     * @param  array{subject?: mixed, website?: mixed, webpage?: mixed, main_content?: mixed}  $tagParams  Raw tag overrides from the template
+     * @param  array{subject?: mixed, website?: mixed, webpage?: mixed, main_content?: mixed, page_url?: mixed, main_content_type?: mixed}  $tagParams  Raw tag overrides from the template
      * @return string xxh128 digest of normalized slot override strings
      */
     private function tagOverrideFingerprint(
@@ -535,6 +535,16 @@ final class SchemaJsonLdOutputCache
             'webpage' => $this->stringifyTagParam($tagParams['webpage'] ?? null),
             'main_content' => $this->stringifyTagParam($tagParams['main_content'] ?? null),
         ];
+
+        // Add what the page says about itself only where it does, so that every other page
+        // keeps the key, and with it the stored copy, that it already has
+        foreach (['page_url', 'main_content_type'] as $parameter) {
+            $value = $this->stringifyTagParam($tagParams[$parameter] ?? null);
+
+            if ($value !== '') {
+                $normalized[$parameter] = $value;
+            }
+        }
 
         // Hash the normalized map as JSON for a stable fingerprint
         return hash(
