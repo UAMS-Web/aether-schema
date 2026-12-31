@@ -260,3 +260,118 @@ it('adds its content tags to what the host already lists', function (mixed $list
         'a single string' => ['partial:*', ['partial:*', ...$tags]],
     ];
 });
+
+/**
+ * A person with an address of their own, described by a web page node and a person node.
+ */
+function lensFixture(): void
+{
+    // A collection without the add-on's blueprint, which uses field types of another add-on
+    config()->set('aether-schema.schema_objects_collection', 'host_templates');
+    graphFixture('host_templates');
+
+    $address = [['type' => 'antlers', 'enabled' => true, 'value' => ['code' => '{{ permalink }}', 'mode' => 'antlers']]];
+
+    graphEntry('host_templates', 'profile-page', [
+        'title' => 'Profile page template',
+        'schema' => ['type' => 'ProfilePage', 'properties' => ['url' => $address]],
+    ]);
+    graphEntry('host_templates', 'colleague', [
+        'title' => 'Colleague template',
+        'schema' => ['type' => 'Person', 'properties' => ['url' => $address]],
+    ]);
+    graphEntry('host_templates', 'person', [
+        'title' => 'Person template',
+        'schema' => ['type' => ['Person', 'WebPageElement'], 'properties' => [
+            'url' => $address,
+            'colleague' => [['type' => 'antlers', 'enabled' => true, 'value' => [
+                'code' => '{{ schema_thing_from_relationship mode="direct" current_field="colleague" schema_object="colleague" }}',
+                'mode' => 'antlers',
+            ]]],
+        ]],
+    ]);
+
+    graphEntry('pages', 'mccoy', ['title' => 'Leonard McCoy']);
+    graphEntry('pages', 'spock', [
+        'title' => 'Spock',
+        'colleague' => 'mccoy',
+        'schema_templates' => ['enabled' => true],
+    ]);
+
+    app()->instance('request', Request::create('http://localhost/spock'));
+}
+
+/**
+ * The web page and person nodes of the fixture, with the given parameters added to the tag.
+ *
+ * @return array{array<array-key, mixed>, array<array-key, mixed>}
+ */
+function lensNodes(string $parameters = ''): array
+{
+    $graph = mustBeArray(renderedGraph('{{ schema_ld_json webpage="profile-page" main_content="person" '.$parameters.' }}')['@graph'], 'the graph');
+
+    return [mustBeArray($graph[0], 'the web page node'), mustBeArray($graph[1], 'the person node')];
+}
+
+it('gives the nodes of a page the address that the page names, and no other entry', function (): void {
+    lensFixture();
+
+    [$ownPage, $ownPerson] = lensNodes();
+    [$page, $person] = lensNodes('page_url="http://localhost/provider/spock"');
+
+    expect($ownPage['url'])->toBe('http://localhost/spock')
+        ->and($ownPerson['url'])->toBe('http://localhost/spock')
+        ->and($page)->toBe([...$ownPage, 'url' => 'http://localhost/provider/spock'])
+        ->and($person)->toBe([...$ownPerson, 'url' => 'http://localhost/provider/spock'])
+        ->and(mustBeArray($person['colleague'], 'the colleague')['url'])->toBe('http://localhost/mccoy');
+});
+
+it('keeps the address of the entry when the page names an empty one', function (string $address): void {
+    lensFixture();
+
+    expect(lensNodes('page_url="'.$address.'"'))->toBe(lensNodes());
+})->with(['empty' => [''], 'blank' => ['  ']]);
+
+it('gives the main content node the types that the page names', function (): void {
+    lensFixture();
+
+    [$ownPage, $ownPerson] = lensNodes();
+    [$page, $person] = lensNodes('main_content_type="Person | IndividualPhysician|WebPageElement"');
+
+    expect($ownPerson['@type'])->toBe(['Person', 'WebPageElement'])
+        ->and($person['@type'])->toBe(['Person', 'IndividualPhysician', 'WebPageElement'])
+        ->and([...$person, '@type' => null])->toBe([...$ownPerson, '@type' => null])
+        ->and($page)->toBe($ownPage)
+        ->and(mustBeArray($person['colleague'], 'the colleague')['@type'])->toBe('Person');
+});
+
+it('keeps the types of the template when the page names none that fits it', function (string $types): void {
+    lensFixture();
+
+    expect(lensNodes('main_content_type="'.$types.'"'))->toBe(lensNodes());
+})->with(['none' => [''], 'an unrelated type' => ['Recipe'], 'not a type' => ['Nonsense']]);
+
+it('stores one copy for each address and set of types', function (): void {
+    lensFixture();
+    config()->set('schema_templates.json_ld_cache.enabled', true);
+    config()->set('schema_templates.json_ld_cache.output_enabled', true);
+
+    $pages = [
+        '' => ['http://localhost/spock', ['Person', 'WebPageElement']],
+        'page_url="http://localhost/provider/spock"' => ['http://localhost/provider/spock', ['Person', 'WebPageElement']],
+        'page_url="http://localhost/faculty/spock"' => ['http://localhost/faculty/spock', ['Person', 'WebPageElement']],
+        'page_url="http://localhost/provider/spock" main_content_type="Person|IndividualPhysician"' => ['http://localhost/provider/spock', ['Person', 'IndividualPhysician']],
+    ];
+
+    $renderEach = function () use ($pages): void {
+        foreach ($pages as $parameters => [$address, $types]) {
+            [, $person] = lensNodes($parameters);
+
+            expect($person['url'])->toBe($address)->and($person['@type'])->toBe($types);
+        }
+    };
+
+    // The second round reads what the first one stored
+    $renderEach();
+    $renderEach();
+});

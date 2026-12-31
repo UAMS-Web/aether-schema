@@ -100,7 +100,7 @@ Warming treats an entry of the host's `people.collection` collection, `people` w
 
 | Tag | Parameters | Output |
 | --- | --- | --- |
-| `schema_ld_json` | `subject`, `website`, `webpage`, `main_content`: each a schema template entry id that overrides the cascade for that slot | The `<script type="application/ld+json">` block for the current entry or term, or nothing when schema output is off for it. |
+| `schema_ld_json` | `subject`, `website`, `webpage`, `main_content`: each a schema template entry id that overrides the cascade for that slot. Optional: `page_url`, `main_content_type`, described below | The `<script type="application/ld+json">` block for the current entry or term, or nothing when schema output is off for it. |
 | `schema_template_node` | `id`: one or more template entry ids, such as `a\|b`. Optional: `instance_index`, `enabled`, `type_override` | The JSON-LD node or nodes built from those templates, or a `{"@id": ...}` reference to a node already in the graph. |
 | `get_schema_slot` | `slot`: `subject`, `website`, `webpage` or `main_content`, also written `get_schema_slot:subject`. Optional: `full_id` | `#` followed by the entry id of the slot, or the full `@id` with `full_id="true"`. |
 | `schema_country` | `code`: one ISO 3166-1 code or an array of codes. Optional: `code_type`, `alpha2` by default | A schema.org `Country` object, or an array of them. Unknown codes are skipped. |
@@ -131,6 +131,17 @@ The `get_schema_logo_urls` tag is not part of this add-on. A template that calls
 {{ schema_template_node id="address-template-id" }}
 {{ schema_country code="US" }}
 ```
+
+A page that shows an entry at an address other than the entry's own says so with two parameters of `schema_ld_json`:
+
+```antlers
+{{ schema_ld_json :page_url="permalink" main_content_type="Person|IndividualPhysician" }}
+```
+
+- `page_url` is the page's address. It replaces `{{ permalink }}` in the templates of the four slots. A node built for another entry keeps that entry's address.
+- `main_content_type` is one or more schema.org types separated by `|`. They replace the types of the main content node when at least one of them is a type of its template, or a subtype of one. Otherwise the template's types stay.
+
+The `@id` of each node stays the same, and each combination of the two has its own stored copy.
 
 Schema template entries call tags from content, where Statamic runs only the tags on its content allow list. The add-on adds every tag in the table above except `schema_ld_json`, and the alias `schema_object_tag`, to `statamic.antlers.allowedContentTags`, keeping what the host lists there. Other content fields parsed as Antlers can then use them too. A host blocks one by listing its name followed by `:*`, such as `schema_template_node:*`, in `statamic.antlers.guardedContentTags`; the bare name does not match. `schema_template_node` builds a node from any entry that holds a `schema` value, published or not, so grant Antlers on a content field only to editors trusted with that. The relationship tags, `schema_subject_matter_keywords` among them, read what their field values, ids and handles point to. `schema_thing_from_relationship` can put the fields of any entry, asset, term or global set into the page, published or not, so treat Antlers on a content field as access to all of that content.
 

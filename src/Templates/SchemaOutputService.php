@@ -212,7 +212,11 @@ class SchemaOutputService
      * Tag parameters (subject, website, webpage, main_content) override the
      * cascade for each slot with an entry id. When omitted, cascade values are used.
      *
-     * @param  array{subject?: string, website?: string, webpage?: string, main_content?: string}  $tagParams  Entry id overrides per slot
+     * `page_url` is the address of a page that shows the entry somewhere other than at
+     * its own URL, and replaces `{{ permalink }}` in the slots. `main_content_type`
+     * names the types of the main content node, separated by `|`.
+     *
+     * @param  array{subject?: string, website?: string, webpage?: string, main_content?: string, page_url?: string, main_content_type?: string}  $tagParams  Entry id overrides per slot, and what the page says about itself
      */
     public function outputForCurrentContext(array $tagParams = []): string
     {
@@ -266,6 +270,13 @@ class SchemaOutputService
             return '';
         }
 
+        // Collect what the page says about itself, for the nodes of its slots
+        $pageContext = $this->pageAntlersContext($tagParams['page_url'] ?? '');
+        $mainContentContext = $pageContext;
+        if (isset($tagParams['main_content_type'])) {
+            $mainContentContext[self::ANTLERS_SCHEMA_TEMPLATE_TYPE_OVERRIDE] = explode('|', $tagParams['main_content_type']);
+        }
+
         // Read the cache enabled configuration: the master switch and the
         // output-cache switch must both be on.
         $cacheEnabled = config(
@@ -298,7 +309,10 @@ class SchemaOutputService
                 $subjectEntryId,
                 $websiteEntryId,
                 $webpageEntryId,
-                $mainContentEntryId
+                $mainContentEntryId,
+                null,
+                $pageContext,
+                $mainContentContext
             );
 
             // Unset local variables to free up memory
@@ -338,7 +352,10 @@ class SchemaOutputService
                 $subjectEntryId,
                 $websiteEntryId,
                 $webpageEntryId,
-                $mainContentEntryId
+                $mainContentEntryId,
+                null,
+                $pageContext,
+                $mainContentContext
             );
 
             // Unset local variables to free up memory
@@ -369,7 +386,9 @@ class SchemaOutputService
                 $websiteEntryId,
                 $webpageEntryId,
                 $mainContentEntryId,
-                $checkpoint
+                $checkpoint,
+                $pageContext,
+                $mainContentContext
             )
         );
 
@@ -388,6 +407,19 @@ class SchemaOutputService
 
         // Return the cached JSON-LD script tag
         return $cached;
+    }
+
+    /**
+     * Build the Antlers values that give a page's own address to its schema templates.
+     *
+     * @param  string  $pageUrl  Address of the page, or an empty string for the entry's own
+     * @return array<string, string>
+     */
+    private function pageAntlersContext(string $pageUrl): array
+    {
+        $pageUrl = trim($pageUrl);
+
+        return $pageUrl === '' ? [] : ['permalink' => $pageUrl];
     }
 
     /**
@@ -420,6 +452,8 @@ class SchemaOutputService
      * @param  string|null  $webpageEntryId  Normalized webpage schema_objects id
      * @param  string|null  $mainContentEntryId  Normalized main content schema_objects id
      * @param  (Closure(): void)|null  $checkpoint  Detects a newer publish during a deferred rebuild
+     * @param  array<string, mixed>  $pageContext  Antlers values for the subject, website and webpage nodes
+     * @param  array<string, mixed>  $mainContentContext  Antlers values for the main content node
      */
     protected function composeJsonLdOutputScriptTagForResolvedSlots(
         EntryContract|Term $entity,
@@ -427,7 +461,9 @@ class SchemaOutputService
         ?string $websiteEntryId,
         ?string $webpageEntryId,
         ?string $mainContentEntryId,
-        ?Closure $checkpoint = null
+        ?Closure $checkpoint = null,
+        array $pageContext = [],
+        array $mainContentContext = []
     ): string {
         $composeWallStart = microtime(true);
 
@@ -475,7 +511,7 @@ class SchemaOutputService
                     'website' => $websiteEntryId,
                     'webpage' => $webpageEntryId,
                     'main_content' => $mainContentEntryId,
-                ] as $entryId
+                ] as $slot => $entryId
             ) {
                 if ($entryId === null) {
                     continue;
@@ -494,7 +530,7 @@ class SchemaOutputService
                     $emittedEntryIds,
                     $emittedNodeIds,
                     $materializedFullNodeAtIds,
-                    [],
+                    $slot === 'main_content' ? $mainContentContext : $pageContext,
                     $templateInstanceWatermarkBag,
                     $mainContentEntryId
                 );
