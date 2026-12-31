@@ -44,15 +44,46 @@ class ServiceProvider extends AddonServiceProvider
 {
     /**
      * The add-on's tags that schema templates call from content. Statamic parses
-     * that Antlers as user content, where only listed tags run.
+     * that Antlers as user content, where only listed tags run, and its `@default`
+     * entry covers a host's own `App\Tags` classes but no add-on's.
      *
      * @var list<string>
      */
     private const array CONTENT_TAGS = [
         'get_schema_slot',
         'get_schema_slot:*',
+        'schema_administrative_areas',
+        'schema_administrative_areas:*',
+        'schema_amenity_features',
+        'schema_amenity_features:*',
         'schema_country',
         'schema_country:*',
+        'schema_geo_coordinates',
+        'schema_geo_coordinates:*',
+        'schema_language',
+        'schema_language:*',
+        'schema_languages',
+        'schema_languages:*',
+        'schema_location_contact_points',
+        'schema_location_contact_points:*',
+        'schema_location_identifiers',
+        'schema_location_identifiers:*',
+        'schema_medical_codes',
+        'schema_medical_codes:*',
+        'schema_object',
+        'schema_object:*',
+        'schema_object_tag',
+        'schema_object_tag:*',
+        'schema_org_term_uris',
+        'schema_org_term_uris:*',
+        'schema_payment_methods',
+        'schema_payment_methods:*',
+        'schema_place',
+        'schema_place:*',
+        'schema_pronounceable_text',
+        'schema_pronounceable_text:*',
+        'schema_pronouns',
+        'schema_pronouns:*',
         'schema_subject_matter_keywords',
         'schema_subject_matter_keywords:*',
         'schema_template_node',
@@ -61,6 +92,16 @@ class ServiceProvider extends AddonServiceProvider
         'schema_thing_from_relationship:*',
         'schema_thing_refs',
         'schema_thing_refs:*',
+    ];
+
+    /**
+     * The add-on's modifiers that schema templates call from content, for the
+     * same reason as `CONTENT_TAGS`.
+     *
+     * @var list<string>
+     */
+    private const array CONTENT_MODIFIERS = [
+        'digital_source_type_value_schema',
     ];
 
     /**
@@ -132,6 +173,7 @@ class ServiceProvider extends AddonServiceProvider
         );
 
         $this->allowContentTags();
+        $this->allowContentModifiers();
         $this->bootScreens();
         $this->bootSchemaObject();
 
@@ -157,13 +199,34 @@ class ServiceProvider extends AddonServiceProvider
      */
     private function allowContentTags(): void
     {
+        $this->allowInContent('allowedContentTags', self::CONTENT_TAGS);
+    }
+
+    /**
+     * Add the modifiers schema templates call to Statamic's content allow list,
+     * keeping what the host lists. A host blocks one by listing its name in
+     * `statamic.antlers.guardedContentModifiers`.
+     */
+    private function allowContentModifiers(): void
+    {
+        $this->allowInContent('allowedContentModifiers', self::CONTENT_MODIFIERS);
+    }
+
+    /**
+     * Add names to one of Statamic's content allow lists, after what the host lists.
+     *
+     * @param  string  $key  The list's key under `statamic.antlers`.
+     * @param  list<string>  $names  The names to add where the host does not list them.
+     */
+    private function allowInContent(string $key, array $names): void
+    {
         // An unset list means Statamic's defaults, which `@default` keeps
         // Statamic casts a single string to a list, so it is read the same way here
-        $listed = (array) (config('statamic.antlers.allowedContentTags') ?? '@default');
+        $listed = (array) (config('statamic.antlers.'.$key) ?? '@default');
 
-        $missing = array_filter(self::CONTENT_TAGS, static fn (string $tag): bool => ! \in_array($tag, $listed, true));
+        $missing = array_filter($names, static fn (string $name): bool => ! \in_array($name, $listed, true));
 
-        config()->set('statamic.antlers.allowedContentTags', [...array_values($listed), ...$missing]);
+        config()->set('statamic.antlers.'.$key, [...array_values($listed), ...$missing]);
     }
 
     /**

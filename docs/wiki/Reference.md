@@ -120,7 +120,7 @@ Warming treats an entry of the host's `people.collection` collection, `people` w
 | `schema_org_term_uris` | `terms`: the bound value of a field that stores bare schema.org member names | A JSON array of full `https://schema.org/` URIs, duplicates removed in first-seen order. Nothing when no term resolves. |
 | `schema_payment_methods` | `methods`: the bound `accepted_payment_methods` keys; `card_brands`: the bound `accepted_card_brands` keys. Optional: `output`, `accepted` (default) or `text` | With `accepted`, a JSON array of `PaymentMethod`, `CreditCard` and `PaymentCard` nodes. With `text`, a comma-joined string for `paymentAccepted` that covers check and digital wallet. Nothing when the mode has nothing to emit. |
 | `schema_place` | `address`: the bound value of an `Address` field. Optional: `street_address`, `post_office_box_number`, `extended_address`, `locality`, `postal_code`, `region`, `country`, each of which overrides the same part of `address` when present | A `Place` object with a nested `PostalAddress`. An American or Canadian preset gives `addressRegion` as a `State` object and `addressCountry` as `US` or `CA`. Nothing when no address field has a value. |
-| `schema_administrative_areas` | `areas`: a list of strings, a term or a list of terms. Optional: `fallback`, read only when `areas` yields no name | A JSON array of `AdministrativeArea` nodes with a `name`, duplicates removed in first-seen order. Nothing when neither source yields a name. |
+| `schema_administrative_areas` | `areas`: a list of strings, grid rows with a `name`, a term or a list of terms. Optional: `fallback`, read only when `areas` yields no name | A JSON array of `AdministrativeArea` nodes with a `name`, duplicates removed in first-seen order. Nothing when neither source yields a name. |
 
 The `get_schema_logo_urls` tag is not part of this add-on. A template that calls it needs `uams-web/aether-multisite-identities` installed, which registers the tag.
 
@@ -132,7 +132,7 @@ The `get_schema_logo_urls` tag is not part of this add-on. A template that calls
 {{ schema_country code="US" }}
 ```
 
-Schema template entries call tags from content, where Statamic runs only the tags on its content allow list. The add-on adds `get_schema_slot`, `schema_country`, `schema_subject_matter_keywords`, `schema_template_node`, `schema_thing_from_relationship` and `schema_thing_refs` to `statamic.antlers.allowedContentTags`, keeping what the host lists there. Other content fields parsed as Antlers can then use them too. A host blocks one by listing its name followed by `:*`, such as `schema_template_node:*`, in `statamic.antlers.guardedContentTags`; the bare name does not match. `schema_template_node` builds a node from any entry that holds a `schema` value, published or not, so grant Antlers on a content field only to editors trusted with that. The relationship tags, `schema_subject_matter_keywords` among them, read what their field values, ids and handles point to. `schema_thing_from_relationship` can put the fields of any entry, asset, term or global set into the page, published or not, so treat Antlers on a content field as access to all of that content.
+Schema template entries call tags from content, where Statamic runs only the tags on its content allow list. The add-on adds every tag in the table above except `schema_ld_json`, and the alias `schema_object_tag`, to `statamic.antlers.allowedContentTags`, keeping what the host lists there. Other content fields parsed as Antlers can then use them too. A host blocks one by listing its name followed by `:*`, such as `schema_template_node:*`, in `statamic.antlers.guardedContentTags`; the bare name does not match. `schema_template_node` builds a node from any entry that holds a `schema` value, published or not, so grant Antlers on a content field only to editors trusted with that. The relationship tags, `schema_subject_matter_keywords` among them, read what their field values, ids and handles point to. `schema_thing_from_relationship` can put the fields of any entry, asset, term or global set into the page, published or not, so treat Antlers on a content field as access to all of that content.
 
 ## Modifiers
 
@@ -140,7 +140,7 @@ Schema template entries call tags from content, where Statamic runs only the tag
 | --- | --- | --- |
 | `digital_source_type_value_schema` | The raw `digital_source_type` group payload, such as `{{ digital_source_type \| digital_source_type_value_schema }}` | The schema.org `DigitalSource` subtype URL, or an empty string. |
 
-The modifier needs `uams-web/aether-shared`, which the add-on already requires.
+The modifier needs `uams-web/aether-shared`, which the add-on already requires. The add-on adds it to `statamic.antlers.allowedContentModifiers`, so schema templates can use it. A host blocks it by listing its name in `statamic.antlers.guardedContentModifiers`.
 
 ## Identifier mergers
 
