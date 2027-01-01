@@ -171,6 +171,7 @@ fatals
 fein
 fice
 fieldset
+fieldsets
 fieldtype
 fieldtype's
 fieldtypes

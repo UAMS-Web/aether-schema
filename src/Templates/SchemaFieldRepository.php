@@ -38,6 +38,20 @@ final class SchemaFieldRepository extends FieldRepository
         $request?->attributes->remove(self::RENDER_FIELDS);
     }
 
+    /**
+     * Drop the fields kept so far, after a fieldset changes. The request keeps
+     * reading through the cache, which starts empty.
+     */
+    public static function forget(): void
+    {
+        $fields = app()->bound('request') ? request()->attributes->get(self::RENDER_FIELDS) : null;
+
+        // Emptied in place, so a copy of the request that shares the object is emptied too
+        if ($fields instanceof ArrayObject) {
+            $fields->exchangeArray([]);
+        }
+    }
+
     #[\Override]
     public function find(string $field): ?Field
     {

@@ -9,10 +9,14 @@ namespace UAMSWeb\Aether\Schema;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Foundation\CachesConfiguration;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Statamic\CP\Navigation\Nav as Navigation;
 use Statamic\CP\Navigation\NavItem;
+use Statamic\Events\FieldsetDeleted;
+use Statamic\Events\FieldsetReset;
+use Statamic\Events\FieldsetSaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
@@ -27,6 +31,7 @@ use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaObjectReplicatorDataControll
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSectionDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaSiteDefaultsController;
 use UAMSWeb\Aether\Schema\Http\Controllers\CP\SchemaTemplatesIndexController;
+use UAMSWeb\Aether\Schema\Http\Middleware\KeepReferencedFields;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\Support\SchemaObjectsCollection;
@@ -189,6 +194,15 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->make(Router::class)->pushMiddlewareToGroup(
             'statamic.web',
             MarkIncompleteSchemaUncacheable::class
+        );
+
+        // Frontend pages keep referenced fields, and drop them if a fieldset changes
+        $this->app->make(Router::class)->pushMiddlewareToGroup('statamic.web', KeepReferencedFields::class);
+        Event::listen(
+            [FieldsetSaved::class, FieldsetDeleted::class, FieldsetReset::class],
+            static function (): void {
+                SchemaFieldRepository::forget();
+            }
         );
     }
 
