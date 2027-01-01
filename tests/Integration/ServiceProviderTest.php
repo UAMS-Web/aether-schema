@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 // cspell:ignore Uncacheable
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Mockery\MockInterface;
+use Statamic\Events\FieldsetDeleted;
+use Statamic\Events\FieldsetReset;
+use Statamic\Events\FieldsetSaved;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Antlers;
+use Statamic\Fields\FieldRepository;
+use Statamic\Fields\Fieldset;
+use UAMSWeb\Aether\Schema\Http\Middleware\KeepReferencedFields;
 use UAMSWeb\Aether\Schema\Http\Middleware\MarkIncompleteSchemaUncacheable;
 use UAMSWeb\Aether\Schema\Mergers\IdentifierMergerRegistry;
 use UAMSWeb\Aether\Schema\ServiceProvider;
+use UAMSWeb\Aether\Schema\Templates\SchemaFieldRepository;
 
 /**
  * The add-on boots inside a minimal Statamic.
@@ -43,6 +52,27 @@ it('publishes each config file to the app under its own tag', function (string $
 it('puts the incomplete-page guard inside the Statamic web group', function (): void {
     expect(app('router')->getMiddlewareGroups()['statamic.web'] ?? [])->toContain(MarkIncompleteSchemaUncacheable::class);
 });
+
+it('keeps referenced fields inside the Statamic web group', function (): void {
+    expect(app('router')->getMiddlewareGroups()['statamic.web'] ?? [])->toContain(KeepReferencedFields::class);
+});
+
+it('empties the referenced fields when a fieldset changes', function (string $event): void {
+    app()->instance('request', Request::create('/'));
+    /** @var FieldRepository&MockInterface $inner */
+    $inner = Mockery::mock(FieldRepository::class);
+    $inner->shouldReceive('find')->twice()->with('set.field')->andReturnNull();
+    $repository = new SchemaFieldRepository($inner);
+    $render = SchemaFieldRepository::beginRender();
+
+    // Read once and keep it, then read again after the event
+    $repository->find('set.field');
+    $repository->find('set.field');
+    event(new $event(new Fieldset));
+    $repository->find('set.field');
+
+    SchemaFieldRepository::endRender($render);
+})->with([FieldsetSaved::class, FieldsetDeleted::class, FieldsetReset::class]);
 
 /**
  * The allowed content tags after the provider adds its own to the given list.
