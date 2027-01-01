@@ -29,7 +29,8 @@ afterEach(function (): void {
  */
 function referencedFieldsSave(string $label): void
 {
-    $fieldset = (new StatamicFieldset)->setHandle('probe');
+    $fieldset = new StatamicFieldset;
+    $fieldset->setHandle('probe');
     $fieldset->setContents([
         'fields' => [['handle' => 'name', 'field' => ['type' => 'text', 'display' => $label]]],
     ]);
