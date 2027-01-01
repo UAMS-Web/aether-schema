@@ -44,8 +44,11 @@ final class SchemaFieldRepository extends FieldRepository
      */
     public static function forget(): void
     {
-        if (app()->bound('request') && request()->attributes->has(self::RENDER_FIELDS)) {
-            request()->attributes->set(self::RENDER_FIELDS, new ArrayObject);
+        $fields = app()->bound('request') ? request()->attributes->get(self::RENDER_FIELDS) : null;
+
+        // Emptied in place, so a copy of the request that shares the object is emptied too
+        if ($fields instanceof ArrayObject) {
+            $fields->exchangeArray([]);
         }
     }
 
