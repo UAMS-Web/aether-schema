@@ -17,6 +17,7 @@ function entryWithoutRoute(string $collection): EntryModel
     $entry->shouldReceive('slug')->andReturn('biology');
     $entry->shouldReceive('collectionHandle')->andReturn($collection);
     $entry->shouldReceive('id')->andReturn('e1');
+    $entry->shouldReceive('value')->andReturnNull();
 
     return $entry;
 }

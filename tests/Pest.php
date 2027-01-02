@@ -14,6 +14,7 @@ declare(strict_types=1);
 use Mockery\MockInterface;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Stache;
+use UAMSWeb\Aether\Schema\Tests\Support\TemporaryPaths;
 use UAMSWeb\Aether\Schema\Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Integration');
@@ -49,11 +50,11 @@ function relationshipHelper(object $resolver, string $method): Closure
  * Point every Stache store at a new directory, so a test can save collections
  * and taxonomies without sharing a path with a parallel worker.
  *
- * @return string The directory, for the test to delete afterwards.
+ * @return string The directory, which the test case removes when the test ends.
  */
 function isolateStache(): string
 {
-    $directory = sys_get_temp_dir().'/aether-schema-stache-'.uniqid('', true);
+    $directory = TemporaryPaths::make('aether-schema-stache');
 
     config()->set('cache.default', 'array');
 

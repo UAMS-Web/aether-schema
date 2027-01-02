@@ -44,7 +44,7 @@ final class RelationshipCollaborators
         $tertiaryCollector = new TertiaryModeTargetCollector($valueReader, $targetNormalizer, $replicatorExtractor);
         $globalCollector = new GlobalModeTargetCollector($valueReader, $targetNormalizer);
         $termFilter = new DirectTermDataEqualsFilter($targetNormalizer);
-        $canonicalIds = new CanonicalIdResolver;
+        $canonicalIds = new CanonicalIdResolver($schemaOutputService);
         $contextBuilder = new TargetTemplateContextBuilder($schemaOutputService);
         $targetTemplates = new TargetTemplateResolver($cascadeService, $canonicalIds, $contextBuilder);
         $contextEntities = new ContextEntityResolver;
