@@ -19,7 +19,8 @@ final class TargetTemplateResolver
     ) {}
 
     /**
-     * Resolve a schema template id for a target entity using cascade settings.
+     * Resolve a schema template id for a target entity: its own schema object, or else
+     * the cascade settings.
      *
      * @param  mixed  $target  Target entity.
      * @return string|null Resolved template id, or null.
@@ -27,6 +28,13 @@ final class TargetTemplateResolver
     public function resolveTemplateIdForTarget(
         mixed $target
     ): ?string {
+        // A target that chooses a schema object is built from it
+        $schemaObjectId = $this->canonicalIds->ownSchemaObject($target)?->id();
+
+        if (\is_string($schemaObjectId) && $schemaObjectId !== '') {
+            return $schemaObjectId;
+        }
+
         // Resolve the target as entry or term when possible
         $entity = $this->contextBuilder->resolveTemplateContextEntityForTarget(
             $target,

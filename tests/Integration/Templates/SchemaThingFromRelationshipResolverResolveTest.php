@@ -78,6 +78,7 @@ function thingResolveEntry(string $id, ?string $url = null): EntryModel&MockInte
     $entry->shouldReceive('slug')->andReturn($id);
     $entry->shouldReceive('collectionHandle')->andReturn('people');
     $entry->shouldReceive('site')->andReturnNull();
+    $entry->shouldReceive('value')->andReturnNull()->byDefault();
 
     return $entry;
 }

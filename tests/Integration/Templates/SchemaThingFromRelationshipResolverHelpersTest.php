@@ -449,7 +449,7 @@ function thingHelpersTermAtId(string $path): string
 function thingHelpersEntry(array $returns): EntryModel
 {
     $entry = double(EntryModel::class);
-    foreach ($returns + ['absoluteUrl' => null, 'url' => null, 'slug' => null, 'collectionHandle' => 'pages'] as $method => $value) {
+    foreach ($returns + ['absoluteUrl' => null, 'url' => null, 'slug' => null, 'collectionHandle' => 'pages', 'id' => null, 'value' => null] as $method => $value) {
         $entry->shouldReceive($method)->andReturn($value);
     }
 
@@ -506,7 +506,7 @@ it('gives route-less subjects and specializations an @id from their slug', funct
     'clinical specialization' => ['clinical_specializations', '/clinical-specializations/'],
 ]);
 
-it('gives a route-less entry no @id without a usable slug or a known collection', function (array $returns): void {
+it('gives a route-less entry without an id no @id from a slug or a collection', function (array $returns): void {
     /** @var array<string, mixed> $returns */
     expect(thingHelpersCall('resolveCanonicalIdForEntity', thingHelpersEntry($returns)))->toBeNull();
 })->with([
@@ -588,6 +588,7 @@ function thingHelpersEntryIn(?string $collection, string $id = 'e1'): EntryModel
 {
     $entry = double(EntryModel::class);
     $entry->shouldReceive('id')->andReturn($id);
+    $entry->shouldReceive('value')->andReturnNull()->byDefault();
     $entry->shouldReceive('collection')->andReturn($collection === null
         ? null
         : tap(double(StoredCollection::class), fn ($c) => $c->shouldReceive('handle')->andReturn($collection)));

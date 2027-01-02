@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Schema\Templates\Relationship;
 
+use Illuminate\Support\Arr;
 use Statamic\Assets\Asset;
 use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Entries\Entry as EntryModel;
+use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Term;
 use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Support\HostHandles;
+use UAMSWeb\Aether\Schema\Support\SchemaObjectsCollection;
 use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdFragmentAtId;
+use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 
 /**
  * Resolves the canonical `@id` of an entry, term or asset target, including the path of a
@@ -19,6 +23,42 @@ use UAMSWeb\Aether\Schema\Templates\SchemaJsonLdFragmentAtId;
  */
 final class CanonicalIdResolver
 {
+    public function __construct(
+        private readonly SchemaOutputService $schemaOutputService,
+    ) {}
+
+    /**
+     * Find the schema object a target chooses in its own `schema_object` field.
+     *
+     * @param  mixed  $entity  Target entity.
+     * @return EntryModel|null The first chosen entry of the schema objects collection, or null.
+     */
+    public function ownSchemaObject(
+        mixed $entity
+    ): ?EntryModel {
+        // A term keeps its values on its localization
+        if ($entity instanceof TaxonomyTerm) {
+            $entity = $entity->inDefaultLocale();
+        }
+
+        if (! $entity instanceof EntryModel && ! $entity instanceof LocalizedTerm) {
+            return null;
+        }
+
+        $id = Arr::first(Arr::wrap($entity->value('schema_object')));
+
+        if (! \is_string($id) || $id === '') {
+            return null;
+        }
+
+        $schemaObject = EntryFacade::find($id);
+
+        return $schemaObject instanceof EntryModel
+            && $schemaObject->collectionHandle() === SchemaObjectsCollection::handle()
+                ? $schemaObject
+                : null;
+    }
+
     /**
      * Resolve canonical identifier string for an entity.
      *
@@ -154,6 +194,16 @@ final class CanonicalIdResolver
         }
 
         // ---
+        // Resolve canonical id for entries without an address
+        // ---
+
+        // Such an entry would otherwise keep the id of its template, which every other
+        // one built from that template has too
+        if ($entity instanceof EntryModel) {
+            return $this->canonicalIdForEntryWithoutAddress($entity);
+        }
+
+        // ---
         // Resolve canonical id for terms
         // ---
 
@@ -199,6 +249,33 @@ final class CanonicalIdResolver
 
         // Return null for entities without canonical URL identity
         return null;
+    }
+
+    /**
+     * Build the `@id` of an entry that has no address: that of its own schema object, so
+     * it matches the other references to it, or else one from its own entry id.
+     *
+     * @param  EntryModel  $entry  Entry without a URL.
+     * @return string|null Canonical id, or null when the entry has no id.
+     */
+    private function canonicalIdForEntryWithoutAddress(
+        EntryModel $entry
+    ): ?string {
+        $schemaObject = $this->ownSchemaObject($entry);
+
+        if ($schemaObject instanceof EntryModel) {
+            return $this->schemaOutputService->getCanonicalAtIdForSchemaEntry($schemaObject);
+        }
+
+        $id = $entry->id();
+
+        if (! \is_string($id) || $id === '') {
+            return null;
+        }
+
+        $appUrl = config('app.url');
+
+        return rtrim(is_scalar($appUrl) ? (string) $appUrl : '', '/').'#'.$id;
     }
 
     /**
