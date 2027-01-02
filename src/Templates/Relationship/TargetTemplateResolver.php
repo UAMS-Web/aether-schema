@@ -31,7 +31,7 @@ final class TargetTemplateResolver
         // A target that chooses a schema object is built from it
         $schemaObjectId = $this->canonicalIds->ownSchemaObject($target)?->id();
 
-        if (\is_string($schemaObjectId) && $schemaObjectId !== '') {
+        if (\is_string($schemaObjectId)) {
             return $schemaObjectId;
         }
 
