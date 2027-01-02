@@ -15,11 +15,12 @@ use Statamic\Taxonomies\LocalizedTerm;
 use Statamic\Taxonomies\Taxonomy;
 use Statamic\Taxonomies\Term as TaxonomyTerm;
 use UAMSWeb\Aether\Schema\Templates\Relationship\CanonicalIdResolver;
+use UAMSWeb\Aether\Schema\Templates\Relationship\TargetTemplateResolver;
 use UAMSWeb\Aether\Schema\Templates\SchemaOutputService;
 use UAMSWeb\Aether\Schema\Templates\SchemaTemplatesCascadeService;
 use UAMSWeb\Aether\Schema\Templates\SchemaThingFromRelationshipResolver;
 
-covers(CanonicalIdResolver::class);
+covers(CanonicalIdResolver::class, TargetTemplateResolver::class);
 
 beforeEach(function (): void {
     $this->stache = isolateStache();
@@ -222,4 +223,10 @@ it('gives one entry the same id in two properties of a page', function (): void 
 
     expect(mustBeArray($person['memberOf'], 'memberOf')['@id'])->toBe('http://localhost#starfleet')
         ->and(mustBeArray($person['worksFor'], 'worksFor')['@id'])->toBe('http://localhost#starfleet');
+});
+
+it('takes the schema object a target chooses as its template', function (): void {
+    identityEntry('organizations', 'academy', ['title' => 'Academy', 'schema_object' => ['vulcan-object']]);
+
+    expect(app(TargetTemplateResolver::class)->resolveTemplateIdForTarget(Entry::find('academy')))->toBe('vulcan-object');
 });
