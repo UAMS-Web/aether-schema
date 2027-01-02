@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\Schema\Tests;
 use Illuminate\Foundation\Application;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Schema\ServiceProvider;
+use UAMSWeb\Aether\Schema\Tests\Support\TemporaryPaths;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -20,6 +21,19 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Remove the temporary files and directories the test wrote, whether it passed or failed.
+     */
+    #[\Override]
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            TemporaryPaths::removeAll();
+        }
+    }
 
     /**
      * Give each parallel worker its own add-on manifest.
