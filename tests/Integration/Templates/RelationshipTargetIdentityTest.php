@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// cspell:ignore Kahr Shi'Kahr starfleet
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Statamic\Entries\Collection as EntryCollection;
