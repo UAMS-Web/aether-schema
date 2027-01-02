@@ -230,3 +230,14 @@ it('takes the schema object a target chooses as its template', function (): void
 
     expect(app(TargetTemplateResolver::class)->resolveTemplateIdForTarget(Entry::find('academy')))->toBe('vulcan-object');
 });
+
+it('starts the id of an entry without a page from the application URL', function (mixed $url, string $id): void {
+    config()->set('app.url', $url);
+    identityEntry('organizations', 'starfleet', ['title' => 'Starfleet Medical']);
+
+    expect(mustBeArray(identityNodes(['starfleet'])[0], 'the node')['@id'])->toBe($id);
+})->with([
+    'with a trailing slash' => ['http://localhost/', 'http://localhost#starfleet'],
+    'not set' => [null, '#starfleet'],
+    'a number' => [7, '7#starfleet'],
+]);

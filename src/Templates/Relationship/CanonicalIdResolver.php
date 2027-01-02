@@ -47,11 +47,7 @@ final class CanonicalIdResolver
 
         $id = Arr::first(Arr::wrap($entity->value('schema_object')));
 
-        if (! \is_string($id) || $id === '') {
-            return null;
-        }
-
-        $schemaObject = EntryFacade::find($id);
+        $schemaObject = \is_string($id) ? EntryFacade::find($id) : null;
 
         return $schemaObject instanceof EntryModel
             && $schemaObject->collectionHandle() === SchemaObjectsCollection::handle()
@@ -269,7 +265,7 @@ final class CanonicalIdResolver
 
         $id = $entry->id();
 
-        if (! \is_string($id) || $id === '') {
+        if (! \is_string($id)) {
             return null;
         }
 
